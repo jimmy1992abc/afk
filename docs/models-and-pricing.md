@@ -5,9 +5,9 @@ AFK reports provider usage where available; it does not calculate an invoice.
 
 ## Current selections
 
-Plugin defaults below reflect 1.2.0. Provider and pricing notes retain the
+Plugin defaults below reflect 1.3.4. Provider and pricing notes retain the
 2026-09-10 source check, except the Claude lineup and rates, refreshed on
-2026-12-01.
+2026-12-01; the Gemini row was checked on 2026-11-15.
 
 | Role | Selection | Release decision |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Plugin defaults below reflect 1.2.0. Provider and pricing notes retain the
 | GLM review | `glm-5.3` | Updated from GLM-5.1 |
 | DeepSeek review/relay | `deepseek-flash` | Default; explicit `deepseek-v4-pro` remains supported |
 | MiMo review/relay | `mimo-v2.5-pro` | Retained |
+| Gemini review | `gemini-4-argon-high` through the signed-in Antigravity CLI | Opt-in role; only a versioned `gemini-*` ID is accepted |
 | Kimi review | Installed CLI selection | Preserve account/CLI selection; no invented API model default |
 | Kimi/OpenAI API relay | Explicit model configuration | Preserve the endpoint-specific choice |
 
@@ -34,6 +35,13 @@ Opus and Sonnet on its session tiers as its
 state; Haiku is not a session tier.
 [Claude models](https://platform.claude.com/docs/en/models/overview),
 [Claude Code configuration](https://code.claude.com/docs/en/model-config).
+
+Gemini 4 Argon is available in Antigravity for eligible paid accounts. The
+Antigravity CLI carries the effort in the model ID, so the gate records no
+separate effort, and usage is charged to the signed-in account rather than a
+per-token API key. Run `agy models` to list the IDs an account offers.
+[Antigravity CLI headless mode](https://antigravity.google/docs/cli/headless),
+[Antigravity CLI modes](https://antigravity.google/docs/cli/modes).
 
 ## API reference rates
 
