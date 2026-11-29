@@ -195,13 +195,27 @@ carries the gates and the worker runs them before it merges; acceptance runs
 them again on the merged revision, and a failure is repaired by a follow-up
 change rather than a rewrite of what landed.
 
-**A worker adopts a master on that master's board.** Any session can send
-`MASTER`, and a worker that took the sender's word would hand its channel, and
-a delegated merge word, to whoever asked. The adopting master lists the session
-on its own board before announcing itself; the worker reads that board first,
-and takes a later master's `GO` only where that board records the operator
-restating the delegation. A master that finds the board names another master
+**A worker changes master only on the operator's word.** Any session can send
+`MASTER` and write a board naming itself, so neither the message nor a board
+proves the operator chose the sender. A transfer changes where the operator's
+decisions reach the worker, so the operator confirms it in the worker's own
+window, and restates any delegated merge word there; until then the worker
+keeps the master it has. A master that finds the board names another master
 stops writing it, so a takeover leaves one writer.
+
+**Acceptance reads the evidence each endpoint has.** A merged change is judged
+by the checks its merge relied on, because a check that runs only on a change
+never runs on the landed revision; local completion is judged by its local
+record, because `remote-ci: off` takes no reading. A session holding several
+items reports each, keeps its run open until the last, and is released once
+every row it holds is accepted. Acceptance and release are distinct: a window
+is closable once it shows the closing line, not when `RELEASE` was sent.
+
+**Concurrency stays with the rows.** Two masters claiming at once re-read the
+other boards before issuing prompts and keep the item on the board that sorts
+first. An early handover moves a live session with all its rows, because
+`MASTER` redirects the whole session, and moves a blocked row only once its
+blocker has landed, because nothing would notify the next master of it.
 
 ## Invariants
 
@@ -230,7 +244,12 @@ stops writing it, so a takeover leaves one writer.
 | A row has one master at a time | handover; board → Claiming | R17 |
 | Workers use English; the operator's words travel verbatim beside the master's rendering | `SKILL.md` → Conduct; worker → Language; decisions; sessions → Starter prompt | R19 |
 | A worker that may merge runs the project gates before it merges | worker → Finishing; sessions → Starter prompt; acceptance | R20 |
-| A worker adopts a master, and takes its `GO`, only on that master's board | worker → Authority, Messages; handover | adoption |
+| A worker changes master, and takes a later master's `GO`, only on the operator's word in its window | worker → Authority, Messages; handover; board → Claiming | master change |
+| Acceptance reads the merged head's checks for a merged change and the local record for local completion | acceptance → Verifying | endpoints |
+| A session is released only once every row it holds is accepted, and its run stays open until its last item | acceptance → Outcome; worker → Finishing | several items |
+| A row is ready only when none of its blockers is unlanded | acceptance → Outcome | several items |
+| An early handover moves a live session whole and never a row whose blocker stays | handover → A next master before the epic ends | early handover |
+| Two simultaneous claims leave one master per item | board → Claiming | claim race |
 | A replaced master writes nothing more to the board | board → Keeping it current | held row/replaced master |
 | A row given to an early next master is not handed on again | handover → The handover prompt | held row/replaced master |
 
@@ -303,6 +322,16 @@ defects, fixed in this delivery: a worker took any `MASTER` sender as its
 master, and with it a delegated merge word; the epic-end handover prompt
 re-listed rows already given to an early next master; and a replaced master
 could keep writing the board.
+
+An independent review of that delivery then found that a worker's check of a
+new master rested on a board the sender writes; that acceptance could not
+settle local completion or a merged change whose checks ran only on the change;
+that a session holding several items would close its run after the first; that
+a row with two blockers became ready after one; that an early handover could
+split a live session or strand a blocker; that a release was taken as a
+closable window; that a session without peer messaging had no identity; that
+two masters claiming at once could both keep an item; and that a blank test
+line left acceptance without a command. Each is fixed in this delivery.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

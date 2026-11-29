@@ -33,8 +33,9 @@ released only from `DONE`.
 ## Verifying
 
 Set the row to `checking` before anything else, then establish each of these
-from its source. The delivered revision is the change's head for `READY` and
-the revision on the target branch for `DONE`.
+from its source. The delivered revision is the change's head for `READY`, the
+revision that landed on the target branch for a merged `DONE`, and the recorded
+local commit for local completion.
 
 1. **Acceptance criteria and decisions.** Each item's criteria, and every
    decision recorded for it, are met by the cited change. This is
@@ -44,21 +45,25 @@ the revision on the target branch for `DONE`.
    after a review is re-reviewed; where the report says why it was not, read
    that delta before accepting the reason.
 2. **State.** The change's state at the forge, the delivered revision, the
-   item's state, and the check reading for that revision under the driver's
+   item's state, and the check reading under the driver's
    [remote checks](../../afk/references/publication.md#remote-checks) rule: a
-   skipped or deferred check is not a pass.
-3. **Tests.** The project's test command — the `test` line of `.afk/config.md`
-   — passes on the delivered revision. A completed required check the forge
-   binds to exactly that revision is acceptable in its place; a status on the
-   change alone is not, and neither is the report's own test claim. A `DONE`
-   that follows a verified `READY` reuses that result only when both revisions
-   have the same tree.
+   skipped or deferred check is not a pass. For a merged change, read the
+   checks of the head that was merged, the reading its merge relied on, since
+   a check that runs only on a change never runs on the landed revision; for
+   local completion, read the run's local-completion record instead of the
+   forge, because `remote-ci: off` takes no reading.
+3. **Tests.** The project's test command — the `test` line of `.afk/config.md`,
+   else the detected default — passes on the delivered revision. A completed
+   required check the forge binds to exactly that revision is acceptable in its
+   place; a status on the change alone is not, and neither is the report's own
+   test claim. A `DONE` that follows a verified `READY` reuses that result only
+   when both revisions have the same tree.
 4. **Project gates.** Each gate the board's policy lists passes on the
    delivered revision. Where a gate reports what it did not evaluate, that part
    is unverified until it is read.
 5. **Housekeeping**, for `DONE`: what the session created is gone — its merged
    branch, its linked worktree, any scheduled tick — nothing uncommitted is
-   left behind, and its run is `complete`.
+   left behind, and, after the session's last item, its run is `complete`.
 
 Run the suite in a temporary detached worktree at the delivered revision, which
 you create and remove yourself. Use your own checkout only when it is clean and
@@ -70,10 +75,11 @@ applies before answering, so one `REWORK` carries every failure.
 
 ## Outcome
 
-- **Pass on `DONE`** → set `done`, send `RELEASE`. The session then posts its
-  closing line; tell the operator that window can be closed. Record under
-  `## Due later` what the item still owes after acceptance: a check that can
-  only be read after a release, on a date or on an event.
+- **Pass on `DONE`** → set `done`. Once every row the session holds is `done`,
+  send `RELEASE`, and tell the operator the window can be closed when it shows
+  the closing line; a held or refused `RELEASE` goes under `## Needs operator`.
+  Record under `## Due later` what the item still owes after acceptance: a
+  check that can only be read after a release, on a date or on an event.
 - **Pass on `READY`** → set `review`. Where the policy records the delegated
   merge word, instead record the go under `## Decisions` with the revision,
   send `GO` and set `working`.
@@ -84,8 +90,9 @@ applies before answering, so one `REWORK` carries every failure.
   `checking`, name the missing prerequisite under `## Needs operator`, and
   never release on the report alone.
 
-Once an accepted item's change has landed, move every row it blocked to `ready`
-and issue its [starter prompt](sessions.md#starter-prompt), and send `LANDED`
+Once an accepted item's change has landed, move to `ready` every row it blocked
+that no other unlanded item still blocks, and issue its
+[starter prompt](sessions.md#starter-prompt), and send `LANDED`
 to every session that shares files with it; one that had already reported
 `READY` returns to `working` and reports again once it has taken the change
 in. An accepted item

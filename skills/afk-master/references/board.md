@@ -17,11 +17,16 @@ worker's collision check reads every run ledger, and the master is not a run.
    overwrite `master` with your address,
    [announce the change](sessions.md#messages) to every live session, and
    reissue the starter prompt of every `ready` row, which still names the old
-   address.
+   address. Each adopts you only on the operator's word in its window, so list
+   those confirmations under `## Needs operator`.
 4. Otherwise allocate `<epic-id>` as `<YYYY-MM-DD>-<slug>` — the UTC date and a
    slug of the operator's own words for the scope — and create the directory
    with an operation that fails if it exists; write the header as the next
    action. A `complete` board is history: never reopen it.
+5. After writing the header and before issuing any prompt, read every other
+   `active` header again, because two masters can claim at once. When one
+   holds one of your items under step 2, the board whose `epic-id` sorts first
+   keeps the item; if that board is not yours, stop and ask the operator.
 
 ## File shape
 
@@ -79,7 +84,7 @@ when evidence shows it resolved, not when it was asked.
 | `review` | Verified ready; waits on the owner's review or merge. | The change to review. |
 | `checking` | Completion reported; acceptance in progress. | What is being verified. |
 | `rework` | Acceptance failed; returned to its session. | The failing evidence. |
-| `done` | Accepted; its session is released. | The delivered revision, and that its window can be closed. |
+| `done` | Accepted. | The delivered revision, and whether its session is released. |
 | `lost` | Its session cannot be reached or stopped without a report. | What was last known. |
 | `handover` | Held for the next master. | Why it is held. |
 

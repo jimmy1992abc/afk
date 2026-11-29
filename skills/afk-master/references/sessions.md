@@ -17,7 +17,10 @@ work. Three names keep it legible:
 Only the operator can name a session, so the starter prompt asks for the label.
 A named session may answer to its label; an unnamed one keeps the generated
 code. Either way the worker reports its actual address at check-in and the
-board pairs it with the board id. A master that adopts sessions numbers its own
+board pairs it with the board id. A session on a host without peer messaging
+has no address: record its transport as carried and use its board id wherever
+an address goes; the operator carries what either side sends. A master that
+adopts sessions numbers its own
 after the highest adopted id, so an adopted session keeps its id. Learn your own address from the host's peer
 listing at kickoff and after any takeover; it is what workers send to.
 
@@ -83,7 +86,7 @@ operator sees only that line until they expand it:
 | `RELEASE` | Acceptance passed; the session may post its closing line. |
 | `STOP` | The operator paused or ended this session's work. |
 | `STATUS` | Once, to a session that went idle without a report. |
-| `MASTER` | A new master address and its board, after a takeover or an adoption; that board lists the session first. |
+| `MASTER` | A new master address and its board, after a takeover or an adoption; that board lists the session first, and the session adopts it only on the operator's word in its window. |
 
 Reply to the address a message came from. When a send expects a response, use
 the host's one-shot idle notice where it has one instead of asking again. Send

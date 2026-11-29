@@ -43,6 +43,9 @@ established about one host and how.
    master prints a prompt that starts the next master with them and with
    whatever finished items still owe. You may start that next master earlier
    and give it rows; restate to it any authority you delegated.
+7. When a master changes, each live worker asks you in its own window to
+   confirm the new master. Confirm there, and restate there any merge word you
+   delegated: a worker takes neither from another session's word.
 
 ## Keeping the board in view
 

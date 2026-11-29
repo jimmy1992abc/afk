@@ -51,20 +51,25 @@ History: <absolute path of this epic's board>
 Authority does not travel through the prompt. The next master takes the held
 items and what is due later as its scope because the operator pasted them,
 restates them, and confirms its own session plan. A merge word the operator
-delegated to this master is not the next master's until the operator restates
-it there; the next master records that restatement with its source under
-`## Policy`, which is what a worker reads before taking its `GO`, and sends no
-`GO` before that. It adopts a session listed in flight by recording it under
-`## Sessions` on its own board, then sending it `MASTER` naming that board.
-With no `handover` row left to pass on and nothing due later there is no
-prompt; say so in the final post.
+delegated to this master is not the next master's. For a session the next
+master starts, the operator restates it there and it travels in the starter
+prompt; for a live session it adopts, the operator restates it in each live
+session's window, and the next master sends no `GO` to a session before it
+reports that restatement as `DECIDED`. It adopts a session listed in flight by
+recording it under `## Sessions` on its own board, then sending it `MASTER`
+naming that board, and lists under `## Needs operator` that the operator
+confirm it in that session's window. With no `handover` row left to pass on
+and nothing due later there is no prompt; say so in the final post.
 
 ## A next master before the epic ends
 
 The operator may start the next master while this epic is still `active` and
-give it rows. On the operator's word, emit the prompt for those rows alone;
-the next master claims an epic of its own for them and does not take over this
-board.
+give it rows. A live session moves with every row it holds, or none of them
+move, because `MASTER` redirects the whole session. A row blocked by one that
+stays here moves only once that blocker has landed, since nothing would tell
+the next master when it does. On the operator's word, emit the prompt for
+those rows alone; the next master claims an epic of its own for them and does
+not take over this board.
 Each becomes `handover` here, its note naming the next master, and the next
 master adopts a session one of them holds by sending it `MASTER`, as at the
 epic's end. A row has one master at a time: a report that still reaches this
