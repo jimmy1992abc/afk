@@ -50,7 +50,9 @@ History: <absolute path of this epic's board>
 
 Authority does not travel through the prompt. The next master takes the held
 items and what is due later as its scope because the operator pasted them,
-restates them, and confirms its own session plan. A merge word the operator
+restates them, and confirms its own session plan. It records what is due later
+under its own `## Due later` and verifies each when it falls due, as
+[acceptance](acceptance.md) verifies a report. A merge word the operator
 delegated to this master is not the next master's. For a session the next
 master starts, the operator restates it there and it travels in the starter
 prompt; for a live session it adopts, the operator restates it in each live
@@ -65,9 +67,10 @@ and nothing due later there is no prompt; say so in the final post.
 
 The operator may start the next master while this epic is still `active` and
 give it rows. A live session moves with every row it holds, or none of them
-move, because `MASTER` redirects the whole session. A row blocked by one that
-stays here moves only once that blocker has landed, since nothing would tell
-the next master when it does. On the operator's word, emit the prompt for
+move, because `MASTER` redirects the whole session. An unlanded dependency
+moves whole: a row moves with every unlanded row it blocks or is blocked by, or
+waits until they land, since neither master hears of a landing on the other's
+board. On the operator's word, emit the prompt for
 those rows alone; the next master claims an epic of its own for them and does
 not take over this board.
 Each becomes `handover` here, its note naming the next master, and the next

@@ -25,8 +25,8 @@ worker's collision check reads every run ledger, and the master is not a run.
    action. A `complete` board is history: never reopen it.
 5. After writing the header and before issuing any prompt, read every other
    `active` header again, because two masters can claim at once. When one
-   holds one of your items under step 2, the board whose `epic-id` sorts first
-   keeps the item; if that board is not yours, stop and ask the operator.
+   holds one of your items under step 2, stop and ask the operator: whichever
+   master rescans second sees the other, so at most one proceeds alone.
 
 ## File shape
 
@@ -123,7 +123,9 @@ news trains the operator to skip it.
 
 ## Ending the epic
 
-The epic is `complete` only when every row is `done` or `handover`. When the
+The epic is `complete` only when every row is `done` or `handover` and every
+`RELEASE` was delivered; an undelivered one stays under `## Needs operator` and
+keeps the epic `active`, because a `complete` board is never reopened. When the
 operator wraps up with rows short of that:
 
 - A `blocked` or `ready` row never started: it becomes `handover`.

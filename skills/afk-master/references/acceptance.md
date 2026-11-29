@@ -54,16 +54,17 @@ local commit for local completion.
    forge, because `remote-ci: off` takes no reading.
 3. **Tests.** The project's test command — the `test` line of `.afk/config.md`,
    else the detected default — passes on the delivered revision. A completed
-   required check the forge binds to exactly that revision is acceptable in its
-   place; a status on the change alone is not, and neither is the report's own
-   test claim. A `DONE` that follows a verified `READY` reuses that result only
-   when both revisions have the same tree.
+   required check that runs that command, bound by the forge to exactly that
+   revision, is acceptable in its place; a status on the change alone is not,
+   and neither is the report's own test claim. A `DONE` that follows a verified
+   `READY` reuses that result only when both revisions have the same tree.
 4. **Project gates.** Each gate the board's policy lists passes on the
    delivered revision. Where a gate reports what it did not evaluate, that part
    is unverified until it is read.
-5. **Housekeeping**, for `DONE`: what the session created is gone — its merged
-   branch, its linked worktree, any scheduled tick — nothing uncommitted is
-   left behind, and, after the session's last item, its run is `complete`.
+5. **Housekeeping**, for `DONE`: what the item created is gone — its merged
+   branch and any worktree only it used — and nothing uncommitted is left
+   behind; after the session's last item, its scheduled tick and remaining
+   worktree are gone too and its run is `complete`.
 
 Run the suite in a temporary detached worktree at the delivered revision, which
 you create and remove yourself. Use your own checkout only when it is clean and

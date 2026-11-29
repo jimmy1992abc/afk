@@ -200,8 +200,11 @@ change rather than a rewrite of what landed.
 proves the operator chose the sender. A transfer changes where the operator's
 decisions reach the worker, so the operator confirms it in the worker's own
 window, and restates any delegated merge word there; until then the worker
-keeps the master it has. A master that finds the board names another master
-stops writing it, so a takeover leaves one writer.
+keeps the master it has. The same reasoning covers every message a master
+sends: a worker acts on one only from the master it reports to, keeps that
+binding in its run ledger so a resume does not revert it, and replays any
+unanswered report to a new master. A master that finds the board names another
+master stops writing it, so a takeover leaves one writer.
 
 **Acceptance reads the evidence each endpoint has.** A merged change is judged
 by the checks its merge relied on, because a check that runs only on a change
@@ -212,10 +215,12 @@ every row it holds is accepted. Acceptance and release are distinct: a window
 is closable once it shows the closing line, not when `RELEASE` was sent.
 
 **Concurrency stays with the rows.** Two masters claiming at once re-read the
-other boards before issuing prompts and keep the item on the board that sorts
-first. An early handover moves a live session with all its rows, because
-`MASTER` redirects the whole session, and moves a blocked row only once its
-blocker has landed, because nothing would notify the next master of it.
+other boards before issuing prompts and stop on an overlap, because whichever
+rescans second sees the other. An early handover moves a live session with all
+its rows, because `MASTER` redirects the whole session, and moves an unlanded
+dependency whole, because neither master hears of a landing on the other's
+board. A worker that may merge takes in a moved base before it merges, because
+the master's `LANDED` follows acceptance and can arrive too late.
 
 ## Invariants
 
@@ -248,8 +253,13 @@ blocker has landed, because nothing would notify the next master of it.
 | Acceptance reads the merged head's checks for a merged change and the local record for local completion | acceptance → Verifying | endpoints |
 | A session is released only once every row it holds is accepted, and its run stays open until its last item | acceptance → Outcome; worker → Finishing | several items |
 | A row is ready only when none of its blockers is unlanded | acceptance → Outcome | several items |
-| An early handover moves a live session whole and never a row whose blocker stays | handover → A next master before the epic ends | early handover |
+| An early handover moves a live session whole and never splits an unlanded dependency | handover → A next master before the epic ends | early handover |
 | Two simultaneous claims leave one master per item | board → Claiming | claim race |
+| A worker acts on a master's message only from the master it reports to, and keeps that binding in its ledger | worker → Authority, Messages | master messages |
+| A merge a worker performs takes in a moved base first | worker → Finishing | master messages |
+| A required check stands in for the suite only when it runs the suite | acceptance → Verifying | evidence |
+| The epic completes only after every release is delivered | board → Ending the epic | evidence |
+| A stage's scope is its confirmed deliverable; a handover of obligations alone is a scope | sessions → Starter prompt; planning; `SKILL.md` → Authority; handover | scope |
 | A replaced master writes nothing more to the board | board → Keeping it current | held row/replaced master |
 | A row given to an early next master is not handed on again | handover → The handover prompt | held row/replaced master |
 
@@ -332,6 +342,16 @@ split a live session or strand a blocker; that a release was taken as a
 closable window; that a session without peer messaging had no identity; that
 two masters claiming at once could both keep an item; and that a blank test
 line left acceptance without a command. Each is fixed in this delivery.
+
+A second independent round found the same three roots further out: a worker
+acted on an `ANSWER` from any session, lost its adopted master on resume and
+dropped a report sent during a transfer; a lint-only required check could
+stand in for the suite, a merge-when-green worker could merge onto a moved
+base, a complete run had no path for rework, and an epic could complete with a
+release undelivered; the claim tie-break let both masters proceed, an early
+handover could strand a dependent, a stage's scope was the whole item, and a
+handover of obligations alone had no intake. Each is fixed in this delivery by
+one rule per root rather than one patch per case.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

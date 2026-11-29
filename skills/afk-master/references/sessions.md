@@ -46,7 +46,7 @@ Label: <board-id>-<subject-slug>
 Epic: <epic-id>, board at <absolute path>
 Master: <master address>
 Model: <label from the plan>
-Scope: <item ids and titles, verbatim>. Nothing else.
+Scope: <item ids and titles, verbatim; for a stage of a split item, the stage's deliverable, criteria and exclusions as the operator confirmed them>. Nothing else.
 Depends on: <landed items with their revisions, or none>
 Shares files with: <sessions and the files, or none>
 Policy: <merge policy, who gives the merge word, CI mode and constraints as the operator gave them>

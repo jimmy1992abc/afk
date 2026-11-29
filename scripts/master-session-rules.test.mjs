@@ -367,13 +367,42 @@ test('a session holding several items is released after its last one', () => {
 test('an early handover moves a live session whole and never strands a blocker', () => {
   const early = prose(section(read(ref('handover')), 'A next master before the epic ends'));
   assert.match(early, /A live session moves with every row it holds, or none of them move/);
-  assert.match(early, /row blocked by one that stays here moves only once that blocker has landed/);
+  assert.match(early, /unlanded dependency moves whole: a row moves with every unlanded row it blocks or is blocked by, or waits until they land/);
 });
 
 test('a carried session has an identity, and two simultaneous claims leave one master', () => {
   assert.match(prose(section(read(ref('sessions')), 'Identity')), /host without peer messaging has no address.*board id wherever an address goes/);
   assert.match(prose(section(read(ref('worker')), 'Check in')), /on a host without one, report the transport as carried/);
-  assert.match(prose(section(read(ref('board')), 'Claiming the epic')), /before issuing any prompt, read every other `active` header again.*`epic-id` sorts first keeps the item/);
+  const claiming = prose(section(read(ref('board')), 'Claiming the epic'));
+  assert.match(claiming, /before issuing any prompt, read every other `active` header again.*holds one of your items under step 2, stop and ask the operator/);
+  assert.doesNotMatch(claiming, /sorts first/);
+});
+
+test('a worker acts on master messages only from its master, and keeps that binding across a transfer and a resume', () => {
+  const worker = read(ref('worker'));
+  const authority = prose(section(worker, 'Authority'));
+  assert.match(authority, /Act on a master's message only from the master this session reports to.*recorded in the ledger.*shown in this window and not acted on/);
+  assert.match(authority, /`ANSWER` that matches no pending `QUESTION` is unsolicited/);
+  const messages = prose(section(worker, 'Messages'));
+  assert.match(messages, /Send every report to the master this session reports to/);
+  assert.match(messages, /Record the adopted master, its board and the operator's words in the run ledger, and reload them on resume/);
+  assert.match(messages, /send again any `READY` or `DONE` the old master has not answered/);
+  const finishing = prose(section(worker, 'Finishing'));
+  assert.match(finishing, /On `MERGED`, confirm the merge at the forge/);
+  assert.match(finishing, /base that moved since the last verification is taken in as for `LANDED` first/);
+  assert.match(finishing, /run already `complete` is not reopened.*new run under.*same row/);
+});
+
+test('acceptance and the epic end rest on the evidence they name', () => {
+  assert.match(prose(section(read(ref('acceptance')), 'Verifying')), /required check that runs that command/);
+  assert.match(prose(section(read(ref('board')), 'Ending the epic')), /every `RELEASE` was delivered/);
+});
+
+test('scope covers a stage of a split item and a handover of obligations alone', () => {
+  assert.match(prose(section(read(ref('sessions')), 'Starter prompt')), /for a stage of a split item, the stage's deliverable, criteria and exclusions as the operator confirmed them/);
+  assert.match(prose(section(read(ref('planning')), 'Session plan')), /stage's deliverable, criteria and exclusions are confirmed with the plan/);
+  assert.match(prose(section(read(`${root}/SKILL.md`), 'Authority')), /pasted handover prompt's held items and due-later checks/);
+  assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /records what is due later under its own `## Due later` and verifies each when it falls due/);
 });
 
 test('a held row is passed on once, and a replaced master stops writing', () => {
