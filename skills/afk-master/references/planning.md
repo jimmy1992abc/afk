@@ -31,9 +31,10 @@ Analyse how many sessions the items need before any work starts.
 - **One item, one session.** A fresh session carries no other item's context
   and can be released as soon as its item is accepted.
 - **Share a session only when the items are both related and small.** Related:
-  one cannot be verified without the other, or both change the same narrow
-  surface. Small: mechanical, well specified, a brief design. Either condition
-  alone is not enough.
+  both change the same narrow surface, and each can still be verified on its
+  own, because the driver runs one item's waterfall at a time; items that
+  cannot be verified apart are planned as one item. Small: mechanical, well
+  specified, a brief design. Either condition alone is not enough.
 - **Every item belongs to exactly one session.** Worker runs with overlapping
   scopes collide under the [run-claiming rules](../../afk/references/continuity.md).
 - **Order by dependency and by contention.** An item that needs another's

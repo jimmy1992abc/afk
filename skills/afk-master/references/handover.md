@@ -68,9 +68,10 @@ and nothing due later there is no prompt; say so in the final post.
 The operator may start the next master while this epic is still `active` and
 give it rows. A live session moves with every row it holds, or none of them
 move, because `MASTER` redirects the whole session. An unlanded dependency
-moves whole: a row moves with every unlanded row it blocks or is blocked by, or
-waits until they land, since neither master hears of a landing on the other's
-board. On the operator's word, emit the prompt for
+moves whole: a row moves with every unlanded row it blocks, is blocked by or
+shares files with, or waits until they land, since neither master hears of a
+landing on the other's board and a worker hears `LANDED` only from its own
+master. On the operator's word, emit the prompt for
 those rows alone; the next master claims an epic of its own for them and does
 not take over this board.
 Each becomes `handover` here, its note naming the next master, and the next

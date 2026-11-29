@@ -41,9 +41,10 @@ local commit for local completion.
    decision recorded for it, are met by the cited change. This is
    product-owner acceptance, not a second code review; the reviews belong to
    the worker's waterfall, and the report must name their outcomes, the
-   revision each read and where each is kept; read them there. A commit made
-   after a review is re-reviewed; where the report says why it was not, read
-   that delta before accepting the reason.
+   revision each read and where each is kept; read them there. Each required
+   role's outcome covers the head that was delivered or merged: a review of an
+   earlier commit is not evidence for a later one, whatever the report says,
+   because the driver's readiness rests on current-revision stamps.
 2. **State.** The change's state at the forge, the delivered revision, the
    item's state, and the check reading under the driver's
    [remote checks](../../afk/references/publication.md#remote-checks) rule: a
@@ -93,10 +94,10 @@ applies before answering, so one `REWORK` carries every failure.
 
 Once an accepted item's change has landed, move to `ready` every row it blocked
 that no other unlanded item still blocks, and issue its
-[starter prompt](sessions.md#starter-prompt), and send `LANDED`
-to every session that shares files with it; one that had already reported
-`READY` returns to `working` and reports again once it has taken the change
-in. An accepted item
+[starter prompt](sessions.md#starter-prompt), and send `LANDED` to every live
+session whose unlanded change shares files with it; one whose open change had
+already reported `READY` returns to `working` and reports again once it has
+taken the change in. An accepted item
 whose change has not landed leaves its dependents `blocked`; list what would
 land it under `## Needs operator`. Record follow-ups the report names under
 [handover](handover.md).

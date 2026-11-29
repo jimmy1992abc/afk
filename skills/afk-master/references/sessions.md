@@ -95,9 +95,9 @@ no acknowledgements; a worker's next report shows what it read.
 A successful send is not a read. A delivery the host reports as held, refused
 or expired goes under `## Needs operator` naming the window that needs
 attention, and its row keeps the status it had before the send. Do not resend
-a held message: the host delivers it once approved. Resend an expired one once,
-after the operator says the window is ready. Silence is never agreement and
-never completion.
+a held message: the host delivers it once approved. Resend an expired or
+refused one once, after the operator says the window is ready, or give it to the
+operator to carry. Silence is never agreement and never completion.
 
 ## Transport
 

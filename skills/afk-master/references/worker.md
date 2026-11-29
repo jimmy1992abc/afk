@@ -1,6 +1,7 @@
 # Master-assigned session
 
-The afk driver reads this when its kickoff names a master session. You are one
+The afk driver reads this when its kickoff, or the ledger a resume reloads,
+names a master session. You are one
 developer session in an epic; the master is the product owner the operator
 talks to. This run keeps its whole contract — scope, waterfall, review roles,
 merge policy, ledger. Only where you report and where you ask changes.
@@ -10,8 +11,10 @@ merge policy, ledger. Only where you report and where you ask changes.
 At kickoff, learn this session's address from the host's peer listing — on a
 host without one, report the transport as carried — and send `CHECK-IN` to the
 master: board id, subject, address, the model actually
-running, the run-id, and the worktree and branch. If the kickoff carries a
-label the session does not yet answer to, ask the operator once to apply it.
+running, the run-id, and the worktree and branch. Record the master, its board
+and this board id in the run ledger at check-in, so a resume without the
+kickoff keeps this route. If the kickoff carries a label the session does not
+yet answer to, ask the operator once to apply it.
 
 ## Authority
 
@@ -85,8 +88,9 @@ only when that board lists this session, then send it `CHECK-IN`; until then,
 keep reporting to the master you have. A transfer changes where the operator's
 decisions reach you, and any session can send `MASTER`. Record the adopted
 master, its board and the operator's words in the run ledger, and reload them on
-resume. With the `CHECK-IN`, send again any `READY` or `DONE` the old master has
-not answered, with its evidence.
+resume. With the `CHECK-IN`, send again every `QUESTION`, `READY` or `DONE` the
+old master has not answered, and every `DECIDED` or `FOLLOW-UP` sent since the
+`MASTER` arrived, each with its identifiers and evidence.
 
 ## Asking
 
@@ -128,6 +132,11 @@ that item used; the run-level part — setting the run `complete`, tearing down 
 scheduled tick, removing a worktree later items still use — waits for the
 session's last item, because [continuity](../../afk/references/continuity.md)
 ends a run only when its queue is done.
+
+Every merge this session performs goes through a forge that refuses a change
+behind its base, or through its merge queue, because a base read before the
+merge can move before it lands; where the forge enforces neither, leave the
+change open and report `READY`, naming that reason.
 
 - A policy that lets this run merge → once the change is green with no blocker
   under the driver's [merge bar](../../afk/references/publication.md#merge-bar),

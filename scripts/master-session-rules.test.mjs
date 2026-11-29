@@ -23,7 +23,7 @@ test('the master entry point routes every stage reference and each one resolves'
 test('the driver routes a master-named kickoff to the worker protocol', () => {
   const driver = read('skills/afk/SKILL.md');
   assertRoute(driver, '../afk-master/references/worker.md');
-  assert.match(prose(driver), /Kickoff names a master session.*keeps its own scope, roles and ledger/);
+  assert.match(prose(driver), /Kickoff, or the ledger a resume reloads, names a master session.*keeps its own scope, roles and ledger/);
 });
 
 test('the master holds no authority of its own and never implements', () => {
@@ -200,7 +200,7 @@ test('the board is claimed apart from runs and one epic has one master', () => {
     /only when the operator names it/, /fails if it exists/, /`complete` board is history/]) assert.match(text, pattern);
   assert.deepEqual(tableKeys(section(read(ref('board')), 'File shape')).slice(0, 6), ['epic-id', 'scope', 'horizon', 'state', 'master', 'updated']);
   const ending = prose(section(read(ref('board')), 'Ending the epic'));
-  for (const pattern of [/`complete` only when every row is `done` or `handover`/, /`blocked` or `ready` row never started: it becomes `handover`/,
+  for (const pattern of [/`complete` only when every row is `done` or `handover`/, /`ready` row the operator confirms no session was opened for, becomes `handover`/,
     /in flight needs the operator's choice/, /`STOP`/, /`state: complete` in the same write as the last row/]) assert.match(ending, pattern);
   assert.deepEqual([...section(read(ref('board')), 'File shape').matchAll(/^\| `(## [^`]+)` \|/gm)].map((m) => m[1]),
     ['## Policy', '## Items', '## Sessions', '## Needs operator', '## Decisions', '## Due later']);
@@ -247,7 +247,7 @@ test('R14: sessions that share files run together and are told what landed', () 
   const plan = prose(section(read(ref('planning')), 'Session plan'));
   assert.match(plan, /rewrite the same narrow region run one after the other/);
   assert.match(plan, /only share a large file may run together.*later one to land takes the base in first/);
-  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /send `LANDED` to every session that shares files with it; one that had already reported `READY` returns to `working` and reports again/);
+  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /send `LANDED` to every live session whose unlanded change shares files with it; one whose open change had already reported `READY` returns to `working` and reports again/);
   assert.match(prose(section(read(ref('worker')), 'Finishing')), /On `LANDED`, bring the named revision into the branch without rewriting what was pushed/);
 });
 
@@ -255,7 +255,7 @@ test('R15: acceptance runs the project\'s own gates and binds every review to a 
   assert.match(prose(section(read(ref('planning')), 'Intake')), /neither the test command nor a forge check runs/);
   const verify = prose(section(read(ref('acceptance')), 'Verifying'));
   for (const pattern of [/name their outcomes, the revision each read and where each is kept; read them there/,
-    /commit made after a review is re-reviewed; where the report says why it was not, read that delta/,
+    /review of an earlier commit is not evidence for a later one, whatever the report says/,
     /skipped or deferred check is not a pass/, /Project gates/, /did not evaluate, that part is unverified until it is read/,
     /reuses that result only when both revisions have the same tree/]) assert.match(verify, pattern);
   assertRoute(verify, '../../afk/references/publication.md#remote-checks');
@@ -367,7 +367,7 @@ test('a session holding several items is released after its last one', () => {
 test('an early handover moves a live session whole and never strands a blocker', () => {
   const early = prose(section(read(ref('handover')), 'A next master before the epic ends'));
   assert.match(early, /A live session moves with every row it holds, or none of them move/);
-  assert.match(early, /unlanded dependency moves whole: a row moves with every unlanded row it blocks or is blocked by, or waits until they land/);
+  assert.match(early, /unlanded dependency moves whole: a row moves with every unlanded row it blocks, is blocked by or shares files with, or waits until they land/);
 });
 
 test('a carried session has an identity, and two simultaneous claims leave one master', () => {
@@ -386,7 +386,7 @@ test('a worker acts on master messages only from its master, and keeps that bind
   const messages = prose(section(worker, 'Messages'));
   assert.match(messages, /Send every report to the master this session reports to/);
   assert.match(messages, /Record the adopted master, its board and the operator's words in the run ledger, and reload them on resume/);
-  assert.match(messages, /send again any `READY` or `DONE` the old master has not answered/);
+  assert.match(messages, /send again every `QUESTION`, `READY` or `DONE` the old master has not answered/);
   const finishing = prose(section(worker, 'Finishing'));
   assert.match(finishing, /On `MERGED`, confirm the merge at the forge/);
   assert.match(finishing, /base that moved since the last verification is taken in as for `LANDED` first/);
@@ -409,6 +409,24 @@ test('a held row is passed on once, and a replaced master stops writing', () => 
   assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /Leave out a row already given to a next master started early/);
   assert.match(prose(section(read(ref('board')), 'Keeping it current')),
     /Before each write, reread the header: if `master` no longer names you.*write nothing more and tell the operator/);
+});
+
+test('a merge lands only what was verified, and a worker keeps its master across a resume', () => {
+  const worker = read(ref('worker'));
+  const finishing = prose(section(worker, 'Finishing'));
+  assert.match(finishing, /Every merge this session performs goes through a forge that refuses a change behind its base, or through its merge queue.*where the forge enforces neither, leave the change open and report `READY`/);
+  assert.match(prose(section(worker, 'Check in')), /Record the master, its board and this board id in the run ledger at check-in/);
+  assert.match(prose(worker), /reads this when its kickoff, or the ledger a resume reloads, names a master session/);
+  assert.match(prose(section(read(ref('planning')), 'Session plan')), /each can still be verified on its own, because the driver runs one item's waterfall at a time/);
+});
+
+test('a takeover, a wrap-up and a refused delivery leave no work stranded', () => {
+  const board = read(ref('board'));
+  assert.match(prose(section(board, 'Claiming the epic')), /only when the operator names it and its master has stood down/);
+  const ending = prose(section(board, 'Ending the epic'));
+  assert.match(ending, /`## Due later` still holds a check keeps the epic `active`/);
+  assert.match(ending, /`ready` row whose session may be running is in flight/);
+  assert.match(prose(section(read(ref('sessions')), 'Messages')), /Resend an expired or refused one once, after the operator says the window is ready, or give it to the operator to carry/);
 });
 
 test('rule checks fail on an absent section or status', () => {

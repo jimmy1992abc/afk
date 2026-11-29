@@ -13,7 +13,9 @@ worker's collision check reads every run ledger, and the master is not a run.
 2. An `active` board whose `scope` or rows hold one of your items → stop and
    ask the operator, unless its row for that item is `handover`. Two masters
    would issue two plans for one item.
-3. Take over an `active` board only when the operator names it. Reload it,
+3. Take over an `active` board only when the operator names it and its master
+   has stood down — gone from the peer listing, or stopped by the operator in
+   its window — because a live master's write can land over yours. Reload it,
    overwrite `master` with your address,
    [announce the change](sessions.md#messages) to every live session, and
    reissue the starter prompt of every `ready` row, which still names the old
@@ -125,10 +127,14 @@ news trains the operator to skip it.
 
 The epic is `complete` only when every row is `done` or `handover` and every
 `RELEASE` was delivered; an undelivered one stays under `## Needs operator` and
-keeps the epic `active`, because a `complete` board is never reopened. When the
-operator wraps up with rows short of that:
+keeps the epic `active`, because a `complete` board is never reopened. Every
+row finished while `## Due later` still holds a check keeps the epic `active`
+too: those checks travel on only when the operator wraps up and hands them on.
+When the operator wraps up with rows short of that:
 
-- A `blocked` or `ready` row never started: it becomes `handover`.
+- A `blocked` row never started, and a `ready` row the operator confirms no
+  session was opened for, becomes `handover`; a `ready` row whose session may
+  be running is in flight, because a check-in can be delayed or held.
 - A row whose session is in flight needs the operator's choice, asked once for
   all such rows as a [decision](decisions.md): let the session finish under
   this master, which keeps the epic `active`; hand the live session to the next

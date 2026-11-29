@@ -256,7 +256,9 @@ the master's `LANDED` follows acceptance and can arrive too late.
 | An early handover moves a live session whole and never splits an unlanded dependency | handover → A next master before the epic ends | early handover |
 | Two simultaneous claims leave one master per item | board → Claiming | claim race |
 | A worker acts on a master's message only from the master it reports to, and keeps that binding in its ledger | worker → Authority, Messages | master messages |
-| A merge a worker performs takes in a moved base first | worker → Finishing | master messages |
+| A merge a worker performs takes in a moved base first, and goes only through a forge that refuses a change behind its base | worker → Finishing | master messages; merge and resume |
+| A worker keeps its master across a resume without its kickoff | worker → Check in; driver route | merge and resume |
+| A review stands only for the head it read | acceptance → Verifying | R15 |
 | A required check stands in for the suite only when it runs the suite | acceptance → Verifying | evidence |
 | The epic completes only after every release is delivered | board → Ending the epic | evidence |
 | A stage's scope is its confirmed deliverable; a handover of obligations alone is a scope | sessions → Starter prompt; planning; `SKILL.md` → Authority; handover | scope |
@@ -352,6 +354,17 @@ release undelivered; the claim tie-break let both masters proceed, an early
 handover could strand a dependent, a stage's scope was the whole item, and a
 handover of obligations alone had no intake. Each is fixed in this delivery by
 one rule per root rather than one patch per case.
+
+A third round found the same roots at their edges, each fixed here: a merge
+now goes only through a forge that refuses a change behind its base, or a merge
+queue, and is otherwise left open; a review of an earlier commit never stands
+for a later one; a worker records its master at check-in so a resume keeps the
+route; grouped items must each pass the serial waterfall; a takeover waits for
+the old master to stand down; an epic with checks still due stays active; an
+unanswered question is replayed to a new master; a `ready` row may hide a
+running session; `LANDED` reopens only an open change; an early handover keeps
+sessions that share files together; and a refused release can be resent or
+carried.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings
