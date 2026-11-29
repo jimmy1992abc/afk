@@ -10,11 +10,15 @@ operator is being asked to sign.
    and the repository. A question built on a wrong reading is answered by
    correcting the reading.
 2. **Check whether a retained source already settles it** — the item text, the
-   confirmed plan, a repository convention, an earlier decision on the board.
-   If so, send the `ANSWER` naming that source, record it, and tell the
-   operator in one line afterwards.
+   confirmed plan, a repository convention, an earlier decision on the board
+   for the same question on the same item — and never for anything on the list
+   below. If so, send the `ANSWER` naming that source and marked as your
+   reading, not the operator's decision, record it, and tell the operator in
+   one line afterwards.
 3. **Otherwise brief the operator.** Set the row to `decision` and record the
-   decision under `## Decisions` with an id.
+   decision under `## Decisions` with an id. A `QUESTION` reporting an item the
+   driver left outstanding, or a run that paused itself, is briefed the same
+   way: what blocks it and what would clear it.
 
 Always the operator's: a change of scope, a destructive or outward-facing
 action, publication or merge authority, accepting a risk a review left open,
@@ -53,21 +57,26 @@ A recommendation is advice. The choice stays the operator's.
 
 ## Relaying the answer
 
-Send the operator's words verbatim and the chosen option as an `ANSWER` marked
-as the operator's decision, with your English rendering beside them, labelled
-as yours, and record outcome, source and time under `## Decisions`.
+Send the operator's words verbatim and the chosen option's full text as it was
+briefed, never its letter alone, as an `ANSWER` marked as the operator's
+decision, with your English rendering beside them, labelled as yours, and
+record outcome, source and time under `## Decisions`. A brief keeps the
+session's options in the session's order, so a letter means one thing on both
+sides.
 
 - A reply that alters an option is a new option. Relay it as given, and say in
   the `ANSWER` when it changes the item's scope, so the worker records that
-  change with its source.
+  change with its source. A decision that changes or narrows one session's
+  scope or policy is recorded against that session, binds no other, and is
+  carried under `Standing` in each of its later blocks.
 - A reply that could mean two options is asked again, not interpreted.
 - The row returns to `working` when the answer is delivered. An answer the host
   holds leaves it `decision`: the session still lacks the decision.
 - A decision answers the question that was asked; it is not a standing grant
   for the next one.
-- An answer the operator gave in the worker's window arrives as `DECIDED`.
-  Record it with that window as its source, return the row to `working` and
-  send no `ANSWER`: the session already has it. Tell the operator in one line,
+- An answer the operator gave in the worker's window arrives as `DECIDED` from
+  that row's session. Record it with that window as its source, return a row
+  that was `decision` to `working` and send no `ANSWER`: the session already has it. Tell the operator in one line,
   in their language, what was recorded, so a misreport or a mistranslation is
   caught by the person who said it.
 

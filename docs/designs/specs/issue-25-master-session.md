@@ -195,16 +195,28 @@ carries the gates and the worker runs them before it merges; acceptance runs
 them again on the merged revision, and a failure is repaired by a follow-up
 change rather than a rewrite of what landed.
 
-**A worker changes master only on the operator's word.** Any session can send
-`MASTER` and write a board naming itself, so neither the message nor a board
-proves the operator chose the sender. A transfer changes where the operator's
-decisions reach the worker, so the operator confirms it in the worker's own
-window, and restates any delegated merge word there; until then the worker
-keeps the master it has. The same reasoning covers every message a master
-sends: a worker acts on one only from the master it reports to, keeps that
-binding in its run ledger so a resume does not revert it, and replays any
-unanswered report to a new master. A master that finds the board names another
-master stops writing it, so a takeover leaves one writer.
+**One block carries everything the operator grants a session.** Any session
+can send a message and write a board naming itself, so neither proves the
+operator chose the sender. A worker therefore takes its master, scope, policy,
+gates and any delegated merge word only from a session block the operator
+pastes into its own window, and no message changes them. The same block starts
+a session, resumes it and updates a live one, so a takeover, an adoption, a
+policy change and a restated delegation are one mechanism rather than four, and
+a message announcing a new master does not exist. A worker records the block in
+its run ledger so a resume keeps it, acts on a master's message only from the
+master the block names, and replays every unanswered report when a new block
+arrives. A message the operator carries by hand is still its sender's. A master
+that finds the board names another master stops writing it, so a takeover
+leaves one writer.
+
+**A block cannot weaken what it replaces by accident.** Because the latest
+block is a session's whole grant, an omission would read as a reset. Every
+block therefore states every line, is numbered so an older one is refused, is
+applied only by the session it names, and carries under `Standing` what binds
+that session alone — a relayed answer, a decision given in its window, a
+narrowing — which only a block naming it as lifted removes. A report sent again
+changes nothing the board already records, so the replay that follows a block
+is safe.
 
 **Acceptance reads the evidence each endpoint has.** A merged change is judged
 by the checks its merge relied on, because a check that runs only on a change
@@ -217,7 +229,7 @@ is closable once it shows the closing line, not when `RELEASE` was sent.
 **Concurrency stays with the rows.** Two masters claiming at once re-read the
 other boards before issuing prompts and stop on an overlap, because whichever
 rescans second sees the other. An early handover moves a live session with all
-its rows, because `MASTER` redirects the whole session, and moves an unlanded
+its rows, because a session has one master, and moves an unlanded
 dependency whole, because neither master hears of a landing on the other's
 board. A worker that may merge takes in a moved base before it merges, because
 the master's `LANDED` follows acceptance and can arrive too late.
@@ -249,7 +261,14 @@ the master's `LANDED` follows acceptance and can arrive too late.
 | A row has one master at a time | handover; board → Claiming | R17 |
 | Workers use English; the operator's words travel verbatim beside the master's rendering | `SKILL.md` → Conduct; worker → Language; decisions; sessions → Starter prompt | R19 |
 | A worker that may merge runs the project gates before it merges | worker → Finishing; sessions → Starter prompt; acceptance | R20 |
-| A worker changes master, and takes a later master's `GO`, only on the operator's word in its window | worker → Authority, Messages; handover; board → Claiming | master change |
+| A worker takes its master, policy, gates and merge word only from a block the operator pastes in its window | worker → Check in, Authority; sessions → Starter prompt; handover; board → Claiming | session block |
+| A carried message is its sender's, never the operator's word | worker → Authority; sessions → Messages; `SKILL.md` → Authority | session block |
+| A block is complete, numbered and addressed, and lifts a standing decision only by naming it | sessions → Starter prompt; worker → Check in, Authority; decisions | block integrity |
+| A report sent again changes nothing the board already records | sessions → Messages | block integrity |
+| An answer carries the chosen option's text, and a source-settled answer grants nothing | decisions; worker → Authority | answers |
+| A stopped run resumes only on the operator's word; a run with a change left open stays active | worker → Stopping, Finishing | driver fit |
+| A change with a deferred structural finding never merges on a `GO` | worker → Finishing; acceptance | driver fit |
+| The epic ends with every session accounted for: lost, stopped, deferred or released | board → Ending the epic; sessions → Messages | epic end |
 | Acceptance reads the merged head's checks for a merged change and the local record for local completion | acceptance → Verifying | endpoints |
 | A session is released only once every row it holds is accepted, and its run stays open until its last item | acceptance → Outcome; worker → Finishing | several items |
 | A row is ready only when none of its blockers is unlanded | acceptance → Outcome | several items |
@@ -330,8 +349,8 @@ worker reads an operator's ambiguous instruction as a deferral or a
 cancellation, and how a defect reaches a master after its epic is `complete`.
 
 A review of the third commit added requirements 19 and 20 and found three
-defects, fixed in this delivery: a worker took any `MASTER` sender as its
-master, and with it a delegated merge word; the epic-end handover prompt
+defects, fixed in this delivery: a worker took any session that announced
+itself as its master, and with it a delegated merge word; the epic-end handover prompt
 re-listed rows already given to an early next master; and a replaced master
 could keep writing the board.
 
@@ -356,8 +375,8 @@ handover of obligations alone had no intake. Each is fixed in this delivery by
 one rule per root rather than one patch per case.
 
 A third round found the same roots at their edges, each fixed here: a merge
-now goes only through a forge that refuses a change behind its base, or a merge
-queue, and is otherwise left open; a review of an earlier commit never stands
+now goes only through a forge that refuses a change behind its base and is
+otherwise left open; a review of an earlier commit never stands
 for a later one; a worker records its master at check-in so a resume keeps the
 route; grouped items must each pass the serial waterfall; a takeover waits for
 the old master to stand down; an epic with checks still due stays active; an
@@ -365,6 +384,28 @@ unanswered question is replayed to a new master; a `ready` row may hide a
 running session; `LANDED` reopens only an open change; an early handover keeps
 sessions that share files together; and a refused release can be resent or
 carried.
+
+A fourth round found seven more, two of them introduced by the third round's
+own repair. Patching finding by finding had stopped converging, so the whole
+protocol was then walked as three tables — every message with its sender check
+and its fate when late, held or duplicated; every status with its entries and
+exits; every piece of authority across takeover, handover and resume — and
+read by three independent reviewers on those lenses and on its fit with the
+driver. That pass replaced the message that announced a new master with the
+session block, and closed what it found: a carried message read as the
+operator's word; an answer that travelled as an option letter; a source-settled
+answer indistinguishable from a decision; a resume that lost its gates; a
+policy change that reached neither a live session nor an issued prompt; a
+merge policy and a delegated merge word that named two endpoints; a `GO` past
+a deferred structural finding; a stop that a scheduled tick would undo; a run
+closed at `READY` while work remained; sessions sharing one checkout; an
+outstanding item with no report; a landing announced only after acceptance;
+gates fixed at intake; a lost or closed session that kept an epic open; and a
+cycle epic with two endings. The same reviewers then confirmed each closed and
+read the session block itself, which added the block-integrity rules above: a
+block that omitted a line, an older block pasted late, a block in the wrong
+window, and a routine update that would have lifted a restriction given to one
+session.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

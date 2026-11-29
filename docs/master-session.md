@@ -30,22 +30,26 @@ established about one host and how.
    Confirm it once.
 3. For every session that can start, the master prints a starter prompt. Open
    a new session, name it with the label the prompt gives, select the model,
-   and paste.
+   and paste. Each worker creates its own worktree, so sessions run side by
+   side in one repository.
 4. Workers check in, report at stage boundaries and ask through the master.
    The master briefs you on each decision with its impact and options.
 5. A finished worker asks the master to check. Under `merge-when-green` the
    worker first runs the project's own pre-landing checks and merges a green
    change with no blocker, and the master verifies the merged revision. If you
    delegated the merge word to the master instead, it gives each verified
-   change its go and the worker merges that revision; otherwise the change
-   waits for you. On a pass the worker posts that its window can be closed.
+   change its go and the worker merges that revision. A worker merges only
+   where the forge refuses a change that is behind its base, and never a
+   change carrying a deferred structural finding; otherwise the change waits
+   for you. On a pass the worker posts that its window can be closed.
 6. Items that arrive mid-cycle, or that are too large, are held. At the end the
    master prints a prompt that starts the next master with them and with
    whatever finished items still owe. You may start that next master earlier
    and give it rows; restate to it any authority you delegated.
-7. When a master changes, each live worker asks you in its own window to
-   confirm the new master. Confirm there, and restate there any merge word you
-   delegated: a worker takes neither from another session's word.
+7. When a master changes, or you change the policy or the merge word, the
+   master gives you an update block for each live worker. Paste it into that
+   worker's window: a worker takes its master, its policy and a merge word only
+   from a block you paste there, never from another session's message.
 
 ## Keeping the board in view
 

@@ -16,15 +16,21 @@ worker's collision check reads every run ledger, and the master is not a run.
 3. Take over an `active` board only when the operator names it and its master
    has stood down — gone from the peer listing, or stopped by the operator in
    its window — because a live master's write can land over yours. Reload it,
-   overwrite `master` with your address,
-   [announce the change](sessions.md#messages) to every live session, and
-   reissue the starter prompt of every `ready` row, which still names the old
-   address. Each adopts you only on the operator's word in its window, so list
-   those confirmations under `## Needs operator`.
+   overwrite `master` with your address, and reissue every
+   [session block](sessions.md#starter-prompt): an update for each live
+   session's window, since a session changes master only by a block the
+   operator pastes there, and reissue the starter prompt of every `ready` row,
+   which still names the old address. A merge word delegated to the
+   previous master is not yours: mark it in `## Policy` as the previous
+   master's, name the owner as giving the merge word in every block, and send
+   no `GO` until the operator restates it to you and a block carrying it has
+   reached the session.
 4. Otherwise allocate `<epic-id>` as `<YYYY-MM-DD>-<slug>` — the UTC date and a
    slug of the operator's own words for the scope — and create the directory
    with an operation that fails if it exists; write the header as the next
-   action. A `complete` board is history: never reopen it.
+   action. When the name is taken by a board step 2 did not stop on, add `-2`,
+   then `-3`, until the creation succeeds. A `complete` board is history: never
+   reopen it.
 5. After writing the header and before issuing any prompt, read every other
    `active` header again, because two masters can claim at once. When one
    holds one of your items under step 2, stop and ask the operator: whichever
@@ -52,9 +58,9 @@ Then these sections, in order, each `- None` when empty:
 | --- | --- |
 | `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
-| `## Sessions` | One row per session: board id, subject, label, address, run-id, worktree and branch, transport, files shared with other sessions. |
+| `## Sessions` | One row per session: board id, subject, label, address, run-id, worktree and branch, transport, scope as granted, latest block number, files shared with other sessions. |
 | `## Needs operator` | What only the operator can do. |
-| `## Decisions` | Each decision: id, session, question, outcome, source, time. |
+| `## Decisions` | Each decision: id, session, question, outcome, source, time, and whether it still binds that session. |
 | `## Due later` | What an accepted item still owes: the check, when or on what event it can be read, its source. |
 
 `## Items` columns:
@@ -125,11 +131,23 @@ news trains the operator to skip it.
 
 ## Ending the epic
 
+This section applies when the operator ends the epic or every row is finished.
+A master that leaves before that — its context spent, its window closing — leaves the board `active`
+for a takeover under [claiming](#claiming-the-epic) step 3 and emits no
+handover prompt.
+
 The epic is `complete` only when every row is `done` or `handover` and every
-`RELEASE` was delivered; an undelivered one stays under `## Needs operator` and
-keeps the epic `active`, because a `complete` board is never reopened. Every
+`RELEASE` was delivered or [discharged](sessions.md#messages); an undelivered
+one stays under `## Needs operator` and keeps the epic `active`, because a
+`complete` board is never reopened. A row the operator defers out of a live
+session is a narrowing: send `STOP` naming the item and give the session an
+update block. The row becomes `handover`, and no longer counts as held by that
+session, once it reports that item's checkpoint. Every
 row finished while `## Due later` still holds a check keeps the epic `active`
 too: those checks travel on only when the operator wraps up and hands them on.
+A check that falls due while the epic is `active` is verified then, as
+[acceptance](acceptance.md) verifies a report, and its entry is removed with
+the evidence; a failure is a new held row under [handover](handover.md).
 When the operator wraps up with rows short of that:
 
 - A `blocked` row never started, and a `ready` row the operator confirms no
@@ -141,6 +159,10 @@ When the operator wraps up with rows short of that:
   master; or stop it with `STOP` and hold the item once it reports its
   checkpoint. A handed-over or stopped row becomes `handover`, its note naming
   the session, its open change and the decisions that bind it.
+- A `lost` row, or one whose session was sent a full `STOP` and has not reported,
+  becomes `handover` on the operator's word, its note naming the session's
+  board id, the last known run-id, branch and open change; it travels in the
+  handover prompt as in flight.
 
 Then follow [handover](handover.md). Whatever is under `## Due later` travels
 in the handover prompt, because nobody else will read it when it falls due. The

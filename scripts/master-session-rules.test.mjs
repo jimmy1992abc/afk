@@ -7,7 +7,7 @@ const ref = (name) => `${root}/references/${name}.md`;
 const prose = (text) => text.replace(/\s+/g, ' ');
 const references = ['planning', 'board', 'sessions', 'decisions', 'acceptance', 'handover', 'worker'];
 const STATUSES = ['blocked', 'ready', 'working', 'decision', 'review', 'checking', 'rework', 'done', 'lost', 'handover'];
-const MASTER_KINDS = ['ANSWER', 'GO', 'MERGED', 'LANDED', 'REWORK', 'RELEASE', 'STOP', 'STATUS', 'MASTER'];
+const MASTER_KINDS = ['ANSWER', 'GO', 'MERGED', 'LANDED', 'REWORK', 'RELEASE', 'STOP', 'STATUS'];
 const WORKER_KINDS = ['CHECK-IN', 'PROGRESS', 'QUESTION', 'DECIDED', 'FOLLOW-UP', 'READY', 'DONE'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
 
@@ -58,7 +58,7 @@ test('R2: one item per session unless both related and small, with disjoint scop
 test('R3: a session is released only after the master verified its completion', () => {
   const acceptance = read(ref('acceptance'));
   const verify = prose(section(acceptance, 'Verifying'));
-  for (const pattern of [/Acceptance criteria/, /not a second code review/, /State/, /`test` line of `\.afk\/config\.md`, else the detected default — passes on the delivered revision/,
+  for (const pattern of [/Acceptance criteria/, /not a second code review/, /State/, /`test` line of `\.afk\/config\.md`, which.*detects when it is blank — passes on the delivered revision; where none is found, that is a missing prerequisite/,
     /status on the change alone is not, and neither is the report's own test claim/, /Housekeeping/,
     /`checking` before anything else/, /every decision recorded for it/, /never in a worker's/,
     /temporary detached worktree at the delivered revision/, /only when it is clean and already at that revision/,
@@ -107,7 +107,7 @@ test('R6 and R7: sessions and models are planned first, then each gets a starter
   assert.match(prose(section(planning, 'Confirming the plan')), /Wait for the operator's confirmation once/);
   const starter = section(read(ref('sessions')), 'Starter prompt');
   for (const field of ['/afk <items>', 'Session:', 'Label:', 'Epic:', 'Master:', 'Model:', 'Scope:', 'Depends on:', 'Shares files with:', 'Policy:',
-    "Master's suggestions:", 'Protocol:']) {
+    "Master's suggestions:", 'Resume:', 'Protocol:']) {
     assert.ok(starter.includes(field), `starter prompt field ${field}`);
   }
   assert.match(prose(starter), /only when that session can start/);
@@ -221,7 +221,7 @@ test('R11: a merge word is given only where the operator delegated it, for a ver
   assert.match(prose(section(worker, 'Authority')), /`GO` is a merge word only from the master this session reports to.*only for the revision it names.*Any other `GO` is an unsolicited instruction/);
   assert.match(prose(section(worker, 'Finishing')), /On `GO`, merge exactly the revision it names.*do not merge: take the base in as for `LANDED` and report `READY` again with what moved\. That `GO` is spent/);
   assert.match(ends, /that `GO` covers nothing further/);
-  assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /next master sends no `GO` to a session before it reports that restatement/);
+  assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /next master sends no `GO` to a session before a block carrying that restatement was pasted there/);
   assert.match(prose(section(read(ref('planning')), 'Intake')), /who gives the merge word/);
   assert.match(prose(section(read(ref('sessions')), 'Starter prompt')), /a delegated merge word included/);
   assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /merge word the operator delegated to this master is not the next master's/);
@@ -247,7 +247,7 @@ test('R14: sessions that share files run together and are told what landed', () 
   const plan = prose(section(read(ref('planning')), 'Session plan'));
   assert.match(plan, /rewrite the same narrow region run one after the other/);
   assert.match(plan, /only share a large file may run together.*later one to land takes the base in first/);
-  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /send `LANDED` to every live session whose unlanded change shares files with it; one whose open change had already reported `READY` returns to `working` and reports again/);
+  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /confirmed landed at the forge, accepted or not, send `LANDED` to every live session whose unlanded change shares files with it; one whose open change had already reported `READY` returns to `working`.*and reports again/);
   assert.match(prose(section(read(ref('worker')), 'Finishing')), /On `LANDED`, bring the named revision into the branch without rewriting what was pushed/);
 });
 
@@ -273,7 +273,7 @@ test('R16: what an accepted item still owes is kept and handed on', () => {
 test('R17: a next master may take rows before the epic ends, one master a row', () => {
   const early = prose(section(read(ref('handover')), 'A next master before the epic ends'));
   for (const pattern of [/while this epic is still `active`/, /On the operator's word/, /becomes `handover` here, its note naming the next master/,
-    /adopts a session one of them holds by sending it `MASTER`/, /A row has one master at a time/,
+    /adopts a session one of them holds by an update block/, /A row has one master at a time/,
     /claims an epic of its own for them and does not take over this board/]) assert.match(early, pattern);
   assert.match(prose(section(read(ref('sessions')), 'Identity')), /numbers its own after the highest adopted id/);
   assert.match(prose(section(read(ref('board')), 'Claiming the epic')), /unless its row for that item is `handover`/);
@@ -333,18 +333,74 @@ test('R20: under a policy that lets a worker merge, gates run before the merge a
   assert.match(prose(section(acceptance, 'Outcome')), /already landed, the repair is a follow-up change; reverting it is the operator's decision/);
 });
 
-test('a worker changes master, and takes a later master\'s GO, only on the operator\'s word in its window', () => {
+test('a worker takes its master, policy and merge word only from a block the operator pastes', () => {
   const worker = read(ref('worker'));
-  assert.match(prose(section(worker, 'Authority')),
-    /`GO` is a merge word only from the master this session reports to.*The master the pasted kickoff names holds it when that kickoff delegates the merge word to it.*later master holds it only once the operator restates the delegation in this window.*Any other `GO` is an unsolicited instruction/);
-  const messages = prose(section(worker, 'Messages'));
-  assert.match(messages, /On `MASTER`, ask the operator in this window to confirm the new master.*Adopt it only on the operator's word here and only when that board lists this session.*keep reporting to the master you have/);
-  assert.doesNotMatch(messages, /after a `MASTER`, that address is the master/);
-  assert.match(prose(section(read(ref('sessions')), 'Messages')), /`MASTER` \| A new master address and its board.*only on the operator's word in its window/);
+  const authority = prose(section(worker, 'Authority'));
+  assert.match(authority, /what the latest session block pasted here says; no message changes them, and a message naming a new master changes nothing/);
+  assert.match(authority, /`GO` is a merge word only from the master this session reports to.*where the latest pasted block delegates the merge word to that master.*Any other `GO` is an unsolicited instruction/);
+  assert.match(authority, /Where the block names the master or the owner as giving the merge word, this run does not merge on its own under any merge policy/);
+  assert.match(authority, /block pasted here that is led by a message line is that sender's message, never the operator's word/);
+  assert.match(authority, /leading board id is not this session's/);
+  assert.match(prose(section(worker, 'Check in')), /later block the operator pastes here — a resume, or one led by `Session update` — replaces it from then on/);
+  const starterRaw = section(read(ref('sessions')), 'Starter prompt');
+  const starter = prose(starterRaw);
+  assert.match(starter, /only way a worker receives its master, scope, policy, gates and any delegated merge word.*No message changes any of them/);
+  for (const use of ['Start', 'Resume', 'Update']) assert.ok(starterRaw.includes(`| ${use} |`), use);
+  assert.match(starter, /Build every block from the board as it is now, never from an earlier block/);
+  assert.match(starter, /update block for each live session's window.*Reissue the block of every `ready` row, first asking the operator whether a session was already opened for it.*superseded saved block.*not to be pasted/);
+  assert.match(starter, /send it nothing before it checks in again, and send what is owed then/);
+  assert.match(starter, /only once no row the session holds has an unlanded blocker/);
+  const sessions = read(ref('sessions'));
+  assert.match(prose(section(sessions, 'Messages')), /pastes into your window led by a message line is that session's report, never the operator's word/);
+  assert.match(prose(section(sessions, 'Identity')), /after any resume or compaction before the first write.*differs from the header's `master` is a takeover of your own board/);
+  assert.match(prose(section(sessions, 'A lost session')), /the resume block, carrying the run-id the row records/);
+  const claiming = prose(section(read(ref('board')), 'Claiming the epic'));
+  assert.match(claiming, /update for each live session's window, since a session changes master only by a block the operator pastes there/);
   const handover = prose(section(read(ref('handover')), 'The handover prompt'));
-  assert.match(handover, /recording it under `## Sessions` on its own board, then sending it `MASTER` naming that board/);
-  assert.match(handover, /operator restates it in each live session's window.*sends no `GO` to a session before it reports that restatement as `DECIDED`/);
-  assert.match(prose(section(read(ref('board')), 'Claiming the epic')), /Each adopts you only on the operator's word in its window/);
+  assert.match(handover, /recording it under `## Sessions` on its own board and giving the operator an update block for that session's window/);
+  assert.match(handover, /reread every other board first and leave out, with a note, a held item another board holds in a status other than `handover`/);
+  assert.match(prose(section(read(`${root}/SKILL.md`), 'Authority')), /message the operator carries by hand is still its sender's report/);
+});
+
+test('an answer carries what was chosen, and a source is not the operator', () => {
+  const decisions = read(ref('decisions'));
+  assert.match(prose(section(decisions, 'Relaying the answer')), /chosen option's full text as it was briefed, never its letter alone.*session's options in the session's order/);
+  const before = prose(section(decisions, 'Before briefing'));
+  assert.match(before, /earlier decision on the board for the same question on the same item — and never for anything on the list below/);
+  assert.match(before, /marked as your reading, not the operator's decision/);
+  assert.match(before, /left outstanding, or a run that paused itself, is briefed the same way/);
+  const authority = prose(section(read(ref('worker')), 'Authority'));
+  assert.match(authority, /read the operator's words against that text, and a mismatch with the options you sent goes back as a `QUESTION`/);
+  assert.match(authority, /names a source instead of the operator's words is the master's reading.*lifts no stop, changes no scope and grants nothing/);
+  assert.match(prose(section(read(ref('worker')), 'Messages')), /item the driver leaves outstanding, or a run that pauses itself: names the blocker and what would clear it/);
+});
+
+test('a worker run fits the driver: its own worktree, a stop that holds, a queue that ends at the last DONE', () => {
+  const worker = read(ref('worker'));
+  assert.match(prose(section(worker, 'Check in')), /Before the first branch, work in a linked worktree this session creates, unless its checkout is already one no other session uses/);
+  const stopping = prose(section(worker, 'Stopping'));
+  assert.match(stopping, /Where it names what stops.*stop that, continue the rest and record it in the ledger; only the operator lifts it.*For an item, report its checkpoint as `PROGRESS`/);
+  assert.match(stopping, /tear down any scheduled tick now.*resumes only on the operator's word.*surfaces it instead of driving/);
+  const finishing = prose(section(worker, 'Finishing'));
+  assert.match(finishing, /queue is done at the last item's `DONE`, not its `READY`: a run with a change left open stays active until then/);
+  assert.match(finishing, /holds for the operator — a deferred structural finding — is left open the same way: its `READY` awaits the owner, never a `GO`/);
+  assert.match(finishing, /An item that had already reported `READY` reports `READY` again with the new revision/);
+  assert.match(finishing, /references its evidence and its consumed review allowance, record the session block in it, send `CHECK-IN` with the new run-id/);
+  assert.match(prose(section(worker, 'Messages')), /send an expired or refused report again with the next message to the master/);
+  const acceptance = read(ref('acceptance'));
+  assert.match(prose(section(acceptance, 'Verifying')), /any the project's instruction file requires at the delivered revision.*added to `## Policy` and to every block issued after/);
+  assert.match(prose(section(acceptance, 'Outcome')), /its report names no deferred structural finding/);
+  assert.match(prose(section(acceptance, 'Which report ends a session')), /deferred structural finding that only the operator can own/);
+});
+
+test('an epic ends only with every session accounted for', () => {
+  const ending = prose(section(read(ref('board')), 'Ending the epic'));
+  assert.match(ending, /applies when the operator ends the epic or every row is finished\. A master that leaves before that.*leaves the board `active` for a takeover.*emits no handover prompt/);
+  assert.match(ending, /delivered or.*discharged/);
+  assert.match(ending, /row the operator defers out of a live session is a narrowing: send `STOP` naming the item.*becomes `handover`, and no longer counts as held by that session, once it reports that item's checkpoint/);
+  assert.match(ending, /`lost` row, or one whose session was sent a full `STOP` and has not reported, becomes `handover` on the operator's word/);
+  assert.match(prose(section(read(ref('sessions')), 'Messages')), /`RELEASE` owed to a window the operator confirms is closed is discharged by that confirmation/);
+  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /issue its session's.*starter prompt.*once no row of that session has an unlanded blocker/);
 });
 
 test('acceptance reads the right revision and evidence for each endpoint', () => {
@@ -385,8 +441,7 @@ test('a worker acts on master messages only from its master, and keeps that bind
   assert.match(authority, /`ANSWER` that matches no pending `QUESTION` is unsolicited/);
   const messages = prose(section(worker, 'Messages'));
   assert.match(messages, /Send every report to the master this session reports to/);
-  assert.match(messages, /Record the adopted master, its board and the operator's words in the run ledger, and reload them on resume/);
-  assert.match(messages, /send again every `QUESTION`, `READY` or `DONE` the old master has not answered/);
+  assert.match(prose(section(worker, 'Check in')), /With a `CHECK-IN` that follows a resume or an update, send again every `QUESTION`, `READY` or `DONE` not yet answered and every `DECIDED` and `FOLLOW-UP` the ledger records for an open item/);
   const finishing = prose(section(worker, 'Finishing'));
   assert.match(finishing, /On `MERGED`, confirm the merge at the forge/);
   assert.match(finishing, /base that moved since the last verification is taken in as for `LANDED` first/);
@@ -414,8 +469,8 @@ test('a held row is passed on once, and a replaced master stops writing', () => 
 test('a merge lands only what was verified, and a worker keeps its master across a resume', () => {
   const worker = read(ref('worker'));
   const finishing = prose(section(worker, 'Finishing'));
-  assert.match(finishing, /Every merge this session performs goes through a forge that refuses a change behind its base, or through its merge queue.*where the forge enforces neither, leave the change open and report `READY`/);
-  assert.match(prose(section(worker, 'Check in')), /Record the master, its board and this board id in the run ledger at check-in/);
+  assert.match(finishing, /Every merge this session performs needs a forge that refuses a change behind its base.*merge queue qualifies only when the kickoff lists no project gate.*Otherwise leave the change open and report `READY` for the owner/);
+  assert.match(prose(section(worker, 'Check in')), /Record the block in the run ledger at check-in, so a resume without the kickoff keeps this route and its gates/);
   assert.match(prose(worker), /reads this when its kickoff, or the ledger a resume reloads, names a master session/);
   assert.match(prose(section(read(ref('planning')), 'Session plan')), /each can still be verified on its own, because the driver runs one item's waterfall at a time/);
 });
@@ -427,6 +482,76 @@ test('a takeover, a wrap-up and a refused delivery leave no work stranded', () =
   assert.match(ending, /`## Due later` still holds a check keeps the epic `active`/);
   assert.match(ending, /`ready` row whose session may be running is in flight/);
   assert.match(prose(section(read(ref('sessions')), 'Messages')), /Resend an expired or refused one once, after the operator says the window is ready, or give it to the operator to carry/);
+});
+
+test('a delegation names its master, and a READY says who it waits for', () => {
+  const claiming = prose(section(read(ref('board')), 'Claiming the epic'));
+  assert.match(claiming, /merge word delegated to the previous master is not yours.*name the owner as giving the merge word in every block, and send no `GO` until the operator restates it to you/);
+  const ends = prose(section(read(ref('acceptance')), 'Which report ends a session'));
+  assert.match(ends, /delegated the merge word to this master.*`READY` says it awaits a `GO`.*waits for the owner, and so does a `READY` for the owner/);
+  const worker = read(ref('worker'));
+  assert.match(prose(section(worker, 'Messages')), /`READY` \| An item's change is left open; says whether it awaits the master's `GO` or the owner, and names every deferred structural finding/);
+  assert.match(prose(section(worker, 'Authority')), /where the latest pasted block delegates the merge word to that master/);
+});
+
+test('the master binds every report to its row, and pings only a working session', () => {
+  const messages = prose(section(read(ref('sessions')), 'Messages'));
+  assert.match(messages, /report counts only from the address its row records, or carried by the operator.*any other address changes nothing and goes under `## Needs operator`/);
+  assert.match(messages, /first `CHECK-IN` counts only for a `ready` row and only when it names this epic.*already has an address counts only when it names that row's run-id and follows a resume or update block you issued\. Any other is confirmed with the operator/);
+  assert.match(messages, /`STATUS` \| Once, to a session whose row is `working` or `rework` and that went idle without a report/);
+  assert.match(prose(section(read(ref('worker')), 'Messages')), /On `STATUS`, reply with `PROGRESS`: the current checkpoint and what this session waits on/);
+  assert.match(prose(section(read(ref('decisions')), 'Relaying the answer')), /arrives as `DECIDED` from that row's session/);
+});
+
+test('a pause, a policy change, a due check and a local branch each have an owner', () => {
+  assert.match(prose(section(read(ref('sessions')), 'Messages')), /stopped session's rows are held as `handover` once it reports its checkpoint.*resume only on the operator's word/);
+  assert.match(prose(section(read(`${root}/SKILL.md`), 'Authority')), /policy the operator changes mid-epic reaches a session only in a.*session block.*the operator pastes there.*narrowing is also sent at once as `STOP`/);
+  assert.match(prose(section(read(ref('board')), 'Ending the epic')), /check that falls due while the epic is `active` is verified then.*failure is a new held row/);
+  assert.match(prose(section(read(ref('acceptance')), 'Verifying')), /branch of a local completion is kept/);
+  assert.match(prose(section(read(ref('worker')), 'Finishing')), /branch of a local completion is kept/);
+});
+
+test('an epic id is unique, and grouped items never wait on each other landing', () => {
+  assert.match(prose(section(read(ref('board')), 'Claiming the epic')), /name is taken.*add `-2`, then `-3`/);
+  assert.match(prose(section(read(ref('planning')), 'Session plan')), /item that needs another's landed change never shares its session/);
+});
+
+test('a block is complete, numbered, addressed, and keeps what binds its session', () => {
+  const starterRaw = section(read(ref('sessions')), 'Starter prompt');
+  const starter = prose(starterRaw);
+  for (const field of ['Session: S<n> — <subject>, block <k>', 'Standing:']) assert.ok(starterRaw.includes(field), field);
+  assert.match(starter, /Every block states every line: an unset value is written `unset`.*no later block drops a value by omission.*merge word is stated as the operator gave it — nobody beyond the merge policy, you, or the owner — and names the owner wherever a delegation to an earlier master has not been restated to you/);
+  assert.match(starter, /`## Sessions` records each session's scope as granted and its latest block number, so a stage's or a narrowed scope survives every reissue\. Number a session's blocks from 1/);
+  assert.match(starter, /session you adopt is first copied onto your board from its saved block.*takes the saved block's number plus one and your epic and board; where the saved block delegated the merge word, yours names the owner unless the operator restated the delegation to you/);
+  assert.match(starter, /`Standing` carries what binds that session alone.*a block lifts one only by naming it as lifted/);
+  assert.match(starter, /decision the operator gave that session.*binds it at once and rides in its next block/);
+  assert.match(starter, /a delegated merge word, a session's scope or your own address changes/);
+  const worker = read(ref('worker'));
+  const checkIn = prose(section(worker, 'Check in'));
+  assert.match(checkIn, /Apply a block only when its `Session` line names this session's board id, its `Label` is the one the ledger holds, and its number is above the one the ledger holds.*resume block only where the run it names records this board id; any other is shown here and not applied/);
+  assert.match(checkIn, /resume block is the operator's word to resume a stopped run/);
+  assert.match(checkIn, /board id, the block's number, subject/);
+  const authority = prose(section(worker, 'Authority'));
+  assert.match(authority, /keep binding under a new block unless its `Standing` line names them as lifted/);
+  assert.match(authority, /endpoint is local completion, that endpoint and its `DONE` stand whoever gives the merge word/);
+  assert.match(prose(section(worker, 'Finishing')), /not rotated at an item boundary while a report awaits its answer, only on a context signal/);
+  const messages = prose(section(read(ref('sessions')), 'Messages'));
+  assert.match(messages, /`CHECK-IN` naming a block older than the latest you issued leaves that update owed/);
+  assert.match(messages, /report sent again whose identifiers the board already records changes nothing, except a `READY` whose awaited word changed/);
+  assert.match(messages, /`STOP` that names what stops leaves its rows as they were/);
+  assert.match(prose(section(read(ref('sessions')), 'A lost session')), /session whose every row is `done` is never `lost`: its `RELEASE` is discharged/);
+  const relay = prose(section(read(ref('decisions')), 'Relaying the answer'));
+  assert.match(relay, /changes or narrows one session's scope or policy is recorded against that session, binds no other, and is carried under `Standing` in each of its later blocks/);
+  assert.match(relay, /return a row that was `decision` to `working`/);
+  const handover = section(read(ref('handover')), 'The handover prompt');
+  assert.ok(handover.includes('each handed-over, lost or stopped session: board id, subject, address, run-id, path of its saved block'), 'in-flight fields');
+  assert.match(prose(handover), /lost or stopped session is adopted the same way under its own board id and gets a resume block instead/);
+  assert.match(prose(handover), /update block for that session's window, built from its saved block/);
+  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /move that session's rows to `ready` then\. Until then a row stays `blocked`, its note naming what its session still waits on/);
+  const shape = prose(section(read(ref('board')), 'File shape'));
+  assert.match(shape, /scope as granted, latest block number/);
+  assert.match(prose(section(read(ref('acceptance')), 'Outcome')), /row already in `review` gets the same when a block carrying the delegation reaches its session and it reports `READY` awaiting a `GO`.*verify again if either moved/);
+  assert.match(shape, /whether it still binds that session/);
 });
 
 test('rule checks fail on an absent section or status', () => {
