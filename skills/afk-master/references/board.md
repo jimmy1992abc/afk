@@ -95,6 +95,10 @@ check-in, a report, a verification result, an operator decision or a delivery
 notice. Unknown stays unknown rather than becoming the hoped-for status. A
 `PROGRESS` updates its row's note and is not relayed on its own.
 
+Write the file in English; workers and the next master read it. Before each
+write, reread the header: if `master` no longer names you, another master holds
+the board — write nothing more and tell the operator.
+
 ## Posting the board
 
 Post the whole `## Items` table, a one-line count by status, and the
@@ -105,7 +109,10 @@ Post the whole `## Items` table, a one-line count by status, and the
   `## Needs operator` changed — once, however many reports that turn handled;
 - when the operator asks.
 
-Put it last in the message so nothing follows it. In a turn that only explains
+Post it in the operator's language: translate notes and entries, and keep ids,
+subjects, fields, statuses and message kinds as written, because the operator
+matches them against the workers' windows. Put it last in the message so
+nothing follows it. In a turn that only explains
 something, with none of those changes, do not post it: a board repeated without
 news trains the operator to skip it.
 

@@ -13,6 +13,9 @@ established about one host and how.
 - **Each worker** is a developer session running `/afk` on its own items. You
   open it by pasting a prompt the master gives you, and close it when it says
   it is finalised.
+- **Language.** Talk to the master in the language you prefer. Workers work in
+  English; the master translates both ways and passes on a decision with your
+  own words beside its translation.
 
 ## A cycle
 
@@ -30,10 +33,12 @@ established about one host and how.
    and paste.
 4. Workers check in, report at stage boundaries and ask through the master.
    The master briefs you on each decision with its impact and options.
-5. A finished worker asks the master to check. If you delegated the merge word
-   to the master, it gives each verified change its go and the worker merges
-   that revision; otherwise the change waits for you. On a pass the worker
-   posts that its window can be closed.
+5. A finished worker asks the master to check. Under `merge-when-green` the
+   worker first runs the project's own pre-landing checks and merges a green
+   change with no blocker, and the master verifies the merged revision. If you
+   delegated the merge word to the master instead, it gives each verified
+   change its go and the worker merges that revision; otherwise the change
+   waits for you. On a pass the worker posts that its window can be closed.
 6. Items that arrive mid-cycle, or that are too large, are held. At the end the
    master prints a prompt that starts the next master with them and with
    whatever finished items still owe. You may start that next master earlier

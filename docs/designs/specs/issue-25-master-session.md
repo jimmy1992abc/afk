@@ -28,6 +28,8 @@ arrangement practical without the operator carrying every report by hand.
 | R16 Due later | What an accepted item still owes is a board section and a field of the handover prompt. |
 | R17 A next master early | On the operator's word a next master takes rows while the epic is active; each row has one master. |
 | R18 Stages | An item is split at a landed stage into one row a stage; a defect found after release is a held row. |
+| R19 Language | The master speaks the operator's language and English with every worker; it translates both ways, and the operator's own words travel verbatim beside its labelled rendering. Workers use English throughout, closing line included. See [worker](../../../skills/afk-master/references/worker.md). |
+| R20 Merge when green | Under a policy that lets a worker merge, the worker runs the project gates the starter prompt lists, merges a green change with no blocker, and reports `DONE`; the master verifies the merged revision and releases the session. A failure found then is repaired by a follow-up change. |
 
 The worker's half lives in one [route](../../../skills/afk-master/references/worker.md)
 that the `afk` driver reads when its kickoff names a master.
@@ -179,6 +181,28 @@ design and another for its build, and one session's context does not always
 hold both. Splitting at a landed change gives each stage a row, a session and
 an acceptance, and makes the earlier deliverable the brief for the later one.
 
+**Workers share one language; the operator keeps their own.** Worker sessions,
+their ledgers, the board and the next master read one another, so they use
+English, and the master is the one place translation happens. A translation is
+the master's judgment, so where the operator's words carry authority they
+travel verbatim beside the rendering, and where the two differ the operator's
+words decide.
+
+**Merge when green moves the gates into the worker.** Under a policy that lets a
+worker merge, the master's acceptance follows the landing, so a project gate
+run only at acceptance would run after the change it guards. The starter prompt
+carries the gates and the worker runs them before it merges; acceptance runs
+them again on the merged revision, and a failure is repaired by a follow-up
+change rather than a rewrite of what landed.
+
+**A worker adopts a master on that master's board.** Any session can send
+`MASTER`, and a worker that took the sender's word would hand its channel, and
+a delegated merge word, to whoever asked. The adopting master lists the session
+on its own board before announcing itself; the worker reads that board first,
+and takes a later master's `GO` only where that board records the operator
+restating the delegation. A master that finds the board names another master
+stops writing it, so a takeover leaves one writer.
+
 ## Invariants
 
 | Invariant | Stated in | Pinned by |
@@ -204,6 +228,11 @@ an acceptance, and makes the earlier deliverable the brief for the later one.
 | The suite never moves a shared checkout | acceptance → Verifying | R3 |
 | What an accepted item still owes is handed on | board, handover | R16 |
 | A row has one master at a time | handover; board → Claiming | R17 |
+| Workers use English; the operator's words travel verbatim beside the master's rendering | `SKILL.md` → Conduct; worker → Language; decisions; sessions → Starter prompt | R19 |
+| A worker that may merge runs the project gates before it merges | worker → Finishing; sessions → Starter prompt; acceptance | R20 |
+| A worker adopts a master, and takes its `GO`, only on that master's board | worker → Authority, Messages; handover | adoption |
+| A replaced master writes nothing more to the board | board → Keeping it current | held row/replaced master |
+| A row given to an early next master is not handed on again | handover → The handover prompt | held row/replaced master |
 
 Every row is doctrine with a text check. The tests establish that the rule is
 written and routed, not that a session follows it.
@@ -268,6 +297,12 @@ for obligations alone, an early next master with no board of its own, and
 board ids that collided on adoption. Left for live validation: whether a
 worker reads an operator's ambiguous instruction as a deferral or a
 cancellation, and how a defect reaches a master after its epic is `complete`.
+
+A review of the third commit added requirements 19 and 20 and found three
+defects, fixed in this delivery: a worker took any `MASTER` sender as its
+master, and with it a delegated merge word; the epic-end handover prompt
+re-listed rows already given to an early next master; and a replaced master
+could keep writing the board.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

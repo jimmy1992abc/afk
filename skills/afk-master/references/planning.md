@@ -19,8 +19,10 @@ epic. Read [board](board.md) before recording the result.
    own defaults at kickoff.
 4. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
-   command nor a forge check runs. [Acceptance](acceptance.md) runs them; a
-   gate nobody listed is a gate nobody ran.
+   command nor a forge check runs. Each
+   [starter prompt](sessions.md#starter-prompt) carries them, the worker runs
+   them before it reports or merges, and [acceptance](acceptance.md) runs them
+   again; a gate nobody listed is a gate nobody ran.
 
 ## Session plan
 

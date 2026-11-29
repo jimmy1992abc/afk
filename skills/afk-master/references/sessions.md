@@ -47,6 +47,7 @@ Scope: <item ids and titles, verbatim>. Nothing else.
 Depends on: <landed items with their revisions, or none>
 Shares files with: <sessions and the files, or none>
 Policy: <merge policy, who gives the merge word, CI mode and constraints as the operator gave them>
+Project gates: <each gate the board's policy lists, with its source; or none>
 Master's suggestions: <advice that is the master's own, or none>
 Protocol: this is a master-assigned session; follow that route of the afk driver.
 ```
@@ -55,9 +56,13 @@ The operator pasting this block is what supplies the worker's scope, so every
 line in it reads as the operator's. Carry the operator's policy verbatim with
 its source, a delegated merge word included; never add authority the operator
 did not state, and leave an unset value out so the worker resolves its default.
-Anything that is your own judgment — an order of work, a default, a way to
-split the change — goes under `Master's suggestions` and nowhere else. How many
-sessions may run at once is the master's concern and stays out.
+Write the prompt in English; where the operator gave the policy in another
+language, keep their words and put your English rendering beside it, labelled
+as yours. `Project gates` carries the board's list with each source, so the
+worker runs them before it reports or merges; it names checks and grants
+nothing. Anything that is your own judgment — an order of work, a default, a
+way to split the change — goes under `Master's suggestions` and nowhere else.
+How many sessions may run at once is the master's concern and stays out.
 
 ## Messages
 
@@ -78,7 +83,7 @@ operator sees only that line until they expand it:
 | `RELEASE` | Acceptance passed; the session may post its closing line. |
 | `STOP` | The operator paused or ended this session's work. |
 | `STATUS` | Once, to a session that went idle without a report. |
-| `MASTER` | A new master address, after a takeover or a handed-over session. |
+| `MASTER` | A new master address and its board, after a takeover or an adoption; that board lists the session first. |
 
 Reply to the address a message came from. When a send expects a response, use
 the host's one-shot idle notice where it has one instead of asking again. Send

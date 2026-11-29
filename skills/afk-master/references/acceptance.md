@@ -18,6 +18,10 @@ The delegated row applies only where the board's policy records that the
 operator delegated the merge word, with its source. Without that record a
 verified `READY` waits for the owner.
 
+Where the worker's policy lets it merge, acceptance follows the landing: the
+worker ran the project gates before its merge, and acceptance verifies the
+merged revision before the release.
+
 A merge of a change left open is learned from the operator, or read from the
 forge the next time the board is updated — never by polling. Confirm it at the
 forge, then send `MERGED` and set the row to `working`; the session finishes
@@ -74,7 +78,8 @@ applies before answering, so one `REWORK` carries every failure.
   merge word, instead record the go under `## Decisions` with the revision,
   send `GO` and set `working`.
 - **Fail** → set `rework` and send `REWORK` with the command, revision and
-  output locator. Never repair it here.
+  output locator. Never repair it here. On a change that has already landed,
+  the repair is a follow-up change; reverting it is the operator's decision.
 - **Cannot verify** — the suite cannot run, the forge does not answer — → stay
   `checking`, name the missing prerequisite under `## Needs operator`, and
   never release on the report alone.

@@ -94,8 +94,8 @@ test('R5: late and oversized items are held, shown, and passed on by prompt', ()
     assert.ok(prompt.includes(field), `handover prompt field ${field}`);
   }
   assert.match(prose(prompt), /Authority does not travel through the prompt/);
-  assert.match(prose(prompt), /adopts a session listed in flight by sending it `MASTER`/);
-  assert.match(prose(prompt), /no `handover` row and nothing due later there is no prompt/i);
+  assert.match(prose(prompt), /adopts a session listed in flight by recording it/);
+  assert.match(prose(prompt), /no `handover` row left to pass on and nothing due later there is no prompt/i);
 });
 
 test('R6 and R7: sessions and models are planned first, then each gets a starter prompt', () => {
@@ -162,7 +162,7 @@ test('both sides share one message vocabulary and one leading-line shape', () =>
   assert.ok(section(worker, 'Messages').includes(line));
   const used = new Set([read(ref('acceptance')), read(ref('decisions')), read(ref('handover')), read(ref('planning')),
     section(read(ref('board')), 'Ending the epic'), section(read(`${root}/SKILL.md`), 'Authority'),
-    section(worker, 'Finishing'), section(worker, 'Stopping'), section(worker, 'Authority')]
+    section(worker, 'Finishing'), section(worker, 'Stopping'), section(worker, 'Authority'), section(worker, 'Language')]
     .flatMap((text) => [...text.matchAll(/`([A-Z][A-Z-]+)`/g)].map((match) => match[1])));
   for (const kind of used) assert.ok([...MASTER_KINDS, ...WORKER_KINDS].includes(kind), `undefined message kind ${kind}`);
 });
@@ -218,10 +218,10 @@ test('R11: a merge word is given only where the operator delegated it, for a ver
   assert.match(ends, /moved since `READY` reports `READY` again instead of merging/);
   assert.match(prose(section(acceptance, 'Outcome')), /policy records the delegated merge word.*record the go under `## Decisions`.*send `GO`/);
   const worker = read(ref('worker'));
-  assert.match(prose(section(worker, 'Authority')), /`GO` is a merge word only when the pasted kickoff delegates it to the master.*only for the revision it names.*unsolicited instruction/);
+  assert.match(prose(section(worker, 'Authority')), /`GO` is a merge word only from a master holding the delegation.*only for the revision it names.*Any other `GO` is an unsolicited instruction/);
   assert.match(prose(section(worker, 'Finishing')), /On `GO`, merge exactly the revision it names.*do not merge: take the base in as for `LANDED` and report `READY` again with what moved\. That `GO` is spent/);
   assert.match(ends, /that `GO` covers nothing further/);
-  assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /next master sends no `GO` before that/);
+  assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /next master records that restatement.*sends no `GO` before that/);
   assert.match(prose(section(read(ref('planning')), 'Intake')), /who gives the merge word/);
   assert.match(prose(section(read(ref('sessions')), 'Starter prompt')), /a delegated merge word included/);
   assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /merge word the operator delegated to this master is not the next master's/);
@@ -288,13 +288,68 @@ test('R18: an item can be split at a landed stage, and a late defect is a new ro
   assert.match(prose(section(read(ref('handover')), 'The holding list')), /defect found in an accepted item after its session was released, which is a new row while the accepted row stays `done`/);
 });
 
-test('a decision whose basis moved is reported, and the closing line follows the operator\'s language', () => {
+test('a decision whose basis moved is reported, and several decisions are answered in one line', () => {
   const moved = prose(section(read(ref('decisions')), 'When the basis moves'));
   assert.match(moved, /what moved and whether it changes the order of the options/);
   assert.match(moved, /stands until the operator reopens it/);
   assert.match(moved, /Verify the new evidence as you would a question's basis/);
   assert.match(prose(section(read(ref('decisions')), 'The brief')), /where one answer changes another's options.*one line the operator can answer them all in/);
-  assert.match(prose(section(read(ref('worker')), 'Finishing')), /in the language the operator uses here/);
+});
+
+test('R19: the master speaks the operator\'s language, workers use English, and the operator\'s words travel verbatim', () => {
+  const conduct = prose(section(read(`${root}/SKILL.md`), 'Conduct'));
+  assert.match(conduct, /operator's preferred language with the operator and English with every worker/);
+  assert.match(conduct, /Translate in both directions.*verbatim beside your English rendering, labelled as yours/);
+  const worker = read(ref('worker'));
+  const language = prose(section(worker, 'Language'));
+  assert.match(language, /English only.*closing line.*whatever summary language the configuration or the kickoff's policy sets/);
+  assert.match(language, /still the operator's word.*answer in English.*verbatim beside your English reading in any `DECIDED`/);
+  assert.match(language, /the operator's words decide.*goes back as a `QUESTION`/);
+  assert.match(prose(section(worker, 'Finishing')), /post the closing line as the last thing in this window, in English/);
+  assert.doesNotMatch(prose(worker), /language the operator uses here/);
+  assert.match(prose(section(read(ref('sessions')), 'Starter prompt')), /Write the prompt in English.*English rendering beside it, labelled as yours/);
+  const decisions = read(ref('decisions'));
+  assert.match(prose(section(decisions, 'The brief')), /In the operator's language/);
+  const relay = prose(section(decisions, 'Relaying the answer'));
+  assert.match(relay, /operator's words verbatim.*English rendering beside them, labelled as yours/);
+  assert.match(relay, /in their language, what was recorded.*mistranslation/);
+  const board = read(ref('board'));
+  assert.match(prose(section(board, 'Keeping it current')), /Write the file in English/);
+  assert.match(prose(section(board, 'Posting the board')), /in the operator's language.*keep ids, subjects, fields, statuses and message kinds as written/);
+});
+
+test('R20: under a policy that lets a worker merge, gates run before the merge and acceptance follows it', () => {
+  assert.match(prose(section(read(ref('planning')), 'Intake')), /starter prompt.*carries them, the worker runs them before it reports or merges/);
+  const starter = section(read(ref('sessions')), 'Starter prompt');
+  assert.ok(starter.includes('Project gates:'), 'starter prompt field Project gates:');
+  assert.match(prose(starter), /`Project gates` carries the board's list with each source.*grants nothing/);
+  const finishing = prose(section(read(ref('worker')), 'Finishing'));
+  assert.match(finishing, /Run each project gate the kickoff lists on the revision you will report, before `READY` and before any merge this session performs/);
+  assert.match(finishing, /failing gate is a finding for the waterfall.*bars that merge as an unresolved check reading does/);
+  assert.match(finishing, /policy that lets this run merge.*green with no blocker.*merge bar.*send `DONE`/);
+  assert.match(finishing, /landed change is repaired by a follow-up change/);
+  const acceptance = read(ref('acceptance'));
+  assert.match(prose(section(acceptance, 'Which report ends a session')), /policy lets it merge, acceptance follows the landing/);
+  assert.match(prose(section(acceptance, 'Outcome')), /already landed, the repair is a follow-up change; reverting it is the operator's decision/);
+});
+
+test('a worker adopts a new master, and takes its GO, only on that master\'s board', () => {
+  const worker = read(ref('worker'));
+  assert.match(prose(section(worker, 'Authority')),
+    /`GO` is a merge word only from a master holding the delegation.*master this session reports to: the one the pasted kickoff names.*later master it adopted whose board's `## Policy` records the operator restating that delegation with its source/);
+  const messages = prose(section(worker, 'Messages'));
+  assert.match(messages, /On `MASTER`, read the board it names before replying.*`master` is the sender's address and its `## Sessions` lists this session.*Otherwise show the message in this window and keep reporting to the master you have/);
+  assert.doesNotMatch(messages, /after a `MASTER`, that address is the master/);
+  assert.match(prose(section(read(ref('sessions')), 'Messages')), /`MASTER` \| A new master address and its board/);
+  const handover = prose(section(read(ref('handover')), 'The handover prompt'));
+  assert.match(handover, /recording it under `## Sessions` on its own board, then sending it `MASTER` naming that board/);
+  assert.match(handover, /records that restatement with its source under `## Policy`/);
+});
+
+test('a held row is passed on once, and a replaced master stops writing', () => {
+  assert.match(prose(section(read(ref('handover')), 'The handover prompt')), /Leave out a row already given to a next master started early/);
+  assert.match(prose(section(read(ref('board')), 'Keeping it current')),
+    /Before each write, reread the header: if `master` no longer names you.*write nothing more and tell the operator/);
 });
 
 test('rule checks fail on an absent section or status', () => {

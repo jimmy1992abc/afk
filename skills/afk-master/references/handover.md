@@ -31,7 +31,9 @@ only when the operator pulls it in, and then only after
 
 When the epic ends and any row is `handover` or anything is under
 `## Due later`, write the prompt that starts the next master. Show it in one fenced block and save it as
-`.afk/epics/<epic-id>/handover.md`.
+`.afk/epics/<epic-id>/handover.md`. Leave out a row already given to a next
+master started early: it has a master, and listing it again would plan it
+twice.
 
 ```text
 /afk-master
@@ -50,9 +52,12 @@ Authority does not travel through the prompt. The next master takes the held
 items and what is due later as its scope because the operator pasted them,
 restates them, and confirms its own session plan. A merge word the operator
 delegated to this master is not the next master's until the operator restates
-it there, and the next master sends no `GO` before that. It adopts a session listed
-in flight by sending it `MASTER`. With no `handover` row and nothing due later
-there is no prompt; say so in the final post.
+it there; the next master records that restatement with its source under
+`## Policy`, which is what a worker reads before taking its `GO`, and sends no
+`GO` before that. It adopts a session listed in flight by recording it under
+`## Sessions` on its own board, then sending it `MASTER` naming that board.
+With no `handover` row left to pass on and nothing due later there is no
+prompt; say so in the final post.
 
 ## A next master before the epic ends
 

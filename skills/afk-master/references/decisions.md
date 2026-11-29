@@ -34,6 +34,8 @@ Options:
 Recommendation: <the session's option and reason; yours, labelled, when it differs>
 ```
 
+- **In the operator's language.** Translate the worker's English; keep
+  identifiers, commands and quoted evidence as written.
 - **Self-contained.** No name from inside the session without saying what it is.
 - **Every option states its consequence.** A bare "A or B?" is never a brief.
 - **Say what you could not verify.** A figure you did not check is the
@@ -51,8 +53,9 @@ A recommendation is advice. The choice stays the operator's.
 
 ## Relaying the answer
 
-Send the operator's words and the chosen option as an `ANSWER` marked as the
-operator's decision, and record outcome, source and time under `## Decisions`.
+Send the operator's words verbatim and the chosen option as an `ANSWER` marked
+as the operator's decision, with your English rendering beside them, labelled
+as yours, and record outcome, source and time under `## Decisions`.
 
 - A reply that alters an option is a new option. Relay it as given, and say in
   the `ANSWER` when it changes the item's scope, so the worker records that
@@ -64,8 +67,9 @@ operator's decision, and record outcome, source and time under `## Decisions`.
   for the next one.
 - An answer the operator gave in the worker's window arrives as `DECIDED`.
   Record it with that window as its source, return the row to `working` and
-  send no `ANSWER`: the session already has it. Tell the operator in one line
-  what was recorded, so a misreport is caught by the person who said it.
+  send no `ANSWER`: the session already has it. Tell the operator in one line,
+  in their language, what was recorded, so a misreport or a mistranslation is
+  caught by the person who said it.
 
 ## When the basis moves
 
