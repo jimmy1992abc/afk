@@ -117,11 +117,12 @@ Once a change is confirmed landed at the forge, accepted or not, add it under
 `## Landed` in the orders of every live session that shares files with it and
 has not landed its own change.
 
-Once an accepted item's change has landed, look at every row it blocked that
-no other unlanded item still blocks: issue its session's
-[starter prompt](sessions.md#starter-prompt) once no row of that session has
-an unlanded blocker, and move that session's rows to `ready` then. Until then
-a row stays `blocked`, its note naming what its session still waits on. When a
+Once an accepted item's change has landed, look at every row it blocked. A
+blocker is cleared only when its change has both landed and been accepted:
+issue a session's [starter prompt](sessions.md#starter-prompt) once every
+blocker of every row it holds is cleared, and move that session's rows to
+`ready` then. Until then a row stays `blocked`, its note naming what its
+session still waits on. When a
 session's `## Close` is set, or it stops or is lost, issue in that same turn
 the starter prompt of the next session that waits only on the session limit.
 An accepted item whose change has not

@@ -25,9 +25,9 @@ To the operator, always say `S<n>` with its subject. Never a bare address.
 
 A starter prompt opens one session in a fresh window, and the operator pasting
 it is what makes its lines the operator's. Issue one per planned session, only
-when that session can start: no row it holds has an unlanded blocker, and the
-session limit has room. A blocked session's prompt is written when its blocker
-has landed, so it carries the landed state. Show each prompt in one fenced
+when that session can start: every blocker of every row it holds has landed
+and been accepted, and the session limit has room. A blocked session's prompt
+is written when its blocker has landed, so it carries the landed state. Show each prompt in one fenced
 block for pasting, save it as `prompts/S<n>.md`, and create that session's
 orders file in the same turn.
 
@@ -170,9 +170,11 @@ waits on. Record what its report last showed. Do not take over its run, its
 branch or its directory.
 
 A lost or stopped session takes up its work again only on the operator's word:
-in its own window while that is open, otherwise in a fresh one. A fresh window
-is a new session, because a session directory has one window for its whole
-life:
+in its own window while that is open, otherwise in a fresh one. A silent
+session may still be in the middle of a command, so reissue its work only once
+the operator confirms its window is closed, or its report shows a checkpoint.
+A fresh window is a new session, because a session directory has one window
+for its whole life:
 
 - Make the old id unusable first. Where no session ever claimed it,
   [withdraw](#withdrawing-a-session) it, so its prompt starts nothing if

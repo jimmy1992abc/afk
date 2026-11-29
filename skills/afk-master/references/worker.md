@@ -277,9 +277,11 @@ that merge together with the change's target, refuse a change that is behind
 its base and use no merge queue. While they hold, the forge refuses a merge
 whose head or base has moved, so the tree that lands is the tree that was
 verified; a merge queue builds its own candidate. The forge pins the head and
-not the target, so confirm after the merge that the change landed on the
-branch that was read, and report one that landed elsewhere as a finding. Where
-either condition is missing, leave the
+not the target. So a change whose target at that reading is not the branch
+this session verified it against is not merged: report it `ready` again. And
+confirm after the merge that the change landed on that branch, reporting one
+that landed elsewhere as a finding. Where either condition is missing, leave
+the
 change open as `ready` for the owner, naming that reason. A merge the driver's
 [merge bar](../../afk/references/publication.md#merge-bar) holds for the
 operator — a deferred structural finding — is left open the same way and

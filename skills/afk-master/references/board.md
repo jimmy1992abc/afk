@@ -41,7 +41,8 @@ says so, and changes nothing.
 2. An `active` board that holds one of your items in a status other than
    `done` or `handover` → stop and ask the operator. Two masters would issue
    two plans for one item. Match an item by its tracker id, a stage of a split
-   item by its id and stage, and an `untracked` one by its source.
+   item by its id and stage, and an `untracked` one by its source. A board
+   that cannot be read whole counts as holding your items until it can.
 3. Allocate `<epic-id>` as `<YYYY-MM-DD>-<slug>` — the UTC date and a slug of
    the operator's own words for the scope. Create that directory, then `M1/`
    inside it, and write the board with a row for every item as the next

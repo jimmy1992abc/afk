@@ -526,6 +526,23 @@ an operator can paste where, which added three clauses: a master's window and
 a worker's window refuse each other's prompts, and a change the owner already
 merged is treated as merged.
 
+Its third reading returned four: the merge a policy allows did not compare
+the change's target with the one that was verified, although a `go` now did;
+a silent session could be replaced while still mid-command; a board caught
+mid-write did not count for the overlap check; and a dependent was released
+when its blockers had landed, not when they had been accepted. Each is fixed
+here. The retargeting finding came back in each of the three readings in a
+narrower form, because each repair bound one merge path and not the class;
+both paths now compare the live target with the verified one before a merge
+and confirm it after.
+
+Three readings of this design returned 4, 8 and 4 findings, against 11, 11,
+11, 7, 7 and 6 for the message design. They no longer concern messages that
+arrive late or from the wrong sender. They concern an operator's mistake, a
+third party acting between two steps, and the edges where this route meets
+the driver's own rules. A reading has not yet come back clean, and review
+alone may not produce one for a protocol with no runtime.
+
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings
 belong there before merge.

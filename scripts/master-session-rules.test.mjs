@@ -155,7 +155,7 @@ test('R6 and R7: sessions and models are planned first, then each gets a starter
     'Merge word:', 'Project gates:', 'Decided:', "Master's suggestions:", 'Continues:', 'Protocol:']) {
     assert.ok(starter.includes(field), `starter prompt field ${field}`);
   }
-  all(prose(starter), [/only when that session can start: no row it holds has an unlanded blocker, and the session limit has room/,
+  all(prose(starter), [/only when that session can start: every blocker of every row it holds has landed and been accepted, and the session limit has room/,
     /blocker has landed/, /command for it only when the host's own help or documentation confirmed/,
     /never add authority the operator did not state/, /Build every prompt from the board as it is now/]);
 });
@@ -323,7 +323,8 @@ test('a merge lands only the tree that was verified, and the plan says when a wo
   all(part('worker', 'Finishing'), [/Every merge this session performs goes through the forge with its expected-head condition set to the head this session verified/,
     /`gh pr merge --match-head-commit`/,
     /target branch whose effective rules, its protection and its rulesets read from the forge immediately before that merge together with the change's target, refuse a change that is behind its base and use no merge queue/,
-    /The forge pins the head and not the target, so confirm after the merge that the change landed on the branch that was read, and report one that landed elsewhere as a finding/,
+    /The forge pins the head and not the target\. So a change whose target at that reading is not the branch this session verified it against is not merged: report it `ready` again/,
+    /confirm after the merge that the change landed on that branch, reporting one that landed elsewhere as a finding/,
     /counts only for the revision it names: the change's head while it is open, and the landed revision once it has landed/,
     /While they hold, the forge refuses a merge whose head or base has moved, so the tree that lands is the tree that was verified/,
     /a merge queue builds its own candidate/, /Where either condition is missing, leave the change open as `ready` for the owner/,
@@ -402,6 +403,7 @@ test('a session that nobody opened is withdrawn by claiming it', () => {
 
 test('two masters never plan one item, and a takeover leaves one writer', () => {
   all(part('board', 'Claiming the epic'), [/A session that holds a worker's run claims no epic and takes none over/,
+    /A board that cannot be read whole counts as holding your items until it can/,
     /stop and ask the operator/, /add `-2`, then `-3`/, /`complete` board is history/,
     /directory with no board yet is a claim being written/,
     /before issuing any prompt, read every other `active` board again/,
@@ -435,6 +437,7 @@ test('a wait nobody will announce is visible to the operator', () => {
 test('a lost session is continued only on the operator\'s word, and only one window holds a run', () => {
   all(part('sessions', 'A lost or stopped session'), [/session that only waits is not lost/, /Do not take over its run, its branch or its directory/,
     /takes up its work again only on the operator's word/,
+    /A silent session may still be in the middle of a command, so reissue its work only once the operator confirms its window is closed, or its report shows a checkpoint/,
     /A fresh window is a new session, because a session directory has one window for its whole life/,
     /Issue every unfinished item the old session held, together, under one new id, and move those rows to it/,
     /Make the old id unusable first\. Where no session ever claimed it, .*withdraw.* it, so its prompt starts nothing if pasted later\. Where one did, rewrite its orders with the whole session under `## Stop` and no verdicts, so a window that wakes late does nothing/,
@@ -492,8 +495,8 @@ test('acceptance reads the right revision and evidence for each endpoint', () =>
 });
 
 test('sessions start only when unblocked and when a slot is free', () => {
-  all(part('acceptance', 'Outcome'), [/every row it blocked that no other unlanded item still blocks/,
-    /once no row of that session has an unlanded blocker, and move that session's rows to `ready` then/,
+  all(part('acceptance', 'Outcome'), [/A blocker is cleared only when its change has both landed and been accepted/,
+    /once every blocker of every row it holds is cleared, and move that session's rows to `ready` then/,
     /A session whose `## Close` is `yes` no longer counts toward the session limit/,
     /When a session's `## Close` is set, or it stops or is lost, issue in that same turn the starter prompt of the next session that waits only on the session limit/,
     /has not landed leaves its dependents `blocked`/]);
