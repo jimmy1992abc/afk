@@ -2,37 +2,35 @@
 
 Issue #25 adds a coordinating role over the existing waterfall. One master
 session owns a set of work items for a day or a cycle; each item runs in its
-own worker session; the operator works through the master. Hosts now deliver
-messages between independent sessions on one machine, which is what makes the
-arrangement practical without the operator carrying every report by hand.
+own worker session; the operator works through the master.
 
 ## Contract
 
 | Requirement | Delivery |
 | --- | --- |
-| R1 Intake and progress | [Planning](../../../skills/afk-master/references/planning.md) records the item set and horizon. The [board](../../../skills/afk-master/references/board.md) gives every item one status; an unstarted item is `blocked` (naming its blocker) or `ready` (no session opened), never blank. |
+| R1 Intake and progress | [Planning](../../../skills/afk-master/references/planning.md) records the item set and horizon. The [board](../../../skills/afk-master/references/board.md) gives every item one status; an unstarted item is `blocked` (naming its blocker) or `ready` (no session claimed it), never blank. |
 | R2 One item per session | Sessions share items only when both related and small; every item belongs to exactly one session. |
-| R3 Completion handshake | The worker reports `DONE`; the master [verifies](../../../skills/afk-master/references/acceptance.md) criteria, forge state, tests and housekeeping from their sources; `RELEASE` lets the worker post its closing line. |
-| R4 Legible identity | A stable board id, a subject and an operator-applied label led by that id; the worker reports its real address at check-in and the board pairs the two. See [sessions](../../../skills/afk-master/references/sessions.md). |
-| R5 Handover list | Late, oversized and unfinished items are `handover` rows, shown on every board post; a prompt starts the next master and names any session handed over in flight. See [handover](../../../skills/afk-master/references/handover.md). |
+| R3 Completion handshake | The worker's report shows the item `done`; the master [verifies](../../../skills/afk-master/references/acceptance.md) criteria, forge state, tests, gates and housekeeping from their sources and writes `accepted`; `## Close` lets the worker post its closing line. |
+| R4 Legible identity | A session id, a subject and an operator-applied label led by that id; the report gives the session's address and the board pairs it with the subject. See [sessions](../../../skills/afk-master/references/sessions.md). |
+| R5 Handover list | Late, oversized and unfinished items are `handover` rows, shown on every board post; a prompt starts the next master. See [handover](../../../skills/afk-master/references/handover.md). |
 | R6 Session plan first | Session count, grouping, order and a model label per session, confirmed once before any prompt is issued. |
-| R7 Starter prompts | One pasteable prompt per startable session, saved beside the board. |
+| R7 Starter prompts | One pasteable prompt per startable session, saved in the master's directory. |
 | R8 Decision briefs | Question, reason, impact, options with consequences and a recommendation, verified first. See [decisions](../../../skills/afk-master/references/decisions.md). |
-| R9 Visible board | The board is a file; it is posted last in a turn where a row, a status or the operator's to-do list changed and not otherwise; the master waits on messages instead of polling. |
+| R9 Visible board | The board is a file; it is posted last in a turn where a row, a status or the operator's to-do list changed and not otherwise; the master waits on nudges instead of polling. |
 | R10 Conduct | Results, not activity; what needs the operator first. |
-| R11 Delegated merge word | Where the operator delegated it, a verified `READY` gets a `GO` naming the revision, and the worker merges that revision itself. The delegation is recorded with its source, pasted in the starter prompt, and does not pass to the next master. See [acceptance](../../../skills/afk-master/references/acceptance.md). |
-| R12 Labelled judgment | The starter prompt has one slot for the master's own advice; a worker treats it as a reviewer's proposal. |
-| R13 The operator in a worker's window | A worker acts on what the operator says there and reports it as `DECIDED`; the master records it and tells the operator what was recorded. |
-| R14 Shared files | Items that only share a large file run together; the plan records the files, each prompt names them, and `LANDED` tells the others what moved. |
+| R11 Delegated merge word | Where the operator delegated it, a verified `ready` gets a `go` naming the revision, and the worker merges that revision itself. The delegation names one master directory, so it ends at a takeover and does not reach the next master. |
+| R12 Labelled judgment | The starter prompt and the orders each have one slot for the master's own advice; a worker treats it as a reviewer's proposal. |
+| R13 The operator in a worker's window | A worker acts on what the operator says there and writes it under `## Decided here`; the master records it and tells the operator what was recorded. |
+| R14 Shared files | Items that only share a large file run together; the plan records the files, each prompt names them, and `## Landed` tells the others what moved. |
 | R15 Project gates and bound evidence | Intake records the project's own pre-landing checks; acceptance runs them, binds each review outcome to a revision, and runs the suite in a worktree at the delivered revision. |
 | R16 Due later | What an accepted item still owes is a board section and a field of the handover prompt. |
-| R17 A next master early | On the operator's word a next master takes rows while the epic is active; each row has one master. |
-| R18 Stages | An item is split at a landed stage into one row a stage; a defect found after release is a held row. |
-| R19 Language | The master speaks the operator's language and English with every worker; it translates both ways, and the operator's own words travel verbatim beside its labelled rendering. Workers use English throughout, closing line included. See [worker](../../../skills/afk-master/references/worker.md). |
-| R20 Merge when green | Under a policy that lets a worker merge, the worker runs the project gates the starter prompt lists, merges a green change with no blocker, and reports `DONE`; the master verifies the merged revision and releases the session. A failure found then is repaired by a follow-up change. |
+| R17 A next master early | On the operator's word a next master takes rows no session holds while the epic is active; each row has one master. |
+| R18 Stages | An item is split at a landed stage into one row a stage; a defect found after its session closed is a held row. |
+| R19 Language | The master speaks the operator's language and writes English in every file a worker reads; it translates both ways, and the operator's own words travel verbatim beside its labelled rendering. See [worker](../../../skills/afk-master/references/worker.md). |
+| R20 Merge when green | Under a policy that lets a worker merge, the worker runs the project gates, merges a green change with no blocker, and shows the item `done`; the master verifies the merged revision and lets the window close. A failure found then is repaired by a follow-up change. |
 
 The worker's half lives in one [route](../../../skills/afk-master/references/worker.md)
-that the `afk` driver reads when its kickoff names a master.
+that the `afk` driver reads when its kickoff names a master session.
 
 ## Investigation
 
@@ -50,22 +48,22 @@ in one permission mode, coordinated by a session that did not have this skill.
 | What does a sender learn? | A successful send means delivery to the session, not a read. A session in a different permission mode can hold a message for its operator's approval and let it expire; a local sender is told when that happens. A one-shot idle notice is available for local sessions. | Contract. Delivery and the not-yet-read result: cycle. Held, refused and expired: not exercised. |
 | What does the peer listing show? | This session's own address, each live peer with whether it is busy, and no row for a session whose window was closed. A reply addressed by name reaches the sender. | Cycle. |
 | Does a message carry authority? | No. It cannot answer a permission prompt, and asking a peer to do what was denied locally bypasses the operator's decision. | Contract and documented. |
-| What about a host without peer messaging? | Nothing reaches it. | Follows from the above. |
+| What about a host without peer messaging? | Nothing reaches it. It still reads and writes the shared `.afk/` directory. | Follows from the above; the driver already keeps run ledgers there. |
 | What reduces transcript noise? | Hosts offer a view that collapses tool calls into summary rows. Nothing lets a skill hide its own tool output. | Documented. |
 | What keeps a view pinned? | Nothing a skill can rely on across hosts. A file open beside the conversation updates as it is written. | Observed for the file. |
+| Can a merge be pinned to a head? | The forge CLI in use takes an expected head for a merge and refuses when the change's head differs. | Observed in the CLI's help. |
 
 Consequences for the design:
 
 - **Identity cannot depend on the address.** A rename is the operator's action
-  and may not happen, so the board id and subject are the identity and the
-  address is a recorded attribute. The label is offered because, where applied,
-  it makes the host's own session list readable too.
-- **The first line of every message is the message.** It carries the board id,
-  subject and kind.
-- **Silence proves nothing.** Held, refused and expired deliveries are surfaced
-  to the operator, and no status changes without evidence.
-- **Peer messages are reports.** Authority stays with what the operator typed
-  or pasted in each session.
+  and may not happen, so the session id and subject are the identity and the
+  address is only where a nudge is sent.
+- **A message cannot carry state.** Delivery can be late, held, refused,
+  repeated or addressed to the wrong session, and the sender learns little. So
+  no rule depends on one arriving.
+- **Silence proves nothing.** No status changes without evidence read from a
+  file or the forge.
+- **Authority stays with what the operator typed or pasted in each session.**
 
 ## Assumptions
 
@@ -73,12 +71,135 @@ Consequences for the design:
   name and not exercised here. The design does not depend on it.
 - Message delivery between live sessions was seen in the hand-run cycle only
   with every session in one permission mode. A held, refused or expired
-  delivery was never produced; those paths rest on the tool contract.
+  delivery was never produced. The design treats every nudge as losable, so
+  those paths cost time and nothing else.
+- Every session of an epic can read and write the main working tree's `.afk/`.
+  A worker already writes its run ledger there; a session that cannot write
+  its report stops and says so.
+- A directory creation that fails when the path exists is atomic on the
+  filesystems in use. The driver's run claim already rests on this.
 - The documented inbound-message setting and its interaction with hosts that
   cannot show an approval dialog were not exercised. The
   [operator guide](../../master-session.md) reports them as documented.
 
 ## Design choices
+
+**State lives in files, and a message is only a nudge.** The first design was
+a message protocol: sessions exchanged reports, answers and merge words, and
+every rule depended on a message arriving once, in order, from the right
+sender. Six independent review rounds found 53 gaps in it, and each repair
+added a rule that interacted with every transition — takeover, handover,
+resume, hand-carried delivery. The space did not close. The driver already
+coordinates concurrent runs with no messages at all: each run claims a
+directory, keeps its state in a ledger, and other runs read it. This design
+uses the same model. Each side keeps one file that says what is true now, the
+other side reads it, and a message says only "read your file". A lost, late,
+repeated or misdirected message then changes no state, and the rules that
+handled those cases have nothing left to handle.
+
+**Every writer owns one directory, and creating it is the claim.** A master
+writes only in `M<k>/`, a worker only in `S<n>/`, and each is created with an
+operation that fails if the path exists. One sentence covers who may write
+what. It also makes three races a matter for the filesystem instead of a
+sentence: two sessions taking one session id, two sessions taking over one
+epic, and a replaced master writing after its successor — whose writes now
+land where nobody reads them.
+
+**Files are current state, never a log.** A report holds the head the session
+has now and what each item awaits now. A verdict names the revision it judged.
+A reader therefore never sees a stale report or an out-of-order one, only an
+older or newer whole, and a verdict for a head that has moved is void by
+comparison rather than by bookkeeping. Each file carries a counter and a
+closing line so a reader can tell a file caught mid-write, and each side
+records the counter it last read of the other's, which is what a delivery
+receipt was standing in for.
+
+**A worker's anchor is the epic directory, not a master.** The starter prompt
+names the directory and the session id. Whoever holds the highest `M`
+directory writes the orders the worker reads, so a master change is invisible
+to a worker and needs no announcement, adoption or replay.
+
+**Authority enters a session only through its own window.** A worker's scope,
+policy and merge word come from the prompt the operator pasted and from what
+the operator says there. Orders can answer a question the worker asked, narrow
+what it may do, judge its work and tell it a fact. They cannot widen anything,
+because any session can write a file, and the path a worker reads proves only
+which epic it belongs to. Where a change would widen a session, the master
+gives the operator the words to say in that window. This costs the operator a
+visit; it removes every rule about which master may say what.
+
+**The merge word names one master directory.** The prompt records the
+delegation as `master <epic-id>/M<k>`, with the epic because every epic has an
+`M1`. A `go` counts only while that directory is the highest-numbered, lies in
+its orders, and names the head the worker verified. A takeover creates a
+higher directory, so every outstanding `go` dies at that instant without a
+message, and the new master's `go` counts for nothing until the operator
+restates the delegation in the worker's window. Requirement 11's "does not
+pass to the next master" is then a comparison a worker makes, not only a
+restraint a master exercises. A handover prompt carries scope and nothing
+else, so the next master records no merge word from it. A delegation the
+operator takes back is a narrowing: it goes under `## Stop` and removes every
+`go` it gave.
+
+**A worker's merge is pinned by the forge.** Several sessions landing side by
+side move the base under each other. A base read before a merge can be stale
+by the time it lands, and no sentence closes that window. So a worker merges
+only with the forge's expected-head condition set to the verified head, into a
+branch the forge protects against a change behind its base; then the tree that
+lands is the tree that was verified. A merge queue builds its own candidate and
+does not qualify. Without both, the change is left open for the owner. This
+follows the repository's own rule that an invariant which matters belongs at a
+control point outside the agent.
+
+**A prompt is for a fresh window, and is never edited.** A prompt shown to the
+operator can be pasted at any later time. To change or retire one nobody has
+opened, the master claims that session's directory itself with a `withdrawn`
+report and issues the work under a new id; the stale copy then finds the
+session taken. The same claim tells a master whether a `ready` row has a
+session, without asking the operator.
+
+**A session claims its id before it claims a run.** A prompt that will be
+refused — withdrawn, pasted twice, pasted after the epic ended — must leave
+nothing behind. Claimed in the other order, the refused session's run stays
+`active`, and the session that replaces it either stops on that run or resumes
+it together with the refused prompt.
+
+**A session directory has one window for its whole life.** A master that
+changes takes a new directory, and so does a worker. A lost session's work
+goes to a new session id whose prompt names the run to take up and the session
+that last held it; the old directory stays as history. An earlier draft let a
+fresh window inherit a session directory when its prompt named the same run,
+which is a change of writer with no claim: the same prompt pasted twice put two
+windows on one run. With a new id, a second paste fails the directory claim. A
+run is taken up once: its ledger must still record the session the prompt
+names, a run goes on one prompt's `Continues` line, and items that share a run
+go to one session. The run to continue is read from the run ledgers, because a
+report can lag them. A window that waited while it was replaced finds another
+session in its run's ledger and a full stop in its orders, and does nothing. A
+fresh session that reaches a run from its ledger alone, with no prompt, is
+never that session and asks for one.
+
+**A live session never changes epics, and unfinished work moves once.** An
+early next master takes only rows no session ever worked. A row a session
+worked carries a run, and a session's items share one; moved one at a time, at
+different moments, to different masters, one run could reach two windows. So
+unfinished runs leave only at the epic's end, in one handover prompt, and the
+items of one run stay in one session. A row that blocks, waits on or shares
+files with an unlanded row that stays does not move early either, because
+nothing wakes one master when a change lands on another's board. Transferring
+a live session was the source of the adoption, replay and cross-board
+notification rules, and requirement 17 asks only that the next master can be
+given rows and that a row has one master.
+
+**A waiting session keeps no tick, so every wait is put where the operator
+looks.** A tick re-reads a session's whole context to learn that nothing
+changed, and a session can wait for hours. Without one, nothing wakes a
+session when a nudge is lost, a check falls due or another epic lands a
+change. So each such wait is written into the row's note or the operator's
+list, and a waiting worker ends its turn by saying what it waits on and which
+words wake it. A session without a tick also lets its heartbeat go stale, which
+the driver reads as abandoned; that is why a fresh session reaching such a run
+from its ledger alone writes nothing.
 
 **A skill and a driver route, no helper.** Every rule here is level 3 workflow
 doctrine: a session plans, tracks, relays and verifies because it follows the
@@ -91,14 +212,9 @@ starter prompt stays short and carries only what differs per session. The
 protocol has one copy, pinned by tests, and a worker on any host reads the same
 file.
 
-**The board is not a run.** Run claiming reads every `runs/*/ledger.md` and
+**The epic is not a run.** Run claiming reads every `runs/*/ledger.md` and
 stops on an overlapping live scope. A master whose scope is the union of its
-workers' scopes would stop every one of them, so the board lives under
-`epics/`.
-
-**The board file is the state.** A chat copy scrolls away and does not survive
-compaction. Writing the file first also gives the operator a view that stays
-put.
+workers' scopes would stop every one of them, so epics live under `epics/`.
 
 **Event-driven posting.** The board is re-posted when a status changes, not on
 a timer and not on every message. A timer would add turns with no news; posting
@@ -107,38 +223,21 @@ every turn buries the answer the operator asked for.
 **Acceptance is the product owner's, not a second review.** The worker's
 waterfall already runs internal and external reviews. The master checks what a
 product owner can check from outside the session: criteria, forge state, the
-suite on the delivered revision, and that nothing is left behind.
+suite on the delivered revision, the project's gates, and that nothing is left
+behind.
 
-**Two reports, because merge policy varies.** Where the owner must review
-before merge, a worker cannot reach a merged endpoint by itself. `READY` lets
-the master verify and queue the change for the owner; `DONE` follows the merge
+**Two endpoints, because merge policy varies.** Where the owner must review
+before merge, a worker cannot reach a merged endpoint by itself. `ready` lets
+the master verify and queue the change for the owner; `done` follows the merge
 and housekeeping.
 
-**A relayed decision answers only the question asked.** The operator's pasted
-kickoff names the master as the channel, which is what lets a worker accept a
-relayed answer. An unsolicited instruction that widens scope or authority is
-returned as a question.
-
-**`STOP` is the one unsolicited instruction a worker accepts.** It narrows what
-the session may do, so honouring it cannot launder authority. Without it an
-operator who wraps up has no way to park a running session through the master.
-
-**Wrap-up never abandons a session in flight.** An epic is `complete` only when
-every row is `done` or `handover`. A running session finishes under this
-master, is handed to the next master by name, or is stopped — the operator
-chooses once, so the next master never meets an `active` board it must stop on.
+**A stop is the one order that needs no question.** It narrows what the
+session may do, so honouring it cannot launder authority. Lifting it widens
+again, so only the operator does that, in the session's window.
 
 **Tiers before model names.** Model identifiers change faster than this text.
 The master labels a tier by the nature of the work and names a model only from
 what the operator stated or the host lists.
-
-**A delegated merge word, not a master's authority.** An operator who must
-merge every change is the bottleneck the arrangement exists to remove. The
-operator may delegate the merge word; the master then answers a verified
-`READY` with `GO`. The worker's authority still comes from the kickoff the
-operator pasted, which carries the delegation, so a `GO` without that line is
-an unsolicited instruction. It names one revision because a change that moved
-after verification is a different change.
 
 **One slot for the master's own advice.** The operator pastes the starter
 prompt, so a worker reads every line as the operator's and records it so. A
@@ -148,21 +247,23 @@ the operator never made. A named slot keeps the advice and removes the claim.
 **The operator is not confined to one window.** Permission prompts, a label and
 a direct question all happen in a worker's window. Treating the master as the
 only channel leaves the board waiting on an answer already given, so the worker
-reports it and the master tells the operator what it recorded.
+writes it into its report and the master tells the operator what it recorded.
 
 **Shared files do not serialise the epic.** Where most items touch the same few
 large files, running them one after the other turns a day into a week. Only a
 shared narrow region forces an order. The rest run together, and the cost moves
-to one message when a change lands and one base update by each session behind.
+to one entry when a change lands and one base update by each session behind.
 
-**The project's own gates belong to acceptance.** A project can require a check
-that neither its test command nor its forge runs. Nothing in the report or the
-check reading shows such a check was skipped, so it is collected at intake and
-run at acceptance. A review outcome is evidence only for the revision it read.
+**The project's own gates belong to acceptance and to the worker.** A project
+can require a check that neither its test command nor its forge runs. Nothing
+in a report or a check reading shows such a check was skipped, so it is
+collected at intake, run by the worker before it reports or merges, and run
+again at acceptance. A review outcome is evidence only for the revision it
+read.
 
 **The suite runs at the delivered revision.** The master's checkout is rarely
 at the revision under acceptance, and other sessions may share it. A temporary
-detached worktree is the default, and a later `DONE` reuses a `READY`'s result
+detached worktree is the default, and a later `done` reuses a `ready`'s result
 only when the two trees are identical.
 
 **Acceptance does not end every obligation.** A check that can only be read
@@ -170,249 +271,219 @@ after a release, on a date or on an event outlives the session that owed it. It
 is kept on the board and travels in the handover prompt, because the session
 that knew about it is closed by then.
 
-**A row has one master, an epic may have two.** The operator may start the next
-master before the epic ends. The transferred rows become `handover` on the
-first board, which keeps two masters from planning one item while leaving the
-rest of the epic where it is. An overlap is therefore judged by row, not by
-whether another master is still live.
-
 **A landed stage is a boundary.** A long item often suits one model for its
 design and another for its build, and one session's context does not always
 hold both. Splitting at a landed change gives each stage a row, a session and
 an acceptance, and makes the earlier deliverable the brief for the later one.
 
-**Workers share one language; the operator keeps their own.** Worker sessions,
-their ledgers, the board and the next master read one another, so they use
-English, and the master is the one place translation happens. A translation is
-the master's judgment, so where the operator's words carry authority they
-travel verbatim beside the rendering, and where the two differ the operator's
-words decide.
-
-**Merge when green moves the gates into the worker.** Under a policy that lets a
-worker merge, the master's acceptance follows the landing, so a project gate
-run only at acceptance would run after the change it guards. The starter prompt
-carries the gates and the worker runs them before it merges; acceptance runs
-them again on the merged revision, and a failure is repaired by a follow-up
-change rather than a rewrite of what landed.
-
-**One block carries everything the operator grants a session.** Any session
-can send a message and write a board naming itself, so neither proves the
-operator chose the sender. A worker therefore takes its master, scope, policy,
-gates and any delegated merge word only from a session block the operator
-pastes into its own window, and no message changes them. The same block starts
-a session, resumes it and updates a live one, so a takeover, an adoption, a
-policy change and a restated delegation are one mechanism rather than four, and
-a message announcing a new master does not exist. A worker records the block in
-its run ledger so a resume keeps it, acts on a master's message only from the
-master the block names, and replays every unanswered report when a new block
-arrives. A message the operator carries by hand is still its sender's. A master
-that finds the board names another master stops writing it, so a takeover
-leaves one writer.
-
-**A block cannot weaken what it replaces by accident.** Because the latest
-block is a session's whole grant, an omission would read as a reset. Every
-block therefore states every line, is numbered so an older one is refused, is
-applied only by the session it names, and carries under `Standing` what binds
-that session alone — a relayed answer, a decision given in its window, a
-narrowing — which only a block naming it as lifted removes. A report sent again
-changes nothing the board already records, so the replay that follows a block
-is safe.
-
-**Acceptance reads the evidence each endpoint has.** A merged change is judged
-by the checks its merge relied on, because a check that runs only on a change
-never runs on the landed revision; local completion is judged by its local
-record, because `remote-ci: off` takes no reading. A session holding several
-items reports each, keeps its run open until the last, and is released once
-every row it holds is accepted. Acceptance and release are distinct: a window
-is closable once it shows the closing line, not when `RELEASE` was sent.
-
-**Concurrency stays with the rows.** Two masters claiming at once re-read the
-other boards before issuing prompts and stop on an overlap, because whichever
-rescans second sees the other. An early handover moves a live session with all
-its rows, because a session has one master, and moves an unlanded
-dependency whole, because neither master hears of a landing on the other's
-board. A worker that may merge takes in a moved base before it merges, because
-the master's `LANDED` follows acceptance and can arrive too late.
+**Workers share one language; the operator keeps their own.** Reports, orders,
+the board and the next master read one another, so they are in English, and
+the master is the one place translation happens. A translation is the master's
+judgment, so where the operator's words carry authority they travel verbatim
+beside the rendering, and where the two differ the operator's words decide.
 
 ## Invariants
 
-| Invariant | Stated in | Pinned by |
+| Invariant | Stated in | Pinned by (`master-session-rules.test.mjs`) |
 | --- | --- | --- |
-| The master never implements and holds no authority | `SKILL.md` → Authority | `master-session-rules.test.mjs`: authority |
+| The master never implements and holds no authority | `SKILL.md` → Authority | the master holds no authority |
+| A message carries no state and is never acted on | `SKILL.md` → State lives in files; sessions → Nudges; worker → Authority | state lives in files |
+| Every directory has one writer, and creating it is the claim | board → The epic directory; worker → Check in | every directory has one writer |
+| A file caught mid-write is read again and never acted on | board → The epic directory; worker → The report | every directory has one writer |
+| Both sides use one set of fields, sections, verdicts and states | sessions → Orders; worker → The report; board → File shape | both sides read one file vocabulary |
 | Every item is in exactly one session | planning → Session plan | R2 |
 | An unstarted item names why | board → Status | R1 |
-| A status changes only on evidence | board → Keeping it current | delivery/lost |
-| A session is released only from a verified `DONE` | acceptance | R3 |
-| The closing line follows `RELEASE` only | worker → Finishing | R3 |
+| A status changes only on evidence | board → Keeping it current | R9 |
+| A window is closed only after every item it holds is accepted or held at a checkpoint, and the worker's own items agree | acceptance → Outcome; worker → Finishing | R3 |
 | A decision is never a bare choice | decisions → The brief | R8 |
-| An undelivered answer leaves the row waiting | decisions → Relaying the answer | R8 |
-| The epic completes only with every row `done` or `handover` | board → Ending the epic | claiming |
-| A worker accepts only answers to what it asked | worker → Authority | worker contract |
-| One epic has one master; the board is apart from runs | board → Claiming | claiming |
-| Both sides use one message vocabulary | sessions, worker → Messages | vocabulary |
-| A `GO` is sent only under a recorded delegation, for a verified revision | `SKILL.md` → Authority; acceptance | R11 |
-| A worker merges only the revision a `GO` names | worker → Finishing | R11 |
+| A row waits on an order until the report shows it read | sessions → Nudges; decisions → Relaying the answer | state lives in files; R8 |
+| A wait no report will announce is shown to the operator | board → Keeping it current; sessions → Nudges; worker → The report | a wait nobody will announce |
+| A `go` is written only under a recorded delegation to this master directory, for a verified revision | `SKILL.md` → Authority; acceptance | R11 |
+| A `go` counts only from the master directory the grant names, while it is the highest, for the verified head | worker → Authority | R11 |
+| A takeover carries no `go` and no delegation forward, and a delegation taken back removes every `go` | board → Taking over; sessions → Orders | R11 |
+| A handover prompt carries scope only; its policy is confirmed again and its merge word is never recorded | `SKILL.md` → Authority; planning → Intake; handover | R11; R16 |
+| A worker's merge lands only the verified tree | worker → Finishing | a merge lands only the tree that was verified |
+| The plan says when the forge will not let a worker merge | planning → Intake | a merge lands only the tree that was verified |
+| A session's scope, policy and merge word change only in its own window, or by the operator's answer to its own question | `SKILL.md` → Authority; sessions → Starter prompt; worker → Authority; decisions | authority enters a session only through its own window |
+| A session claims its id before any run, and a refused prompt claims nothing | worker → Check in | a session claims its id before any run |
+| A stop binds when read, only the operator lifts it in that window, and a lifted one stays lifted | worker → Stopping; sessions → Orders | a stop binds when read |
 | The master's advice is never recorded as the operator's | sessions → Starter prompt; worker → Authority | R12 |
-| A decision given in a worker's window reaches the board | worker → Authority; decisions | R13 |
-| A session that shares files is told what landed | acceptance → Outcome | R14 |
-| Every listed project gate runs on the delivered revision | acceptance → Verifying | R15 |
-| The suite never moves a shared checkout | acceptance → Verifying | R3 |
-| What an accepted item still owes is handed on | board, handover | R16 |
-| A row has one master at a time | handover; board → Claiming | R17 |
-| Workers use English; the operator's words travel verbatim beside the master's rendering | `SKILL.md` → Conduct; worker → Language; decisions; sessions → Starter prompt | R19 |
-| A worker that may merge runs the project gates before it merges | worker → Finishing; sessions → Starter prompt; acceptance | R20 |
-| A worker takes its master, policy, gates and merge word only from a block the operator pastes in its window | worker → Check in, Authority; sessions → Starter prompt; handover; board → Claiming | session block |
-| A carried message is its sender's, never the operator's word | worker → Authority; sessions → Messages; `SKILL.md` → Authority | session block |
-| A block is complete, numbered and addressed, and lifts a standing decision only by naming it | sessions → Starter prompt; worker → Check in, Authority; decisions | block integrity |
-| A report sent again changes nothing the board already records | sessions → Messages | block integrity |
-| An answer carries the chosen option's text, and a source-settled answer grants nothing | decisions; worker → Authority | answers |
-| A stopped run resumes only on the operator's word; a run with a change left open stays active | worker → Stopping, Finishing | driver fit |
-| A change with a deferred structural finding never merges on a `GO` | worker → Finishing; acceptance | driver fit |
-| The epic ends with every session accounted for: lost, stopped, deferred or released | board → Ending the epic; sessions → Messages | epic end |
-| Acceptance reads the merged head's checks for a merged change and the local record for local completion | acceptance → Verifying | endpoints |
-| A session is released only once every row it holds is accepted, and its run stays open until its last item | acceptance → Outcome; worker → Finishing | several items |
-| A row is ready only when none of its blockers is unlanded | acceptance → Outcome | several items |
-| An early handover moves a live session whole and never splits an unlanded dependency | handover → A next master before the epic ends | early handover |
-| Two simultaneous claims leave one master per item | board → Claiming | claim race |
-| A worker acts on a master's message only from the master it reports to, and keeps that binding in its ledger | worker → Authority, Messages | master messages |
-| A merge a worker performs takes in a moved base first, and goes only through a forge that refuses a change behind its base | worker → Finishing | master messages; merge and resume |
-| A worker keeps its master across a resume without its kickoff | worker → Check in; driver route | merge and resume |
+| A decision given in a worker's window reaches the board with its time, and the later words decide | worker → Authority, The report; decisions; board → File shape | R13 |
+| An answer carries the operator's words and the option as shown, and the worker checks it against its own | decisions → Relaying the answer; worker → Authority | an answer carries what was chosen |
+| A session that shares files is told what landed | acceptance → Outcome; worker → Finishing | R14 |
+| Every listed project gate runs on the delivered revision, and before any worker merge | acceptance → Verifying; worker → Finishing | R15; R20 |
 | A review stands only for the head it read | acceptance → Verifying | R15 |
-| A required check stands in for the suite only when it runs the suite | acceptance → Verifying | evidence |
-| The epic completes only after every release is delivered | board → Ending the epic | evidence |
-| A stage's scope is its confirmed deliverable; a handover of obligations alone is a scope | sessions → Starter prompt; planning; `SKILL.md` → Authority; handover | scope |
-| A replaced master writes nothing more to the board | board → Keeping it current | held row/replaced master |
-| A row given to an early next master is not handed on again | handover → The handover prompt | held row/replaced master |
+| A required check stands in for the suite only when it runs the suite on that revision | acceptance → Verifying | R15 |
+| The suite never moves a shared checkout | acceptance → Verifying | R3 |
+| Acceptance reads the merged head's checks for a merged change and the local record for local completion | acceptance → Verifying | acceptance reads the right revision |
+| What an accepted item still owes is shown, verified or handed on | board → Posting the board, Ending the epic; handover | R16 |
+| A row has one master at a time, a live session never changes epics, and no early move strands an unlanded dependency | handover; board → Claiming the epic | R17 |
+| Two simultaneous claims leave at most one master per item | board → Claiming the epic | two masters never plan one item |
+| A replaced master writes nothing anyone reads | board → Taking over, Keeping it current | two masters never plan one item |
+| A prompt nobody opened is retired by claiming its session | sessions → Withdrawing a session; worker → Check in | a session that nobody opened is withdrawn |
+| A session directory has one window for its whole life; a new window is a new session id | sessions → A lost or stopped session; worker → Check in | a lost session is continued only on the operator's word |
+| One window drives a run: it is taken up once, from one `Continues` line, and a replaced window stops | sessions → A lost or stopped session; worker → Check in, The report; handover; planning | a lost session is continued only on the operator's word; a session claims its id before any run |
+| A half-written orders file bars every step that cannot be undone | worker → The report | a session claims its id before any run |
+| A worker keeps this route across a resume and across a new run for rework | worker → Check in, Finishing; driver route | a session claims its id; a worker run fits the driver |
+| A session holding several items reports each, does not rotate between them, and ends its run at the last | worker → Finishing; acceptance → Outcome | a worker run fits the driver |
+| A session starts only when none of its rows has an unlanded blocker and a slot is free, and a closing session frees its slot at once | sessions → Starter prompt; acceptance → Outcome | sessions start only when unblocked |
+| The epic completes only with every session closed and every obligation verified or handed on | board → Ending the epic | an epic ends only with every session |
+| Workers use English; the operator's words travel verbatim beside the master's rendering | `SKILL.md` → Conduct; worker → Language; decisions; sessions → Starter prompt | R19 |
+| A stage's scope is its confirmed deliverable, for the planner and for acceptance | sessions → Starter prompt; planning; worker → Finishing; acceptance → Verifying | R18 |
 
 Every row is doctrine with a text check. The tests establish that the rule is
 written and routed, not that a session follows it.
+
+## Review findings and where each went
+
+The 53 findings of the six review rounds on the message design, by what the
+file design does with each. "Gone" means the mechanism the finding needs no
+longer exists, and its analogue with files is harmless. "Decided" means a
+directory claim or the forge settles it. "Ruled" means a sentence in the text
+handles it. The estimate before the rewrite was 27 gone, 8 decided and 18
+ruled; read strictly, the result is 7, 6 and 40. What changed for the 40 is
+what each rule depends on: one session reading one file or the forge, never a
+message arriving once, in order, from the right sender.
+
+| # | Finding | Disposition |
+| --- | --- | --- |
+| 1.1 | A worker took an unverified session as its master | Ruled: a worker binds to the epic directory; a takeover needs the operator's word to the taking session and a stood-down master, and leaves the merge word without a holder. |
+| 1.2 | Local completion needed a forge revision | Ruled: acceptance → Verifying reads the local commit and the local-completion record. |
+| 1.3 | Pre-merge checks sought on the landed revision | Ruled: acceptance → Verifying reads the checks of the head that was merged. |
+| 1.4 | A session with two items closed its run after the first | Ruled: worker → Finishing reports each item and ends the run at the last. |
+| 1.5 | A row with two blockers became ready after one | Ruled: a prompt is issued once no row of the session has an unlanded blocker. |
+| 1.6 | A live worker's rows split across masters | Ruled: a live session never changes epics, and a row a session worked leaves only at the epic's end, with every other item of its run. |
+| 1.7 | A blocker left behind by an early handover | Ruled: a row that blocks, waits on or shares files with an unlanded row that stays does not move early. |
+| 1.8 | A sent release taken as a closable window | Ruled: the epic completes on a report that shows `closed` or the operator's confirmation. |
+| 1.9 | No identity without peer messaging | Gone: a session is its epic, id and directory; a missing address loses only a nudge. |
+| 1.10 | Overlap check not serialised with the claim | Ruled: each master writes its rows before it reads the others again, so at most one proceeds alone. |
+| 1.11 | A blank test line left no command | Ruled: acceptance → Verifying uses the detected command or names the missing prerequisite. |
+| 2.1 | An answer accepted from any sender | Ruled: an answer is read only from the session's own orders file, and no message is acted on. |
+| 2.2 | A lint-only check stood in for the suite | Ruled: a required check counts only when it runs the test command on that revision. |
+| 2.3 | A tie-break let two masters proceed | Ruled: as 1.10; there is no tie-break. |
+| 2.4 | A dependent stranded on the other board | Ruled: as 1.7. |
+| 2.5 | A report lost during a master transfer | Gone: a report is a file, and a new master reads every report in full. |
+| 2.6 | A resumed worker reverted to its old master | Ruled: the ledger records the prompt and its epic; there is no master binding to lose. |
+| 2.7 | An autonomous merge onto a moved base | Decided: the forge refuses a change behind its base and pins the head. |
+| 2.8 | A stage session given the whole item | Ruled: the prompt's scope, the planner's contract and acceptance all carry the stage. |
+| 2.9 | Rework sent to a completed run | Ruled: a `complete` run is not reopened; a new run references its evidence and records the route. |
+| 2.10 | An epic completed with a release undelivered | Ruled: as 1.8; `## Close` stays in the orders file until read. |
+| 2.11 | A handover of obligations alone had no intake | Ruled: the scope may be a handover prompt's due-later checks. |
+| 3.1 | The verified base was not a precondition of the merge | Decided: as 2.7. |
+| 3.2 | A review of an earlier commit accepted for a later one | Ruled: each role's outcome must cover the delivered head. |
+| 3.3 | A resume without the kickoff lost the route | Ruled: the prompt is recorded in the run ledger, and the driver routes on it. |
+| 3.4 | Jointly verified items in one serial queue | Ruled: grouped items must each be verifiable alone. |
+| 3.5 | A replaced master overwrote its successor's board | Decided: each master writes only in its own directory. |
+| 3.6 | An obligations-only epic completed at once | Ruled: a check under `## Due later` keeps the epic active and is listed for the operator. |
+| 3.7 | A question lost during a master change | Gone: an open question stays in the report any master reads. |
+| 3.8 | A running session handed over as unopened | Decided: a session claims its directory before any run, and a withdrawal is the same claim. |
+| 3.9 | A landing reset a session that had already closed | Ruled: `## Landed` goes to live sessions that have not landed their own change. |
+| 3.10 | A landing notice lost across an early handover | Ruled: as 1.7; within a board `## Landed` tells every sharing session. |
+| 3.11 | No recovery for a refused release | Ruled: the close stands in the file, and the operator's words replace a nudge. |
+| 4.1 | A takeover inherited the merge delegation | Ruled: a `go` counts only from the master directory the grant names while it is the highest; a takeover removes every `go` and writes the owner on its prompts. |
+| 4.2 | Project gates skipped on a merge queue's candidate | Ruled: a branch that uses a merge queue does not qualify for a worker's merge. |
+| 4.3 | A `go` sent to a worker that could not merge | Ruled: the report says whether it awaits a `go` or the owner. |
+| 4.4 | Landing-dependent items in one session | Ruled: an item that needs another's landed change never shares its session. |
+| 4.5 | A decision recorded from an unverified sender | Gone: it is read from that session's own report. |
+| 4.6 | A completed board owned the epic id | Ruled: a spent name takes the next suffix. |
+| 4.7 | An idle worker marked lost | Ruled: a session that only waits is not lost, and one nudge brings a new report. |
+| 5.1 | A merge queue landed an unverified tree | Ruled: as 4.2. |
+| 5.2 | A block from another epic accepted | Ruled: a session that holds a run applies no second prompt. |
+| 5.3 | A carried message had no verifiable sender | Gone: nothing is carried. |
+| 5.4 | An amended decision bounced as a new question | Ruled: an answer marked as the operator's amendment is taken as worded. |
+| 5.5 | No session started when a slot opened | Ruled: a session whose close is set frees its slot, and the next prompt is issued in that turn. |
+| 5.6 | A late check-in restored a replaced address | Gone: an address is only where a nudge is sent, read from the current report. |
+| 5.7 | A superseded readiness report caused rework | Ruled: there is one current report, and a verdict names its revision. |
+| 6.1 | A merge did not pin the approved head | Decided: the forge's expected-head condition. |
+| 6.2 | Rework had no handler while a worker awaited a `go` | Ruled: a `rework` verdict applies at any time, for that item alone. |
+| 6.3 | A gate added by a merged-in change not run before merge | Ruled: the worker also runs the gates the project's instruction file requires at that revision. |
+| 6.4 | Any session could bind as the operator's worker | Decided: the session directory is claimed once. |
+| 6.5 | Transport chosen by one side only | Gone: files need no transport. |
+| 6.6 | An undelivered `done` after the run completed | Ruled: the report persists after its session, and a session whose every row is done is never lost. |
 
 ## Boundaries and deferrals
 
 - The plugin cannot open a session. Hosts document ways to start a named
   background session and to pre-fill a prompt through a link; using either
   would make the master a launcher and is left for a later issue.
+- Every session of an epic shares one `.afk/` directory on one machine. A
+  session elsewhere is outside this design.
 - No SessionStart notice for an unfinished epic. The resume hook reads runs
   only; a restarted master is pointed at its board by the operator.
+- The resume hook is unchanged, so it still surfaces the run of a session that
+  only waits. The worker route answers that with a question to the operator;
+  teaching the hook about a waiting session is left for a later issue.
 - No board validator, no pinned panel, no published page.
-- A worker without peer messaging reports through the operator. A shared inbox
-  directory was considered and deferred: a restricted sandbox may not write the
-  main working tree's `.afk/`.
+- A worker merges by itself only where the forge protects the target branch
+  against a change behind its base and uses no merge queue. Elsewhere every
+  change waits for the owner, whatever the merge policy, and the plan says so.
 - No new configuration keys and no change to run ledgers, collision rules,
   review roles or merge policy.
 
 ## Verification
 
-Rule tests precede acceptance of the text and cover each requirement, the
-shared message vocabulary, the authority boundaries and the driver route. The
-skill registry, manifests, link check, skill lint, provenance scan and the full
-native suite run on the final commit.
-
-One fresh-reader dry run walked a synthetic five-item epic through twelve
-events — check-ins, a question, a modified answer, a held delivery, a merge, a
-passing and a failing acceptance, a late item and an early wrap-up. It produced
-the intended plan, board, briefs and messages, and reported twenty gaps. Those
-fixed in this delivery: a contradiction between wrap-up and completion, no way
-to stop a session, policy and session details the board could not hold,
-missing status transitions around answers and merges, a posting rule keyed on
-status alone, an undefined operator to-do list, item-bound names that broke for
-shared sessions, unmapped model tiers, invented launch commands, and
-unspecified verification mechanics. Left for live validation, because prose
-cannot settle them: whether a session actually reads every epic header before
-claiming, creates the directory with a failing-if-present operation, writes
-`checking` before verifying, and rereads a reference at each stage.
+Rule tests cover each requirement, the shared file vocabulary, the authority
+boundaries, the directory claims and the driver route. The skill registry,
+manifests, link check, skill lint, provenance scan and the full native suite
+run on the final commit.
 
 A hand-run cycle of several sessions, coordinated by a session without this
-skill, was then compared with the text. It confirmed the host's delivery
-behaviour and several choices already made: a board file outlives a compacted
-conversation, a prompt issued before its session can start goes stale, and
-authority restated by the operator does not travel with a handover. It also
-showed what the first draft could not express, which this delivery adds:
-merging on a delegated word, advice that was recorded as the operator's
-decision, decisions given in a worker's window, parallel work on shared files,
-a project gate that neither the suite nor the forge ran, obligations that
-outlive acceptance, a next master started early, and an item built in stages
-by different sessions. It also corrected where the suite is run.
+skill, confirmed the host's delivery behaviour and several choices: a board
+file outlives a compacted conversation, a prompt issued before its session can
+start goes stale, and authority restated by the operator does not travel with
+a handover. It also produced requirements 11 to 18.
 
-A second fresh-reader dry run walked twelve events over the added routes: a
-labelled suggestion, a review bound to an older revision, a go after the base
-moved, a landing notice, a decision given in a worker's window, an obligation
-due later, a changed basis, a next master started early, a late defect and an
-epic ending with only something due later. It followed each route as intended
-and reported fifteen gaps. Those fixed in this delivery: a split and a hold
-that both claimed a large item, no standard for an unreviewed later commit, a
-go left standing after its revision moved, a `READY` made stale by a landing,
-a moved basis with no next step, a handover prompt that could not be written
-for obligations alone, an early next master with no board of its own, and
-board ids that collided on adoption. Left for live validation: whether a
-worker reads an operator's ambiguous instruction as a deferral or a
-cancellation, and how a defect reaches a master after its epic is `complete`.
+The file design was walked before any outside review as four passes: every
+file with its writer, its readers and its fate when stale, missing or
+mid-write; every piece of authority across a resume, a takeover and a
+handover; every status with its entries and exits; and each of the 53 earlier
+findings against the new text. That walk changed nine rules.
 
-A review of the third commit added requirements 19 and 20 and found three
-defects, fixed in this delivery: a worker took any session that announced
-itself as its master, and with it a delegated merge word; the epic-end handover prompt
-re-listed rows already given to an early next master; and a replaced master
-could keep writing the board.
+Three independent readers then took one lens each: the failure modes of the
+file protocol, authority and merge safety, and a finding-by-finding regression
+walk with requirement coverage and driver fit. They reported 4 findings that
+could land an unauthorized change or put two windows on one run, 9 reachable
+paths left undefined, and 12 wordings open to misreading; the regression walk
+found 6 of the 53 still reachable and 1 new. Each is fixed in this delivery:
 
-An independent review of that delivery then found that a worker's check of a
-new master rested on a board the sender writes; that acceptance could not
-settle local completion or a merged change whose checks ran only on the change;
-that a session holding several items would close its run after the first; that
-a row with two blockers became ready after one; that an early handover could
-split a live session or strand a blocker; that a release was taken as a
-closable window; that a session without peer messaging had no identity; that
-two masters claiming at once could both keep an item; and that a blank test
-line left acceptance without a command. Each is fixed in this delivery.
+- a delegation named its master only as `M<k>`, which every epic has, so a
+  handover prompt could pass it on;
+- a delegation the operator took back left a written `go` standing;
+- a refused prompt had already claimed a run, which then blocked or misled the
+  session that replaced it;
+- an item stopped out of a live session could hand that session's run to
+  another epic;
+- a new run claimed for rework did not carry the route;
+- a wait that no report would announce — an unread order, a check due later, a
+  landing on another board — showed nowhere the operator looked;
+- an item the operator added in a worker's window had no row, so its window
+  could be told to close;
+- a decision given in both windows had no order, and the option relayed as the
+  operator's decision was the master's paraphrase of it;
+- a session that only waits keeps no tick, so its run looked abandoned to the
+  resume hook.
 
-A second independent round found the same three roots further out: a worker
-acted on an `ANSWER` from any session, lost its adopted master on resume and
-dropped a report sent during a transfer; a lint-only required check could
-stand in for the suite, a merge-when-green worker could merge onto a moved
-base, a complete run had no path for rework, and an epic could complete with a
-release undelivered; the claim tie-break let both masters proceed, an early
-handover could strand a dependent, a stage's scope was the whole item, and a
-handover of obligations alone had no intake. Each is fixed in this delivery by
-one rule per root rather than one patch per case.
+Two readers then checked each fix and walked the changed rules again. Of the
+23 findings they were given, 19 were closed and 4 partly; the fixes had opened
+14 new paths, 2 of which could put two windows on one run. Most shared one
+root:
+a fresh window could inherit a session directory, which is a change of writer
+with no claim. That rule is gone — a new window is always a new session id —
+and the rest are fixed here: a restated delegation that the worker's own
+orders rule refused, a half-written orders file that let a merge through, an
+item added mid-run that was checked against no other run, a self-paused run
+shown only as a note, and items matched across boards by a subject each master
+words differently.
 
-A third round found the same roots at their edges, each fixed here: a merge
-now goes only through a forge that refuses a change behind its base and is
-otherwise left open; a review of an earlier commit never stands
-for a later one; a worker records its master at check-in so a resume keeps the
-route; grouped items must each pass the serial waterfall; a takeover waits for
-the old master to stand down; an epic with checks still due stays active; an
-unanswered question is replayed to a new master; a `ready` row may hide a
-running session; `LANDED` reopens only an open change; an early handover keeps
-sessions that share files together; and a refused release can be resent or
-carried.
-
-A fourth round found seven more, two of them introduced by the third round's
-own repair. Patching finding by finding had stopped converging, so the whole
-protocol was then walked as three tables — every message with its sender check
-and its fate when late, held or duplicated; every status with its entries and
-exits; every piece of authority across takeover, handover and resume — and
-read by three independent reviewers on those lenses and on its fit with the
-driver. That pass replaced the message that announced a new master with the
-session block, and closed what it found: a carried message read as the
-operator's word; an answer that travelled as an option letter; a source-settled
-answer indistinguishable from a decision; a resume that lost its gates; a
-policy change that reached neither a live session nor an issued prompt; a
-merge policy and a delegated merge word that named two endpoints; a `GO` past
-a deferred structural finding; a stop that a scheduled tick would undo; a run
-closed at `READY` while work remained; sessions sharing one checkout; an
-outstanding item with no report; a landing announced only after acceptance;
-gates fixed at intake; a lost or closed session that kept an epic open; and a
-cycle epic with two endings. The same reviewers then confirmed each closed and
-read the session block itself, which added the block-integrity rules above: a
-block that omitted a line, an older block pasted late, a block in the wrong
-window, and a routine update that would have lifted a restriction given to one
-session.
-
-A fifth round found nothing in that core and seven narrower gaps, each fixed
-here: a merge queue builds its own candidate, so only a forge that refuses a
-stale change lets a worker merge; a block and a carried message are bound to
-their epic; an operator's amendment is taken as worded; a session waiting only
-on the session limit starts when a slot opens; a late check-in cannot restore
-a replaced address; and a report for a superseded revision changes nothing.
+A third reading confirmed that no path merges an unverified tree or honours a
+`go` the operator did not delegate, and found that two windows could still
+reach one run in four ways, all where unfinished work moves between sessions
+or epics. That surface is made smaller here instead of guarded: an early next
+master takes only rows that never started, unfinished runs leave in one
+prompt, the run to continue is read from the run ledgers, and a replaced
+session's orders are rewritten as a full stop. One rule replaces the list of
+events that needed a nudge: a session that stops making progress by itself
+says so first.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

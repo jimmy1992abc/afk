@@ -16,13 +16,21 @@ epic. Read [board](board.md) before recording the result.
 3. **Retain the operator's policy with its source:** merge policy, who gives
    the merge word, CI mode, constraints, model preferences, how many sessions
    may run at once. An unset value stays unset here; each worker resolves its
-   own defaults at kickoff.
+   own defaults at kickoff. A handover prompt's `Policy last stated` is what
+   the operator told another master: confirm each line with the operator
+   before recording it, and never record a merge word from it.
 4. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each
    [starter prompt](sessions.md#starter-prompt) carries them, the worker runs
    them before it reports or merges, and [acceptance](acceptance.md) runs them
    again; a gate nobody listed is a gate nobody ran.
+5. **Read whether the forge lets a worker merge.** A worker merges only into a
+   target branch whose effective rules refuse a change behind its base and use
+   no merge queue, under the [worker's merge rule](worker.md#finishing). Read
+   those rules from the forge, record the reading under `## Policy`, and where
+   they do not hold, say in the plan that every change will wait for the owner
+   whatever the merge policy says.
 
 ## Session plan
 
@@ -39,6 +47,8 @@ Analyse how many sessions the items need before any work starts.
   change may stay open while its next item starts.
 - **Every item belongs to exactly one session.** Worker runs with overlapping
   scopes collide under the [run-claiming rules](../../afk/references/continuity.md).
+  Items a handover lists under one unfinished run stay in one session, because
+  a run has one driver.
 - **Order by dependency and by contention.** An item that needs another's
   landed change is blocked by it. Items that rewrite the same narrow region run
   one after the other even without a logical dependency. Items that only share
@@ -77,8 +87,9 @@ wins over the tier. The label names that session's implementer, so its reviewer
 independence is resolved by the worker's own kickoff, not here.
 
 Use each host the operator named where the work suits it. A session whose host
-has no peer messaging costs the operator a carry per message, so give it
-self-contained items and mark its [transport](sessions.md#transport).
+has no peer messaging is woken by the operator's word in its window in place
+of each [nudge](sessions.md#nudges), so give it self-contained items and say
+so in the plan.
 
 When a session reports another model than its label, record it. Tell the
 operator only when the reported tier is below the planned one: that is a

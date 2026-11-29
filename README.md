@@ -20,7 +20,7 @@ into the plugin.
 
 ## What's new in 1.3.0
 
-- **Master session:** `afk-master` coordinates a set of work items across separate worker sessions — session plan with model labels, a progress board, starter prompts, decision briefs, verified completion and a handover list for the next master. The master speaks your language; workers work in English. See the [operator guide](docs/master-session.md).
+- **Master session:** `afk-master` coordinates a set of work items across separate worker sessions — session plan with model labels, a progress board, starter prompts, decision briefs, verified completion and a handover list for the next master. Sessions coordinate through files under `.afk/epics/`, so a lost message between them changes nothing. The master speaks your language; workers work in English. See the [operator guide](docs/master-session.md).
 
 No new configuration keys or state migration are required. A run whose kickoff
 names no master is unchanged.
@@ -380,16 +380,21 @@ The consuming repository may contain a local, gitignored `.afk/` directory:
       PR#<n>-<title>.md
   epics/
     <epic-id>/
-      board.md
-      prompts/
+      M<k>/
+        board.md
+        orders/
+        prompts/
+      S<n>/
+        report.md
 ```
 
 Each run owns one `runs/<run-id>/` directory — its ledger and its final reports
 together. Runs never share a path, so concurrent runs in one repository cannot
 overwrite each other. `.afk/` lives in the main working tree, so a run spanning
 several linked worktrees keeps one ledger and stays visible to other runs.
-A master session's board lives under `epics/`, apart from `runs/`, so it is
-never read as a run by the sessions doing its work.
+A master session's epic lives under `epics/`, apart from `runs/`, so it is
+never read as a run by the sessions doing its work. The master writes only in
+its `M<k>/` directory and each worker session only in its own `S<n>/`.
 
 All fields in `.afk/config.md` are optional. Blank or absent values resolve to
 safe defaults or auto-detected commands.

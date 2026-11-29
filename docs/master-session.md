@@ -7,7 +7,8 @@ established about one host and how.
 ## The arrangement
 
 - **You** work through the master session. What you type in a worker's window
-  still binds that worker, and it reports it to the master.
+  still binds that worker, and it shows up on the board from that worker's
+  report.
 - **The master** is the product owner. It plans sessions, keeps the board,
   briefs you on decisions and verifies finished work. It writes no code.
 - **Each worker** is a developer session running `/afk` on its own items. You
@@ -16,6 +17,23 @@ established about one host and how.
 - **Language.** Talk to the master in the language you prefer. Workers work in
   English; the master translates both ways and passes on a decision with your
   own words beside its translation.
+
+## How the sessions stay in step
+
+Everything the sessions know about each other is a file under
+`.afk/epics/<epic-id>/`. The master writes a board and one orders file per
+worker in its own directory, `M1/`. Each worker writes one report in its own
+directory, `S<n>/`. Each side reads the other's file as it stands now.
+
+A message between sessions only says "read your file". If one is lost, held or
+repeated, nothing is wrong: the file still says what is true. When a session
+cannot be reached, the master asks you to type `read your orders` in that
+worker's window, and a worker asks you to type `read S<n>` in the master's.
+
+A waiting session runs nothing, so nothing wakes it by itself. The board's
+notes and its list for you say what each row waits on, and a waiting worker
+ends its turn by saying what it waits on. If a row sits still, type the words
+above in the window it names.
 
 ## A cycle
 
@@ -32,31 +50,50 @@ established about one host and how.
    a new session, name it with the label the prompt gives, select the model,
    and paste. Each worker creates its own worktree, so sessions run side by
    side in one repository.
-4. Workers check in, report at stage boundaries and ask through the master.
-   The master briefs you on each decision with its impact and options.
-5. A finished worker asks the master to check. Under `merge-when-green` the
-   worker first runs the project's own pre-landing checks and merges a green
-   change with no blocker, and the master verifies the merged revision. If you
-   delegated the merge word to the master instead, it gives each verified
-   change its go and the worker merges that revision. A worker merges only
-   where the forge refuses a change that is behind its base, and never a
-   change carrying a deferred structural finding; otherwise the change waits
-   for you. On a pass the worker posts that its window can be closed.
+4. Workers write their progress and their questions into their reports. The
+   master briefs you on each decision with its impact and options, and writes
+   your answer into that worker's orders.
+5. A finished worker shows its item done, and the master verifies it. Under
+   `merge-when-green` the worker first runs the project's own pre-landing
+   checks and merges a green change with no blocker, and the master verifies
+   the merged revision. If you delegated the merge word to the master instead,
+   it gives each verified change its go and the worker merges that revision.
+   On a pass the worker posts that its window can be closed.
 6. Items that arrive mid-cycle, or that are too large, are held. At the end the
    master prints a prompt that starts the next master with them and with
    whatever finished items still owe. You may start that next master earlier
-   and give it rows; restate to it any authority you delegated.
-7. When a master changes, or you change the policy or the merge word, the
-   master gives you an update block for each live worker. Paste it into that
-   worker's window: a worker takes its master, its policy and a merge word only
-   from a block you paste there, never from another session's message.
+   and give it rows no session has started.
+
+## When a worker merges by itself
+
+A worker merges only through the forge with the verified head pinned, into a
+branch the forge protects against a change that is behind its base and that
+uses no merge queue. That is what makes the merged tree the tree that was
+tested when several sessions land side by side. Without that protection on the
+target branch, every change waits for you to merge, whatever the merge policy
+says; the master reads the branch's rules at intake and says so in the plan. A
+change carrying a deferred structural finding always waits for you.
+
+## What only you can change
+
+A worker takes its scope, its merge policy and the merge word from the prompt
+you pasted and from what you say in its window. The master can answer a
+worker's question with your decision, narrow what a worker does, and stop it.
+It cannot widen a worker's scope, loosen its policy, lift a stop or hand
+itself the merge word. For those the master gives you the exact words to say
+in that worker's window.
+
+The merge word is delegated to one master. If another session takes the epic
+over, changes wait for you until you delegate it again and say so in each
+worker's window.
 
 ## Keeping the board in view
 
-The board is a file, `.afk/epics/<epic-id>/board.md`. Keep it open beside the
-conversation: it updates as the master writes it, whatever the transcript is
-doing. The master also re-posts the board at the end of any turn in which a
-status changed.
+The board is a file, `.afk/epics/<epic-id>/M1/board.md`. Keep it open beside
+the conversation: it updates as the master writes it, whatever the transcript
+is doing. A master that takes the epic over writes its own copy under the next
+`M` directory and tells you the path. The master also re-posts the board at
+the end of any turn in which a status changed.
 
 ## Host notes: Claude Code
 
@@ -89,7 +126,6 @@ current behaviour.
 
 ## What it cannot do
 
-The plugin cannot open, name or close a session. A worker on a host without
-peer messaging reports through you: it prints each message as a block for you
-to paste to the master. Nothing here enforces the workflow; the sessions follow
-it because they read it.
+The plugin cannot open, name or close a session. Sessions must share one
+`.afk/` directory on one machine. Nothing here enforces the workflow; the
+sessions follow it because they read it.
