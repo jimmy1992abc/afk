@@ -18,9 +18,10 @@ worker's collision check reads every run ledger, and the master is not a run.
    [announce the change](sessions.md#messages) to every live session, and
    reissue the starter prompt of every `ready` row, which still names the old
    address.
-4. Otherwise allocate `<epic-id>` as `<YYYY-MM-DD>-<slug>` and create the
-   directory with an operation that fails if it exists; write the header as the
-   next action. A `complete` board is history: never reopen it.
+4. Otherwise allocate `<epic-id>` as `<YYYY-MM-DD>-<slug>` — the UTC date and a
+   slug of the operator's own words for the scope — and create the directory
+   with an operation that fails if it exists; write the header as the next
+   action. A `complete` board is history: never reopen it.
 
 ## File shape
 
@@ -29,25 +30,42 @@ The header carries single-line `key: value` fields:
 | Field | Content |
 | --- | --- |
 | `epic-id` | The directory name. |
-| `scope` | The item set as the operator gave it. |
+| `scope` | The item set as the operator first gave it; later rows do not rewrite it. |
 | `horizon` | `day` or `cycle`. |
 | `state` | `active` until the epic ends, then `complete`. |
 | `master` | The current master's address. |
 | `updated` | UTC timestamp of the last write. |
 
-Then one `## Items` table, one row per item:
+A `day` epic ends at the operator's wrap-up. A `cycle` epic stays `active`
+across master sessions and is taken over, never replanned.
+
+Then these sections, in order, each `- None` when empty:
+
+| Section | Holds |
+| --- | --- |
+| `## Policy` | What the operator stated, each with its source: merge policy, CI mode, constraints, hosts and models, how many sessions may run at once. An unset value is left out. |
+| `## Items` | One row per item. |
+| `## Sessions` | One row per session: board id, subject, label, address, run-id, worktree and branch, transport. |
+| `## Needs operator` | What only the operator can do. |
+| `## Decisions` | Each decision: id, session, question, outcome, source, time. |
+
+`## Items` columns:
 
 | Column | Content |
 | --- | --- |
-| Item | Tracker id. |
+| Item | Tracker id, or `untracked` for a held proposal. |
 | Subject | A few words; the same words everywhere this item is named. |
 | Session | Board id, then the address once the session checks in. `—` when none. |
-| Model | The plan's label; the model actually reported when it differs. |
+| Model | The plan's label, as `planned → reported` when the session reports another. |
 | Status | One value from the table below. |
 | Note | Why it is in that status, in a clause. |
 
-Then `## Needs operator`, `## Decisions` and `## Handover`, each `- None` when
-empty.
+## Needs operator
+
+One entry per thing only the operator can do: a session to open, a decision to
+make, a change to review or merge, a window holding a delivery, a missing
+prerequisite. Each names its session by board id and subject. Remove an entry
+when evidence shows it resolved, not when it was asked.
 
 ## Status
 
@@ -56,13 +74,13 @@ empty.
 | `blocked` | Not started; waits on another item. | The blocking item and its session. |
 | `ready` | Not started; its prompt is issued and no session has checked in. | That a session must be opened for it. |
 | `working` | Its session checked in. | The latest reported stage. |
-| `decision` | Waits on the operator. | The decision id. |
+| `decision` | Waits on the operator, or on an answer not yet delivered. | The decision id. |
 | `review` | Verified ready; waits on the owner's review or merge. | The change to review. |
 | `checking` | Completion reported; acceptance in progress. | What is being verified. |
 | `rework` | Acceptance failed; returned to its session. | The failing evidence. |
-| `done` | Accepted; its session is released. | The delivered revision. |
+| `done` | Accepted; its session is released. | The delivered revision, and that its window can be closed. |
 | `lost` | Its session cannot be reached or stopped without a report. | What was last known. |
-| `handover` | Held for the next master; no session. | Why it is held. |
+| `handover` | Held for the next master. | Why it is held. |
 
 An item that has not started is `blocked` or `ready`, never blank: the operator
 must be able to tell a dependency from a session nobody has opened.
@@ -73,7 +91,8 @@ Write the file first, then speak. A chat copy is a view; after a resume or
 compaction reload the file and never rebuild the board from the conversation.
 Refresh `updated` on every write. A status changes only on evidence: a
 check-in, a report, a verification result, an operator decision or a delivery
-notice. Unknown stays unknown rather than becoming the hoped-for status.
+notice. Unknown stays unknown rather than becoming the hoped-for status. A
+`PROGRESS` updates its row's note and is not relayed on its own.
 
 ## Posting the board
 
@@ -81,17 +100,27 @@ Post the whole `## Items` table, a one-line count by status, and the
 `## Needs operator` list:
 
 - when the plan is confirmed;
-- at the end of any turn in which a status changed — once, however many
-  reports that turn handled;
+- at the end of any turn in which a row was added, a status changed or
+  `## Needs operator` changed — once, however many reports that turn handled;
 - when the operator asks.
 
 Put it last in the message so nothing follows it. In a turn that only explains
-something or briefs a decision, with no status change, do not post it: a board
-repeated without news trains the operator to skip it.
+something, with none of those changes, do not post it: a board repeated without
+news trains the operator to skip it.
 
 ## Ending the epic
 
-When every row is `done` or `handover`, or the operator ends the epic, follow
-[handover](handover.md), then set `state: complete` and post the final board.
-A row still `working`, `checking`, `rework`, `decision`, `review` or `lost`
-keeps the epic `active`.
+The epic is `complete` only when every row is `done` or `handover`. When the
+operator wraps up with rows short of that:
+
+- A `blocked` or `ready` row never started: it becomes `handover`.
+- A row whose session is in flight needs the operator's choice, asked once for
+  all such rows as a [decision](decisions.md): let the session finish under
+  this master, which keeps the epic `active`; hand the live session to the next
+  master; or stop it with `STOP` and hold the item once it reports its
+  checkpoint. A handed-over or stopped row becomes `handover`, its note naming
+  the session, its open change and the decisions that bind it.
+
+Then follow [handover](handover.md). The final post is the handover prompt,
+anything still needing the operator, and the final board. Set
+`state: complete` in the same write as the last row.

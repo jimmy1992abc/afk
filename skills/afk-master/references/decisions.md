@@ -31,11 +31,13 @@ Impact: <what the answer changes; what waits meanwhile; what continues>
 Options:
   A — <what happens if chosen>; <its cost or risk>
   B — <what happens if chosen>; <its cost or risk>
-Recommendation: <option and the reason; the session's own, when it differs>
+Recommendation: <the session's option and reason; yours, labelled, when it differs>
 ```
 
 - **Self-contained.** No name from inside the session without saying what it is.
 - **Every option states its consequence.** A bare "A or B?" is never a brief.
+- **Say what you could not verify.** A figure you did not check is the
+  session's estimate and is labelled as one.
 - **Scale to the decision.** A simple one takes a line per field. A complex one
   adds a `Background` paragraph with what the operator must understand to weigh
   the trade-off, and a locator for the evidence you verified.
@@ -43,9 +45,18 @@ Recommendation: <option and the reason; the session's own, when it differs>
 - Use the host's structured choice prompt only when the whole brief travels
   with it.
 
+A recommendation is advice. The choice stays the operator's.
+
 ## Relaying the answer
 
 Send the operator's words and the chosen option as an `ANSWER` marked as the
 operator's decision, and record outcome, source and time under `## Decisions`.
-An ambiguous reply is asked again, not interpreted. A decision answers the
-question that was asked; it is not a standing grant for the next one.
+
+- A reply that alters an option is a new option. Relay it as given, and say in
+  the `ANSWER` when it changes the item's scope, so the worker records that
+  change with its source.
+- A reply that could mean two options is asked again, not interpreted.
+- The row returns to `working` when the answer is delivered. An answer the host
+  holds leaves it `decision`: the session still lacks the decision.
+- A decision answers the question that was asked; it is not a standing grant
+  for the next one.

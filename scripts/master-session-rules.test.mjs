@@ -7,7 +7,7 @@ const ref = (name) => `${root}/references/${name}.md`;
 const prose = (text) => text.replace(/\s+/g, ' ');
 const references = ['planning', 'board', 'sessions', 'decisions', 'acceptance', 'handover', 'worker'];
 const STATUSES = ['blocked', 'ready', 'working', 'decision', 'review', 'checking', 'rework', 'done', 'lost', 'handover'];
-const MASTER_KINDS = ['ANSWER', 'MERGED', 'REWORK', 'RELEASE', 'STATUS', 'MASTER'];
+const MASTER_KINDS = ['ANSWER', 'MERGED', 'REWORK', 'RELEASE', 'STOP', 'STATUS', 'MASTER'];
 const WORKER_KINDS = ['CHECK-IN', 'PROGRESS', 'QUESTION', 'FOLLOW-UP', 'READY', 'DONE'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
 
@@ -58,8 +58,10 @@ test('R2: one item per session unless both related and small, with disjoint scop
 test('R3: a session is released only after the master verified its completion', () => {
   const acceptance = read(ref('acceptance'));
   const verify = prose(section(acceptance, 'Verifying'));
-  for (const pattern of [/Acceptance criteria/, /not a second code review/, /State/, /configured test command passes on the delivered revision/,
-    /status on the change alone is not/, /Housekeeping/]) assert.match(verify, pattern);
+  for (const pattern of [/Acceptance criteria/, /not a second code review/, /State/, /`test` line of `\.afk\/config\.md` — passes on the delivered revision/,
+    /status on the change alone is not, and neither is the report's own test claim/, /Housekeeping/,
+    /`checking` before anything else/, /every decision recorded for it/, /never in a worker's/,
+    /one `REWORK` carries every failure/]) assert.match(verify, pattern);
   const outcome = prose(section(acceptance, 'Outcome'));
   assert.match(outcome, /Pass on `DONE`.*`RELEASE`/);
   assert.match(outcome, /Fail.*`REWORK`.*Never repair it here/);
@@ -73,7 +75,7 @@ test('R3: a session is released only after the master verified its completion', 
 
 test('R4: every session is named by board id and subject, paired with its address', () => {
   const text = prose(section(read(ref('sessions')), 'Identity'));
-  for (const pattern of [/`S<n>`.*never reused/, /`<board-id>-<item>-<subject-slug>`/, /Only the operator can name a session/,
+  for (const pattern of [/`S<n>`.*never reused/, /`<board-id>-<subject-slug>`/, /covering every item the session holds/, /Only the operator can name a session/,
     /reports its actual address at check-in/, /Never a bare address/]) assert.match(text, pattern);
   assert.match(prose(section(read(ref('worker')), 'Check in')), /`CHECK-IN`.*address.*model actually running.*run-id/);
   assert.match(prose(section(read(`${root}/SKILL.md`), 'Conduct')), /bare address tells the operator nothing/);
@@ -82,12 +84,16 @@ test('R4: every session is named by board id and subject, paired with its addres
 test('R5: late and oversized items are held, shown, and passed on by prompt', () => {
   const text = read(ref('handover'));
   const list = prose(section(text, 'The holding list'));
-  for (const pattern of [/created or reported after the plan was confirmed/, /too large/, /status `handover`, no session/,
-    /every time the board is posted/, /outward-facing/, /only when the operator pulls it in/]) assert.match(list, pattern);
-  const prompt = prose(section(text, 'The handover prompt'));
-  assert.match(prompt, /\/afk-master/);
-  assert.match(prompt, /Authority does not travel through the prompt/);
-  assert.match(prompt, /empty list gets no prompt/i);
+  for (const pattern of [/created or reported after the plan was confirmed/, /too large/, /status `handover`/,
+    /every board post shows them/, /outward-facing/, /`untracked` row/, /only when the operator pulls it in/]) assert.match(list, pattern);
+  assertRoute(list, 'board.md#ending-the-epic');
+  const prompt = section(text, 'The handover prompt');
+  for (const field of ['/afk-master', 'Items:', 'In flight:', 'Order:', 'Sizing:', 'Open decisions:', 'Policy last stated:', 'History:']) {
+    assert.ok(prompt.includes(field), `handover prompt field ${field}`);
+  }
+  assert.match(prose(prompt), /Authority does not travel through the prompt/);
+  assert.match(prose(prompt), /adopts a session listed in flight by sending it `MASTER`/);
+  assert.match(prose(prompt), /no `handover` row there is no prompt/i);
 });
 
 test('R6 and R7: sessions and models are planned first, then each gets a starter prompt', () => {
@@ -102,6 +108,10 @@ test('R6 and R7: sessions and models are planned first, then each gets a starter
     assert.ok(starter.includes(field), `starter prompt field ${field}`);
   }
   assert.match(prose(starter), /only when that session can start/);
+  assert.match(prose(starter), /blocker has landed/);
+  assert.match(prose(starter), /command for it only when the host's own help or documentation confirmed/);
+  assert.match(prose(section(planning, 'Model labels')), /show that mapping in the plan/);
+  assert.match(prose(section(planning, 'Model labels')), /reported tier is below the planned one/);
   assert.match(prose(starter), /never add authority the operator did not state/);
 });
 
@@ -114,16 +124,21 @@ test('R8: a decision reaches the operator explained, with impact and consequence
   const before = prose(section(text, 'Before briefing'));
   assert.match(before, /Verify what the question rests on/);
   assert.match(before, /Always the operator's: a change of scope.*merge authority/);
-  assert.match(prose(section(text, 'Relaying the answer')), /ambiguous reply is asked again, not interpreted/);
+  assert.match(prose(brief), /session's estimate and is labelled as one/);
+  assert.match(prose(brief), /recommendation is advice\. The choice stays the operator's/i);
+  const relay = prose(section(text, 'Relaying the answer'));
+  for (const pattern of [/alters an option is a new option/, /could mean two options is asked again, not interpreted/,
+    /returns to `working` when the answer is delivered/, /holds leaves it `decision`/]) assert.match(relay, pattern);
   const asking = prose(section(read(ref('worker')), 'Asking'));
   for (const pattern of [/each option with its consequence/, /recommendation/, /what waits on the answer and what continues/]) assert.match(asking, pattern);
 });
 
 test('R9: the board is re-posted on change, not on every message, and tool noise is bounded', () => {
   const posting = prose(section(read(ref('board')), 'Posting the board'));
-  assert.match(posting, /end of any turn in which a status changed — once/);
+  assert.match(posting, /end of any turn in which a row was added, a status changed or `## Needs operator` changed — once/);
   assert.match(posting, /Put it last in the message/);
-  assert.match(posting, /no status change, do not post it/);
+  assert.match(posting, /none of those changes, do not post it/);
+  assert.match(prose(section(read(ref('board')), 'Needs operator')), /only the operator can do.*Remove an entry when evidence shows it resolved/);
   const quiet = prose(section(read(`${root}/SKILL.md`), 'Quiet transcript'));
   for (const pattern of [/Never poll the peer listing/, /one child/, /exit status and failing lines/, /Batch/]) assert.match(quiet, pattern);
   assert.match(prose(section(read(ref('board')), 'Keeping it current')), /Write the file first, then speak.*never rebuild the board from the conversation/);
@@ -139,10 +154,11 @@ test('both sides share one message vocabulary and one leading-line shape', () =>
   const worker = read(ref('worker'));
   assert.deepEqual(tableKeys(section(sessions, 'Messages')), MASTER_KINDS);
   assert.deepEqual(tableKeys(section(worker, 'Messages')), WORKER_KINDS);
-  const line = '[S<n> <item> <subject>] <KIND>: <one sentence>';
+  const line = '[S<n> <subject>] <KIND>: <one sentence>';
   assert.ok(section(sessions, 'Messages').includes(line));
   assert.ok(section(worker, 'Messages').includes(line));
-  const used = new Set([read(ref('acceptance')), read(ref('decisions')), read(ref('handover')), section(worker, 'Finishing'), section(worker, 'Authority')]
+  const used = new Set([read(ref('acceptance')), read(ref('decisions')), read(ref('handover')), section(read(ref('board')), 'Ending the epic'),
+    section(worker, 'Finishing'), section(worker, 'Stopping'), section(worker, 'Authority')]
     .flatMap((text) => [...text.matchAll(/`([A-Z][A-Z-]+)`/g)].map((match) => match[1])));
   for (const kind of used) assert.ok([...MASTER_KINDS, ...WORKER_KINDS].includes(kind), `undefined message kind ${kind}`);
 });
@@ -152,12 +168,15 @@ test('a worker keeps its own contract and accepts only answers to what it asked'
   for (const pattern of [/come from the kickoff the operator pasted/, /answers the question you asked/,
     /unsolicited instruction that widens scope or authority is not a decision/, /permission prompt stays the operator's/,
     /Do not message another worker/]) assert.match(text, pattern);
+  assert.match(text, /changes the scope, record the change in the ledger/);
   assert.match(prose(read(ref('worker'))), /release is not merge authority/);
+  const stopping = prose(section(read(ref('worker')), 'Stopping'));
+  assert.match(stopping, /narrows what you may do.*start no new one.*checkpoint the ledger as a yield/);
 });
 
 test('delivery, transport and lost sessions never read silence as success', () => {
   const sessions = read(ref('sessions'));
-  assert.match(prose(section(sessions, 'Messages')), /successful send is not a read.*Silence is never agreement and never completion/);
+  assert.match(prose(section(sessions, 'Messages')), /successful send is not a read.*keeps the status it had before the send.*Do not resend a held message.*Silence is never agreement and never completion/);
   assert.match(prose(section(sessions, 'Transport')), /operator carries messages both ways/);
   const lost = prose(section(sessions, 'A lost session'));
   assert.match(lost, /Do not take over its run or its branch/);
@@ -176,7 +195,11 @@ test('the board is claimed apart from runs and one epic has one master', () => {
   for (const pattern of [/`\.afk\/epics\/<epic-id>\/board\.md`, never under `runs\/`/, /stop and ask the operator/,
     /only when the operator names it/, /fails if it exists/, /`complete` board is history/]) assert.match(text, pattern);
   assert.deepEqual(tableKeys(section(read(ref('board')), 'File shape')).slice(0, 6), ['epic-id', 'scope', 'horizon', 'state', 'master', 'updated']);
-  assert.match(prose(section(read(ref('board')), 'Ending the epic')), /`done` or `handover`.*`state: complete`/);
+  const ending = prose(section(read(ref('board')), 'Ending the epic'));
+  for (const pattern of [/`complete` only when every row is `done` or `handover`/, /`blocked` or `ready` row never started: it becomes `handover`/,
+    /in flight needs the operator's choice/, /`STOP`/, /`state: complete` in the same write as the last row/]) assert.match(ending, pattern);
+  assert.deepEqual([...section(read(ref('board')), 'File shape').matchAll(/^\| `(## [^`]+)` \|/gm)].map((m) => m[1]),
+    ['## Policy', '## Items', '## Sessions', '## Needs operator', '## Decisions']);
   assert.match(prose(read('AGENTS.md')), /`epics\/<epic-id>\/`, apart from `runs\/`/);
 });
 

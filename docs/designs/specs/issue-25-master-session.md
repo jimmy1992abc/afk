@@ -13,12 +13,12 @@ arrangement practical without the operator carrying every report by hand.
 | R1 Intake and progress | [Planning](../../../skills/afk-master/references/planning.md) records the item set and horizon. The [board](../../../skills/afk-master/references/board.md) gives every item one status; an unstarted item is `blocked` (naming its blocker) or `ready` (no session opened), never blank. |
 | R2 One item per session | Sessions share items only when both related and small; every item belongs to exactly one session. |
 | R3 Completion handshake | The worker reports `DONE`; the master [verifies](../../../skills/afk-master/references/acceptance.md) criteria, forge state, tests and housekeeping from their sources; `RELEASE` lets the worker post its closing line. |
-| R4 Legible identity | A stable board id, a subject and an operator-applied label; the worker reports its real address at check-in and the board pairs the two. See [sessions](../../../skills/afk-master/references/sessions.md). |
-| R5 Handover list | Late and oversized items are `handover` rows, re-shown on every board post; a prompt starts the next master. See [handover](../../../skills/afk-master/references/handover.md). |
+| R4 Legible identity | A stable board id, a subject and an operator-applied label led by that id; the worker reports its real address at check-in and the board pairs the two. See [sessions](../../../skills/afk-master/references/sessions.md). |
+| R5 Handover list | Late, oversized and unfinished items are `handover` rows, shown on every board post; a prompt starts the next master and names any session handed over in flight. See [handover](../../../skills/afk-master/references/handover.md). |
 | R6 Session plan first | Session count, grouping, order and a model label per session, confirmed once before any prompt is issued. |
 | R7 Starter prompts | One pasteable prompt per startable session, saved beside the board. |
 | R8 Decision briefs | Question, reason, impact, options with consequences and a recommendation, verified first. See [decisions](../../../skills/afk-master/references/decisions.md). |
-| R9 Visible board | The board is a file; it is posted last in a turn where a status changed and not otherwise; the master waits on messages instead of polling. |
+| R9 Visible board | The board is a file; it is posted last in a turn where a row, a status or the operator's to-do list changed and not otherwise; the master waits on messages instead of polling. |
 | R10 Conduct | Results, not activity; what needs the operator first. |
 
 The worker's half lives in one [route](../../../skills/afk-master/references/worker.md)
@@ -48,7 +48,7 @@ Consequences for the design:
   address is a recorded attribute. The label is offered because, where applied,
   it makes the host's own session list readable too.
 - **The first line of every message is the message.** It carries the board id,
-  item, subject and kind.
+  subject and kind.
 - **Silence proves nothing.** Held, refused and expired deliveries are surfaced
   to the operator, and no status changes without evidence.
 - **Peer messages are reports.** Authority stays with what the operator typed
@@ -105,6 +105,15 @@ kickoff names the master as the channel, which is what lets a worker accept a
 relayed answer. An unsolicited instruction that widens scope or authority is
 returned as a question.
 
+**`STOP` is the one unsolicited instruction a worker accepts.** It narrows what
+the session may do, so honouring it cannot launder authority. Without it an
+operator who wraps up has no way to park a running session through the master.
+
+**Wrap-up never abandons a session in flight.** An epic is `complete` only when
+every row is `done` or `handover`. A running session finishes under this
+master, is handed to the next master by name, or is stopped — the operator
+chooses once, so the next master never meets an `active` board it must stop on.
+
 **Tiers before model names.** Model identifiers change faster than this text.
 The master labels a tier by the nature of the work and names a model only from
 what the operator stated or the host lists.
@@ -120,6 +129,8 @@ what the operator stated or the host lists.
 | A session is released only from a verified `DONE` | acceptance | R3 |
 | The closing line follows `RELEASE` only | worker → Finishing | R3 |
 | A decision is never a bare choice | decisions → The brief | R8 |
+| An undelivered answer leaves the row waiting | decisions → Relaying the answer | R8 |
+| The epic completes only with every row `done` or `handover` | board → Ending the epic | claiming |
 | A worker accepts only answers to what it asked | worker → Authority | worker contract |
 | One epic has one master; the board is apart from runs | board → Claiming | claiming |
 | Both sides use one message vocabulary | sessions, worker → Messages | vocabulary |
@@ -147,6 +158,20 @@ Rule tests precede acceptance of the text and cover each requirement, the
 shared message vocabulary, the authority boundaries and the driver route. The
 skill registry, manifests, link check, skill lint, provenance scan and the full
 native suite run on the final commit.
+
+One fresh-reader dry run walked a synthetic five-item epic through twelve
+events — check-ins, a question, a modified answer, a held delivery, a merge, a
+passing and a failing acceptance, a late item and an early wrap-up. It produced
+the intended plan, board, briefs and messages, and reported twenty gaps. Those
+fixed in this delivery: a contradiction between wrap-up and completion, no way
+to stop a session, policy and session details the board could not hold,
+missing status transitions around answers and merges, a posting rule keyed on
+status alone, an undefined operator to-do list, item-bound names that broke for
+shared sessions, unmapped model tiers, invented launch commands, and
+unspecified verification mechanics. Left for live validation, because prose
+cannot settle them: whether a session actually reads every epic header before
+claiming, creates the directory with a failing-if-present operation, writes
+`checking` before verifying, and rereads a reference at each stage.
 
 This delivery is not validated against a live multi-session epic. That
 validation is the acceptance step named in the issue, and its findings belong

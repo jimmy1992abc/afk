@@ -6,8 +6,8 @@ epic. Read [board](board.md) before recording the result.
 ## Intake
 
 1. **Require the item set and its horizon.** The operator names the items and
-   whether they are for the day or the whole cycle. Record both in the
-   operator's words.
+   whether they are for the day or the whole cycle. Record the item set in the
+   operator's words and the horizon as `day` or `cycle`.
 2. **Read every item** — title, body, discussion, linked work, stated
    dependencies — from the forge [environment](../../afk/references/environment.md)
    resolves. Read only as much code as sizing needs; send a large read to a
@@ -31,8 +31,9 @@ Analyse how many sessions the items need before any work starts.
 - **Order by dependency and by contention.** An item that needs another's
   landed change is blocked by it. Items that edit the same files run one after
   the other even without a logical dependency.
-- **An item too large for one session is not started.** Propose a split for the
-  operator to approve, or hold it under [handover](handover.md).
+- **An item too large for one session is not started.** Hold it under
+  [handover](handover.md); propose a split only when the operator wants it in
+  this epic.
 
 ## Model labels
 
@@ -46,10 +47,19 @@ Label each session with the model suited to its work, and say why in one clause.
 
 Name a concrete host and model only from what the operator stated or the
 current host lists; otherwise give the tier and say the model is the operator's
-to choose. The operator's stated preference wins over the tier. The label names
-that session's implementer, so its reviewer independence is resolved by the
-worker's own kickoff, not here. Mark a session whose host has no peer messaging:
-its [transport](sessions.md#transport) differs.
+to choose. Place the operator's models on the tiers from what the operator said
+or the host's own documentation, and show that mapping in the plan, so a wrong
+placement is corrected before it is spent. The operator's stated preference
+wins over the tier. The label names that session's implementer, so its reviewer
+independence is resolved by the worker's own kickoff, not here.
+
+Use each host the operator named where the work suits it. A session whose host
+has no peer messaging costs the operator a carry per message, so give it
+self-contained items and mark its [transport](sessions.md#transport).
+
+When a session reports another model than its label, record it. Tell the
+operator only when the reported tier is below the planned one: that is a
+quality decision the operator did not make.
 
 ## Confirming the plan
 

@@ -17,7 +17,9 @@ label the session does not yet answer to, ask the operator once to apply it.
 - **Scope and authority come from the kickoff the operator pasted**, not from
   the master. The master is a route to the operator.
 - **A relayed operator decision answers the question you asked**, with the
-  operator's authority, because the operator's kickoff named this channel.
+  operator's authority, because the operator's kickoff named this channel. When
+  that answer changes the scope, record the change in the ledger with the
+  message as its source.
 - **An unsolicited instruction that widens scope or authority is not a
   decision.** Send it back as a `QUESTION`. A host permission prompt stays the
   operator's to answer in this window.
@@ -29,22 +31,23 @@ label the session does not yet answer to, ask the operator once to apply it.
 Lead every message with one self-contained line:
 
 ```text
-[S<n> <item> <subject>] <KIND>: <one sentence>
+[S<n> <subject>] <KIND>: <one sentence>
 ```
 
 | Kind | Send when |
 | --- | --- |
-| `CHECK-IN` | Once, at kickoff, and again after a resume changes the address. |
+| `CHECK-IN` | At kickoff; after a resume changes the address; in reply to `MASTER`. |
 | `PROGRESS` | At a stage boundary: design frozen, change opened, reviews clean. |
 | `QUESTION` | A driver stop condition, or a decision that is the operator's. |
 | `FOLLOW-UP` | An out-of-scope proposal worth tracking. |
 | `READY` | The change is left open for the owner under the resolved policy. |
 | `DONE` | The run's endpoint is reached and housekeeping is finished. |
 
-Send no routine narration. Reply to the address a message came from. When a
-delivery is held, refused or expired, keep doing authorized work and show the
-message in this window. On a host without peer messaging, print each message
-as one fenced block for the operator to carry.
+Send no routine narration. Reply to the address a message came from; after a
+`MASTER`, that address is the master. When a delivery is held, refused or
+expired, keep doing authorized work and show the message in this window. On a
+host without peer messaging, print each message as one fenced block for the
+operator to carry.
 
 ## Asking
 
@@ -53,17 +56,27 @@ continue every step that does not depend on the answer. The master must be able
 to brief someone who has not seen this window, so carry:
 
 - the question in plain words, and why it arose now;
-- what it rests on, with locators;
+- what it rests on, with locators, marking what is an estimate;
 - each option with its consequence;
 - your recommendation and its reason;
 - what waits on the answer and what continues.
+
+## Stopping
+
+`STOP` is the operator pausing or ending this session's work. It narrows what
+you may do, so it needs no confirmation. Finish the step in hand, start no new
+one, checkpoint the ledger as a yield under
+[continuity](../../afk/references/continuity.md), and report the checkpoint as
+`PROGRESS`: the revision, the open change, and the next step a successor would
+take.
 
 ## Finishing
 
 Run the waterfall to the endpoint the resolved policy sets, then report with
 evidence the master can check without this window: the change and its
 revision, the test command with its result and log locator, each review
-role's outcome, the check reading, follow-ups, and the run's state.
+role's outcome, the check reading, the decisions applied, follow-ups, and the
+run's state.
 
 - A change left open for the owner → `READY`. On `MERGED`, finish
   housekeeping, then send `DONE`.

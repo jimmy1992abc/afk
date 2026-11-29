@@ -11,8 +11,8 @@ work. Three names keep it legible:
 | Name | Form | Owner |
 | --- | --- | --- |
 | Board id | `S<n>`, assigned at planning, stable for the epic, never reused. | Master. |
-| Subject | A few words taken from the item. | Master. |
-| Label | `<board-id>-<item>-<subject-slug>`. | Operator applies it as the session's name. |
+| Subject | A few words covering every item the session holds. | Master. |
+| Label | `<board-id>-<subject-slug>`. | Operator applies it as the session's name. |
 
 Only the operator can name a session, so the starter prompt asks for the label.
 A named session may answer to its label; an unnamed one keeps the generated
@@ -25,20 +25,21 @@ To the operator, always say `S<n>` with its subject. Never a bare address.
 ## Starter prompt
 
 Issue one per planned session, only when that session can start: a blocked
-session's prompt is written when its blocker is accepted, so it carries the
+session's prompt is written when its blocker has landed, so it carries the
 landed state. Show it in one fenced block for pasting and save it as
 `.afk/epics/<epic-id>/prompts/S<n>.md`.
 
-Above the block, give the operator the host's own way to open the session with
-the label and the model, where the host has one; otherwise state both for the
-operator to apply.
+Above the block, tell the operator the label and the model to open the session
+with. Give a command for it only when the host's own help or documentation
+confirmed that command in this session; an invented flag costs the operator a
+failed launch.
 
 ```text
 /afk <items>
 
 Session: S<n> — <subject>
-Label: <board-id>-<item>-<subject-slug>
-Epic: <epic-id>, board at <path>
+Label: <board-id>-<subject-slug>
+Epic: <epic-id>, board at <absolute path>
 Master: <master address>
 Model: <label from the plan>
 Scope: <item ids and titles, verbatim>. Nothing else.
@@ -50,6 +51,7 @@ Protocol: this is a master-assigned session; follow that route of the afk driver
 The operator pasting this block is what supplies the worker's scope. Carry the
 operator's policy verbatim with its source; never add authority the operator
 did not state, and leave an unset value out so the worker resolves its default.
+How many sessions may run at once is the master's concern and stays out.
 
 ## Messages
 
@@ -57,7 +59,7 @@ Every message leads with one self-contained line, because a recipient's
 operator sees only that line until they expand it:
 
 ```text
-[S<n> <item> <subject>] <KIND>: <one sentence>
+[S<n> <subject>] <KIND>: <one sentence>
 ```
 
 | Kind | Sent when |
@@ -66,22 +68,28 @@ operator sees only that line until they expand it:
 | `MERGED` | The owner merged a change the session left open; housekeeping can run. |
 | `REWORK` | [Acceptance](acceptance.md) failed; carries the failing evidence. |
 | `RELEASE` | Acceptance passed; the session may post its closing line. |
+| `STOP` | The operator paused or ended this session's work. |
 | `STATUS` | Once, to a session that went idle without a report. |
-| `MASTER` | A new master address after a takeover. |
+| `MASTER` | A new master address, after a takeover or a handed-over session. |
 
 Reply to the address a message came from. When a send expects a response, use
-the host's one-shot idle notice where it has one instead of asking again.
+the host's one-shot idle notice where it has one instead of asking again. Send
+no acknowledgements; a worker's next report shows what it read.
 
 A successful send is not a read. A delivery the host reports as held, refused
 or expired goes under `## Needs operator` naming the window that needs
-attention. Silence is never agreement and never completion.
+attention, and its row keeps the status it had before the send. Do not resend
+a held message: the host delivers it once approved. Resend an expired one once,
+after the operator says the window is ready. Silence is never agreement and
+never completion.
 
 ## Transport
 
 Peer messaging reaches only sessions on a host that has it. For any other
 session the operator carries messages both ways: each side writes its message
-as one fenced block led by the same first line. Mark that session on the board
-so the operator knows its reports arrive by hand.
+as one fenced block led by the same first line. Record that transport in
+`## Sessions` and say it in the plan, so the operator knows which reports
+arrive by hand.
 
 ## A lost session
 

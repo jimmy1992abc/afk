@@ -27,7 +27,8 @@ workflow instructions, not an automatic loader.
 | Starter prompts, session identity, messages, a lost session | [Sessions](references/sessions.md). |
 | A question or decision from a worker | [Decisions](references/decisions.md). |
 | A worker reports ready or done | [Acceptance](references/acceptance.md). |
-| A new or oversized item; the end of the epic | [Handover](references/handover.md). |
+| A new or oversized item | [Handover](references/handover.md). |
+| The operator wraps up, or every row is finished | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
 
 The worker's side of every exchange is the
 [master-assigned session](references/worker.md) route of the afk driver.
