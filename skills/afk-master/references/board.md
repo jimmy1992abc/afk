@@ -10,9 +10,9 @@ The board lives at `.afk/epics/<epic-id>/board.md`, never under `runs/`: a
 worker's collision check reads every run ledger, and the master is not a run.
 
 1. Read every `.afk/epics/*/board.md` header first.
-2. An `active` board whose `scope` overlaps yours, or whose `master` address is
-   still live in the host's peer listing → stop and ask the operator. Two
-   masters would issue two plans for one item.
+2. An `active` board whose `scope` or rows hold one of your items → stop and
+   ask the operator, unless its row for that item is `handover`. Two masters
+   would issue two plans for one item.
 3. Take over an `active` board only when the operator names it. Reload it,
    overwrite `master` with your address,
    [announce the change](sessions.md#messages) to every live session, and
@@ -43,17 +43,18 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, CI mode, constraints, hosts and models, how many sessions may run at once. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
-| `## Sessions` | One row per session: board id, subject, label, address, run-id, worktree and branch, transport. |
+| `## Sessions` | One row per session: board id, subject, label, address, run-id, worktree and branch, transport, files shared with other sessions. |
 | `## Needs operator` | What only the operator can do. |
 | `## Decisions` | Each decision: id, session, question, outcome, source, time. |
+| `## Due later` | What an accepted item still owes: the check, when or on what event it can be read, its source. |
 
 `## Items` columns:
 
 | Column | Content |
 | --- | --- |
-| Item | Tracker id, or `untracked` for a held proposal. |
+| Item | Tracker id, or `untracked` for a held proposal. Rows of a split item share the id. |
 | Subject | A few words; the same words everywhere this item is named. |
 | Session | Board id, then the address once the session checks in. `—` when none. |
 | Model | The plan's label, as `planned → reported` when the session reports another. |
@@ -121,6 +122,7 @@ operator wraps up with rows short of that:
   checkpoint. A handed-over or stopped row becomes `handover`, its note naming
   the session, its open change and the decisions that bind it.
 
-Then follow [handover](handover.md). The final post is the handover prompt,
-anything still needing the operator, and the final board. Set
-`state: complete` in the same write as the last row.
+Then follow [handover](handover.md). Whatever is under `## Due later` travels
+in the handover prompt, because nobody else will read it when it falls due. The
+final post is the handover prompt, anything still needing the operator, and the
+final board. Set `state: complete` in the same write as the last row.

@@ -11,12 +11,20 @@ The endpoint follows the policy that worker resolved at its kickoff.
 | --- | --- | --- |
 | Merged, housekeeping finished | `DONE` | Verify, then release. |
 | Left open for the owner | `READY` | Verify, set `review`, list the change under `## Needs operator`. |
+| Left open, merge word delegated to the master | `READY` | Verify, then send `GO` naming the verified revision. |
 | Local completion | `DONE` | Verify the local revision, then release. |
+
+The delegated row applies only where the board's policy records that the
+operator delegated the merge word, with its source. Without that record a
+verified `READY` waits for the owner.
 
 A merge of a change left open is learned from the operator, or read from the
 forge the next time the board is updated — never by polling. Confirm it at the
 forge, then send `MERGED` and set the row to `working`; the session finishes
-its housekeeping and reports `DONE`. A session is released only from `DONE`.
+its housekeeping and reports `DONE`. After a `GO` the session merges that
+revision itself; one whose change or base moved since `READY` reports `READY`
+again instead of merging, and that `GO` covers nothing further. A session is
+released only from `DONE`.
 
 ## Verifying
 
@@ -27,28 +35,44 @@ the revision on the target branch for `DONE`.
 1. **Acceptance criteria and decisions.** Each item's criteria, and every
    decision recorded for it, are met by the cited change. This is
    product-owner acceptance, not a second code review; the reviews belong to
-   the worker's waterfall, and the report must name their outcomes.
+   the worker's waterfall, and the report must name their outcomes, the
+   revision each read and where each is kept; read them there. A commit made
+   after a review is re-reviewed; where the report says why it was not, read
+   that delta before accepting the reason.
 2. **State.** The change's state at the forge, the delivered revision, the
-   item's state, and the check reading for that revision.
+   item's state, and the check reading for that revision under the driver's
+   [remote checks](../../afk/references/publication.md#remote-checks) rule: a
+   skipped or deferred check is not a pass.
 3. **Tests.** The project's test command — the `test` line of `.afk/config.md`
    — passes on the delivered revision. A completed required check the forge
    binds to exactly that revision is acceptable in its place; a status on the
-   change alone is not, and neither is the report's own test claim.
-4. **Housekeeping**, for `DONE`: what the session created is gone — its merged
+   change alone is not, and neither is the report's own test claim. A `DONE`
+   that follows a verified `READY` reuses that result only when both revisions
+   have the same tree.
+4. **Project gates.** Each gate the board's policy lists passes on the
+   delivered revision. Where a gate reports what it did not evaluate, that part
+   is unverified until it is read.
+5. **Housekeeping**, for `DONE`: what the session created is gone — its merged
    branch, its linked worktree, any scheduled tick — nothing uncommitted is
    left behind, and its run is `complete`.
 
-Run the suite in your own checkout when it is clean, otherwise in a temporary
-detached worktree you create and remove yourself; never in a worker's. Follow
-the [quiet transcript](../SKILL.md#quiet-transcript) rule and retain the full
-output as `.afk/epics/<epic-id>/verify/S<n>-<revision>.log`. Establish all four
-before answering, so one `REWORK` carries every failure.
+Run the suite in a temporary detached worktree at the delivered revision, which
+you create and remove yourself. Use your own checkout only when it is clean and
+already at that revision; never in a worker's, and never by moving a checkout
+other sessions share. Follow the [quiet transcript](../SKILL.md#quiet-transcript)
+rule and retain the full output as
+`.afk/epics/<epic-id>/verify/S<n>-<revision>.log`. Establish every step that
+applies before answering, so one `REWORK` carries every failure.
 
 ## Outcome
 
 - **Pass on `DONE`** → set `done`, send `RELEASE`. The session then posts its
-  closing line; tell the operator that window can be closed.
-- **Pass on `READY`** → set `review`.
+  closing line; tell the operator that window can be closed. Record under
+  `## Due later` what the item still owes after acceptance: a check that can
+  only be read after a release, on a date or on an event.
+- **Pass on `READY`** → set `review`. Where the policy records the delegated
+  merge word, instead record the go under `## Decisions` with the revision,
+  send `GO` and set `working`.
 - **Fail** → set `rework` and send `REWORK` with the command, revision and
   output locator. Never repair it here.
 - **Cannot verify** — the suite cannot run, the forge does not answer — → stay
@@ -56,7 +80,10 @@ before answering, so one `REWORK` carries every failure.
   never release on the report alone.
 
 Once an accepted item's change has landed, move every row it blocked to `ready`
-and issue its [starter prompt](sessions.md#starter-prompt). An accepted item
+and issue its [starter prompt](sessions.md#starter-prompt), and send `LANDED`
+to every session that shares files with it; one that had already reported
+`READY` returns to `working` and reports again once it has taken the change
+in. An accepted item
 whose change has not landed leaves its dependents `blocked`; list what would
 land it under `## Needs operator`. Record follow-ups the report names under
 [handover](handover.md).

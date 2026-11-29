@@ -2,7 +2,7 @@
 
 Issue #25 adds a coordinating role over the existing waterfall. One master
 session owns a set of work items for a day or a cycle; each item runs in its
-own worker session; the operator talks to the master only. Hosts now deliver
+own worker session; the operator works through the master. Hosts now deliver
 messages between independent sessions on one machine, which is what makes the
 arrangement practical without the operator carrying every report by hand.
 
@@ -20,6 +20,14 @@ arrangement practical without the operator carrying every report by hand.
 | R8 Decision briefs | Question, reason, impact, options with consequences and a recommendation, verified first. See [decisions](../../../skills/afk-master/references/decisions.md). |
 | R9 Visible board | The board is a file; it is posted last in a turn where a row, a status or the operator's to-do list changed and not otherwise; the master waits on messages instead of polling. |
 | R10 Conduct | Results, not activity; what needs the operator first. |
+| R11 Delegated merge word | Where the operator delegated it, a verified `READY` gets a `GO` naming the revision, and the worker merges that revision itself. The delegation is recorded with its source, pasted in the starter prompt, and does not pass to the next master. See [acceptance](../../../skills/afk-master/references/acceptance.md). |
+| R12 Labelled judgment | The starter prompt has one slot for the master's own advice; a worker treats it as a reviewer's proposal. |
+| R13 The operator in a worker's window | A worker acts on what the operator says there and reports it as `DECIDED`; the master records it and tells the operator what was recorded. |
+| R14 Shared files | Items that only share a large file run together; the plan records the files, each prompt names them, and `LANDED` tells the others what moved. |
+| R15 Project gates and bound evidence | Intake records the project's own pre-landing checks; acceptance runs them, binds each review outcome to a revision, and runs the suite in a worktree at the delivered revision. |
+| R16 Due later | What an accepted item still owes is a board section and a field of the handover prompt. |
+| R17 A next master early | On the operator's word a next master takes rows while the epic is active; each row has one master. |
+| R18 Stages | An item is split at a landed stage into one row a stage; a defect found after release is a held row. |
 
 The worker's half lives in one [route](../../../skills/afk-master/references/worker.md)
 that the `afk` driver reads when its kickoff names a master.
@@ -28,14 +36,17 @@ that the `afk` driver reads when its kickoff names a master.
 
 Each finding names how it was established. "Observed" means exercised in the
 authoring session; "contract" means read from the host's own tool definitions in
-that session; "documented" means stated by host documentation and not exercised.
+that session; "documented" means stated by host documentation and not exercised;
+"cycle" means seen in a hand-run cycle of several sessions on one machine, all
+in one permission mode, coordinated by a session that did not have this skill.
 
 | Question | Finding | Basis |
 | --- | --- | --- |
 | How is an address assigned? | Working-directory name plus a short generated suffix, with a separate short ref for disambiguation. It carries nothing about the work. | Observed. |
 | Can it be changed? | The operator can name a session at launch or rename it mid-session, and a named session answers to that name. No tool lets a session rename itself. | Launch flag observed in the CLI's help; the rest documented. |
-| How does a message arrive? | It is queued and read at the receiver's next tool round, or starts a turn in an idle session. The receiver's operator sees only the first line until expanding it. | Contract. |
-| What does a sender learn? | A successful send means delivery to the session, not a read. A session in a different permission mode can hold a message for its operator's approval and let it expire; a local sender is told when that happens. A one-shot idle notice is available for local sessions. | Contract. |
+| How does a message arrive? | It is queued and read at the receiver's next tool round, or starts a turn in an idle session. The receiver's operator sees only the first line until expanding it. | Contract; cycle. |
+| What does a sender learn? | A successful send means delivery to the session, not a read. A session in a different permission mode can hold a message for its operator's approval and let it expire; a local sender is told when that happens. A one-shot idle notice is available for local sessions. | Contract. Delivery and the not-yet-read result: cycle. Held, refused and expired: not exercised. |
+| What does the peer listing show? | This session's own address, each live peer with whether it is busy, and no row for a session whose window was closed. A reply addressed by name reaches the sender. | Cycle. |
 | Does a message carry authority? | No. It cannot answer a permission prompt, and asking a peer to do what was denied locally bypasses the operator's decision. | Contract and documented. |
 | What about a host without peer messaging? | Nothing reaches it. | Follows from the above. |
 | What reduces transcript noise? | Hosts offer a view that collapses tool calls into summary rows. Nothing lets a skill hide its own tool output. | Documented. |
@@ -58,8 +69,9 @@ Consequences for the design:
 
 - That a renamed session is addressed by its new name is documented for the
   name and not exercised here. The design does not depend on it.
-- Message delivery between two live sessions was not exercised: no second
-  session was running during authoring. The protocol rests on the tool contract.
+- Message delivery between live sessions was seen in the hand-run cycle only
+  with every session in one permission mode. A held, refused or expired
+  delivery was never produced; those paths rest on the tool contract.
 - The documented inbound-message setting and its interaction with hosts that
   cannot show an approval dialog were not exercised. The
   [operator guide](../../master-session.md) reports them as documented.
@@ -118,6 +130,55 @@ chooses once, so the next master never meets an `active` board it must stop on.
 The master labels a tier by the nature of the work and names a model only from
 what the operator stated or the host lists.
 
+**A delegated merge word, not a master's authority.** An operator who must
+merge every change is the bottleneck the arrangement exists to remove. The
+operator may delegate the merge word; the master then answers a verified
+`READY` with `GO`. The worker's authority still comes from the kickoff the
+operator pasted, which carries the delegation, so a `GO` without that line is
+an unsolicited instruction. It names one revision because a change that moved
+after verification is a different change.
+
+**One slot for the master's own advice.** The operator pastes the starter
+prompt, so a worker reads every line as the operator's and records it so. A
+default or a suggested split written among the policy lines becomes a decision
+the operator never made. A named slot keeps the advice and removes the claim.
+
+**The operator is not confined to one window.** Permission prompts, a label and
+a direct question all happen in a worker's window. Treating the master as the
+only channel leaves the board waiting on an answer already given, so the worker
+reports it and the master tells the operator what it recorded.
+
+**Shared files do not serialise the epic.** Where most items touch the same few
+large files, running them one after the other turns a day into a week. Only a
+shared narrow region forces an order. The rest run together, and the cost moves
+to one message when a change lands and one base update by each session behind.
+
+**The project's own gates belong to acceptance.** A project can require a check
+that neither its test command nor its forge runs. Nothing in the report or the
+check reading shows such a check was skipped, so it is collected at intake and
+run at acceptance. A review outcome is evidence only for the revision it read.
+
+**The suite runs at the delivered revision.** The master's checkout is rarely
+at the revision under acceptance, and other sessions may share it. A temporary
+detached worktree is the default, and a later `DONE` reuses a `READY`'s result
+only when the two trees are identical.
+
+**Acceptance does not end every obligation.** A check that can only be read
+after a release, on a date or on an event outlives the session that owed it. It
+is kept on the board and travels in the handover prompt, because the session
+that knew about it is closed by then.
+
+**A row has one master, an epic may have two.** The operator may start the next
+master before the epic ends. The transferred rows become `handover` on the
+first board, which keeps two masters from planning one item while leaving the
+rest of the epic where it is. An overlap is therefore judged by row, not by
+whether another master is still live.
+
+**A landed stage is a boundary.** A long item often suits one model for its
+design and another for its build, and one session's context does not always
+hold both. Splitting at a landed change gives each stage a row, a session and
+an acceptance, and makes the earlier deliverable the brief for the later one.
+
 ## Invariants
 
 | Invariant | Stated in | Pinned by |
@@ -134,6 +195,15 @@ what the operator stated or the host lists.
 | A worker accepts only answers to what it asked | worker → Authority | worker contract |
 | One epic has one master; the board is apart from runs | board → Claiming | claiming |
 | Both sides use one message vocabulary | sessions, worker → Messages | vocabulary |
+| A `GO` is sent only under a recorded delegation, for a verified revision | `SKILL.md` → Authority; acceptance | R11 |
+| A worker merges only the revision a `GO` names | worker → Finishing | R11 |
+| The master's advice is never recorded as the operator's | sessions → Starter prompt; worker → Authority | R12 |
+| A decision given in a worker's window reaches the board | worker → Authority; decisions | R13 |
+| A session that shares files is told what landed | acceptance → Outcome | R14 |
+| Every listed project gate runs on the delivered revision | acceptance → Verifying | R15 |
+| The suite never moves a shared checkout | acceptance → Verifying | R3 |
+| What an accepted item still owes is handed on | board, handover | R16 |
+| A row has one master at a time | handover; board → Claiming | R17 |
 
 Every row is doctrine with a text check. The tests establish that the rule is
 written and routed, not that a session follows it.
@@ -173,6 +243,32 @@ cannot settle them: whether a session actually reads every epic header before
 claiming, creates the directory with a failing-if-present operation, writes
 `checking` before verifying, and rereads a reference at each stage.
 
-This delivery is not validated against a live multi-session epic. That
-validation is the acceptance step named in the issue, and its findings belong
-there before merge.
+A hand-run cycle of several sessions, coordinated by a session without this
+skill, was then compared with the text. It confirmed the host's delivery
+behaviour and several choices already made: a board file outlives a compacted
+conversation, a prompt issued before its session can start goes stale, and
+authority restated by the operator does not travel with a handover. It also
+showed what the first draft could not express, which this delivery adds:
+merging on a delegated word, advice that was recorded as the operator's
+decision, decisions given in a worker's window, parallel work on shared files,
+a project gate that neither the suite nor the forge ran, obligations that
+outlive acceptance, a next master started early, and an item built in stages
+by different sessions. It also corrected where the suite is run.
+
+A second fresh-reader dry run walked twelve events over the added routes: a
+labelled suggestion, a review bound to an older revision, a go after the base
+moved, a landing notice, a decision given in a worker's window, an obligation
+due later, a changed basis, a next master started early, a late defect and an
+epic ending with only something due later. It followed each route as intended
+and reported fifteen gaps. Those fixed in this delivery: a split and a hold
+that both claimed a large item, no standard for an unreviewed later commit, a
+go left standing after its revision moved, a `READY` made stale by a landing,
+a moved basis with no next step, a handover prompt that could not be written
+for obligations alone, an early next master with no board of its own, and
+board ids that collided on adoption. Left for live validation: whether a
+worker reads an operator's ambiguous instruction as a deferral or a
+cancellation, and how a defect reaches a master after its epic is `complete`.
+
+This delivery is still not validated against a live epic run with the skill.
+That validation is the acceptance step named in the issue, and its findings
+belong there before merge.

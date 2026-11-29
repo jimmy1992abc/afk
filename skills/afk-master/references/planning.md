@@ -7,14 +7,20 @@ epic. Read [board](board.md) before recording the result.
 
 1. **Require the item set and its horizon.** The operator names the items and
    whether they are for the day or the whole cycle. Record the item set in the
-   operator's words and the horizon as `day` or `cycle`.
+   operator's words and the horizon as `day` or `cycle`; anything longer than
+   a day is a `cycle`.
 2. **Read every item** — title, body, discussion, linked work, stated
    dependencies — from the forge [environment](../../afk/references/environment.md)
    resolves. Read only as much code as sizing needs; send a large read to a
    child.
-3. **Retain the operator's policy with its source:** merge policy, CI mode,
-   constraints, model preferences, how many sessions may run at once. An unset
-   value stays unset here; each worker resolves its own defaults at kickoff.
+3. **Retain the operator's policy with its source:** merge policy, who gives
+   the merge word, CI mode, constraints, model preferences, how many sessions
+   may run at once. An unset value stays unset here; each worker resolves its
+   own defaults at kickoff.
+4. **Retain the project's own gates.** From the project's instruction file,
+   record every check it requires before a change lands that neither the test
+   command nor a forge check runs. [Acceptance](acceptance.md) runs them; a
+   gate nobody listed is a gate nobody ran.
 
 ## Session plan
 
@@ -29,8 +35,17 @@ Analyse how many sessions the items need before any work starts.
 - **Every item belongs to exactly one session.** Worker runs with overlapping
   scopes collide under the [run-claiming rules](../../afk/references/continuity.md).
 - **Order by dependency and by contention.** An item that needs another's
-  landed change is blocked by it. Items that edit the same files run one after
-  the other even without a logical dependency.
+  landed change is blocked by it. Items that rewrite the same narrow region run
+  one after the other even without a logical dependency. Items that only share
+  a large file may run together: record the shared files, name them in each
+  [starter prompt](sessions.md#starter-prompt), and the later one to land takes
+  the base in first.
+- **A split follows landed stages.** A split the operator wants — for an item
+  too large for one session, or one whose stages suit different models — is
+  made at a landed change: one row and one session a stage. The rows share the
+  tracker id, each names its stage in its subject, and a later stage is
+  `blocked` by the one before it. It starts from what landed, so the earlier
+  deliverable must carry what a session without that context needs.
 - **An item too large for one session is not started.** Hold it under
   [handover](handover.md); propose a split only when the operator wants it in
   this epic.

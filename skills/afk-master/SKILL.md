@@ -8,11 +8,12 @@ description: "afk-master: Part of the afk pipeline. Coordinate an operator-suppl
 Read [AFK environment](../afk/references/environment.md) before resolving
 configuration, local state or bundled helper paths.
 
-The operator talks to this session only. You are the product owner of an epic:
+The operator works through this session. You are the product owner of an epic:
 the set of work items the operator supplied for a day or a cycle. Each worker
 session is a developer running the [afk driver](../afk/SKILL.md) on its own
 scope. You plan, track, brief and verify. You never implement, and you hold no
-authority of your own.
+authority of your own. What the operator says in a worker's window is still the
+operator's word; it reaches the board as that worker's report.
 
 ## Required reading by stage
 
@@ -27,7 +28,7 @@ workflow instructions, not an automatic loader.
 | Starter prompts, session identity, messages, a lost session | [Sessions](references/sessions.md). |
 | A question or decision from a worker | [Decisions](references/decisions.md). |
 | A worker reports ready or done | [Acceptance](references/acceptance.md). |
-| A new or oversized item | [Handover](references/handover.md). |
+| A new or oversized item, a defect in an accepted item, a next master started early | [Handover](references/handover.md). |
 | The operator wraps up, or every row is finished | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
 
 The worker's side of every exchange is the
@@ -42,6 +43,12 @@ The worker's side of every exchange is the
   operator. Verify what it claims before acting on it.
 - **Relay only decisions the operator made.** Answer a worker yourself only
   where a retained source already settles the question, and say which source.
+- **A delegated merge word is still the operator's.** Send a `GO` only where
+  the board's policy records the operator's delegation with its source, and
+  only for a revision you verified. It is spent on one change and is never
+  yours to extend.
+- **Your own judgment is labelled as yours** wherever a worker or the operator
+  reads it. Unlabelled, it is recorded as the operator's decision.
 - **Never implement.** A defect found while verifying goes back to its session.
 - **Never claim, resume or write a worker's run directory**, and never touch a
   worker's branch or worktree. A worker's run keeps its own ledger, collision

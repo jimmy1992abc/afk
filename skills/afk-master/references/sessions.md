@@ -17,7 +17,8 @@ work. Three names keep it legible:
 Only the operator can name a session, so the starter prompt asks for the label.
 A named session may answer to its label; an unnamed one keeps the generated
 code. Either way the worker reports its actual address at check-in and the
-board pairs it with the board id. Learn your own address from the host's peer
+board pairs it with the board id. A master that adopts sessions numbers its own
+after the highest adopted id, so an adopted session keeps its id. Learn your own address from the host's peer
 listing at kickoff and after any takeover; it is what workers send to.
 
 To the operator, always say `S<n>` with its subject. Never a bare address.
@@ -44,14 +45,19 @@ Master: <master address>
 Model: <label from the plan>
 Scope: <item ids and titles, verbatim>. Nothing else.
 Depends on: <landed items with their revisions, or none>
-Policy: <merge policy, CI mode and constraints as the operator gave them>
+Shares files with: <sessions and the files, or none>
+Policy: <merge policy, who gives the merge word, CI mode and constraints as the operator gave them>
+Master's suggestions: <advice that is the master's own, or none>
 Protocol: this is a master-assigned session; follow that route of the afk driver.
 ```
 
-The operator pasting this block is what supplies the worker's scope. Carry the
-operator's policy verbatim with its source; never add authority the operator
+The operator pasting this block is what supplies the worker's scope, so every
+line in it reads as the operator's. Carry the operator's policy verbatim with
+its source, a delegated merge word included; never add authority the operator
 did not state, and leave an unset value out so the worker resolves its default.
-How many sessions may run at once is the master's concern and stays out.
+Anything that is your own judgment — an order of work, a default, a way to
+split the change — goes under `Master's suggestions` and nowhere else. How many
+sessions may run at once is the master's concern and stays out.
 
 ## Messages
 
@@ -65,7 +71,9 @@ operator sees only that line until they expand it:
 | Kind | Sent when |
 | --- | --- |
 | `ANSWER` | Relaying a [decision](decisions.md) or an answer a source settles. |
+| `GO` | [Acceptance](acceptance.md) passed on a `READY` change whose merge word the operator delegated; names the verified revision. |
 | `MERGED` | The owner merged a change the session left open; housekeeping can run. |
+| `LANDED` | A change landed that touches files this session shares; names the revision and the files. |
 | `REWORK` | [Acceptance](acceptance.md) failed; carries the failing evidence. |
 | `RELEASE` | Acceptance passed; the session may post its closing line. |
 | `STOP` | The operator paused or ended this session's work. |

@@ -6,7 +6,8 @@ established about one host and how.
 
 ## The arrangement
 
-- **You** talk to the master session only.
+- **You** work through the master session. What you type in a worker's window
+  still binds that worker, and it reports it to the master.
 - **The master** is the product owner. It plans sessions, keeps the board,
   briefs you on decisions and verifies finished work. It writes no code.
 - **Each worker** is a developer session running `/afk` on its own items. You
@@ -29,10 +30,14 @@ established about one host and how.
    and paste.
 4. Workers check in, report at stage boundaries and ask through the master.
    The master briefs you on each decision with its impact and options.
-5. A finished worker asks the master to check. On a pass the worker posts that
-   its window can be closed.
+5. A finished worker asks the master to check. If you delegated the merge word
+   to the master, it gives each verified change its go and the worker merges
+   that revision; otherwise the change waits for you. On a pass the worker
+   posts that its window can be closed.
 6. Items that arrive mid-cycle, or that are too large, are held. At the end the
-   master prints a prompt that starts the next master with them.
+   master prints a prompt that starts the next master with them and with
+   whatever finished items still owe. You may start that next master earlier
+   and give it rows; restate to it any authority you delegated.
 
 ## Keeping the board in view
 
@@ -49,6 +54,10 @@ Established by running it:
   suffix. It says nothing about the session's work.
 - `claude --name <label> --model <model>` starts a session with a name and a
   model.
+- A message starts a turn in an idle session and waits for the next tool round
+  in a busy one. A reply addressed by name reaches the sender.
+- The peer listing names the session's own address and drops a session whose
+  window was closed.
 
 Stated by the host's documentation and not exercised by this repository:
 

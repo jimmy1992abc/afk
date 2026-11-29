@@ -11,6 +11,8 @@ An item is held instead of joining the current plan when:
 - it was created or reported after the plan was confirmed;
 - planning judged it too large for a session in this epic;
 - the operator deferred it;
+- it is a defect found in an accepted item after its session was released,
+  which is a new row while the accepted row stays `done`;
 - it never started, or its session was handed over or stopped, when the
   operator [wrapped up](board.md#ending-the-epic).
 
@@ -27,8 +29,8 @@ only when the operator pulls it in, and then only after
 
 ## The handover prompt
 
-When the epic ends and any row is `handover`, write the prompt that starts the
-next master. Show it in one fenced block and save it as
+When the epic ends and any row is `handover` or anything is under
+`## Due later`, write the prompt that starts the next master. Show it in one fenced block and save it as
 `.afk/epics/<epic-id>/handover.md`.
 
 ```text
@@ -39,11 +41,27 @@ In flight: <each handed-over session: board id, subject, address, open change, b
 Order: <known dependencies between them, or none known>
 Sizing: <what planning already learned about each>
 Open decisions: <unanswered decisions with their ids, or none>
+Due later: <what accepted items still owe, each with when and its source; or none>
 Policy last stated: <the board's policy section, with its sources>
 History: <absolute path of this epic's board>
 ```
 
-Authority does not travel through the prompt. The next master takes the list as
-its scope because the operator pasted it, restates it, and confirms its own
-session plan. It adopts a session listed in flight by sending it `MASTER`.
-With no `handover` row there is no prompt; say so in the final post.
+Authority does not travel through the prompt. The next master takes the held
+items and what is due later as its scope because the operator pasted them,
+restates them, and confirms its own session plan. A merge word the operator
+delegated to this master is not the next master's until the operator restates
+it there, and the next master sends no `GO` before that. It adopts a session listed
+in flight by sending it `MASTER`. With no `handover` row and nothing due later
+there is no prompt; say so in the final post.
+
+## A next master before the epic ends
+
+The operator may start the next master while this epic is still `active` and
+give it rows. On the operator's word, emit the prompt for those rows alone;
+the next master claims an epic of its own for them and does not take over this
+board.
+Each becomes `handover` here, its note naming the next master, and the next
+master adopts a session one of them holds by sending it `MASTER`, as at the
+epic's end. A row has one master at a time: a report that still reaches this
+master for such a row goes under `## Needs operator`, not into the row. The
+rest of the epic continues under this one.

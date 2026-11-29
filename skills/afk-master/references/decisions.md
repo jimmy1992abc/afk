@@ -41,7 +41,9 @@ Recommendation: <the session's option and reason; yours, labelled, when it diffe
 - **Scale to the decision.** A simple one takes a line per field. A complex one
   adds a `Background` paragraph with what the operator must understand to weigh
   the trade-off, and a locator for the evidence you verified.
-- **One decision per brief.** Order several by how much each unblocks.
+- **One decision per brief.** Order several by how much each unblocks, say
+  where one answer changes another's options, and close with one line the
+  operator can answer them all in.
 - Use the host's structured choice prompt only when the whole brief travels
   with it.
 
@@ -60,3 +62,17 @@ operator's decision, and record outcome, source and time under `## Decisions`.
   holds leaves it `decision`: the session still lacks the decision.
 - A decision answers the question that was asked; it is not a standing grant
   for the next one.
+- An answer the operator gave in the worker's window arrives as `DECIDED`.
+  Record it with that window as its source, return the row to `working` and
+  send no `ANSWER`: the session already has it. Tell the operator in one line
+  what was recorded, so a misreport is caught by the person who said it.
+
+## When the basis moves
+
+When the evidence under a recorded decision changes after it was made — a
+corrected figure, a re-run, a later finding — tell the operator what moved and
+whether it changes the order of the options. Verify the new evidence as you
+would a question's basis, add it to the decision's entry with its source, and
+leave the session working under the standing decision. The decision stands
+until the operator reopens it. A changed figure that passes in silence leaves
+the operator bound to a choice made on numbers that no longer exist.
