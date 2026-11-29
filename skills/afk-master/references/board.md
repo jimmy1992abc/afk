@@ -97,7 +97,9 @@ when evidence shows it resolved, not when it was asked.
 | `handover` | Held for the next master. | Why it is held. |
 
 An item that has not started is `blocked` or `ready`, never blank: the operator
-must be able to tell a dependency from a session nobody has opened.
+must be able to tell a dependency from a session nobody has opened. A row held
+back only by the limit on how many sessions may run is `blocked` too, its note
+naming the limit.
 
 ## Keeping it current
 

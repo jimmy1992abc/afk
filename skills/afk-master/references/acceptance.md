@@ -115,7 +115,9 @@ Once an accepted item's change has landed, look at every row it blocked that
 no other unlanded item still blocks: issue its session's
 [starter prompt](sessions.md#starter-prompt) once no row of that session has
 an unlanded blocker, and move that session's rows to `ready` then. Until then
-a row stays `blocked`, its note naming what its session still waits on. An
+a row stays `blocked`, its note naming what its session still waits on. When a
+session is released, stopped or handed over, issue the starter prompt of the
+next session that waits only on that limit. An
 accepted item
 whose change has not landed leaves its dependents `blocked`; list what would
 land it under `## Needs operator`. Record follow-ups the report names under

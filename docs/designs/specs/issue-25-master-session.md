@@ -407,6 +407,13 @@ block that omitted a line, an older block pasted late, a block in the wrong
 window, and a routine update that would have lifted a restriction given to one
 session.
 
+A fifth round found nothing in that core and seven narrower gaps, each fixed
+here: a merge queue builds its own candidate, so only a forge that refuses a
+stale change lets a worker merge; a block and a carried message are bound to
+their epic; an operator's amendment is taken as worded; a session waiting only
+on the session limit starts when a slot opens; a late check-in cannot restore
+a replaced address; and a report for a superseded revision changes nothing.
+
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings
 belong there before merge.

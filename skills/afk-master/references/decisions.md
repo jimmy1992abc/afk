@@ -64,7 +64,9 @@ record outcome, source and time under `## Decisions`. A brief keeps the
 session's options in the session's order, so a letter means one thing on both
 sides.
 
-- A reply that alters an option is a new option. Relay it as given, and say in
+- A reply that alters an option is a new option. Relay it as given, marked as
+  the operator's amendment to that decision so the session takes it as worded
+  and does not ask again, and say in
   the `ANSWER` when it changes the item's scope, so the worker records that
   change with its source. A decision that changes or narrows one session's
   scope or policy is recorded against that session, binds no other, and is
