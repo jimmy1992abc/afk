@@ -18,22 +18,15 @@ established about one host and how.
   English; the master translates both ways and passes on a decision with your
   own words beside its translation.
 
-## How the sessions stay in step
+## How the sessions talk
 
-Everything the sessions know about each other is a file under
-`.afk/epics/<epic-id>/`. The master writes a board and one orders file per
-worker in its own directory, `M1/`. Each worker writes one report in its own
-directory, `S<n>/`. Each side reads the other's file as it stands now.
-
-A message between sessions only says "read your file". If one is lost, held or
-repeated, nothing is wrong: the file still says what is true. When a session
-cannot be reached, the master asks you to type `read your orders` in that
-worker's window, and a worker asks you to type `read S<n>` in the master's.
-
-A waiting session runs nothing, so nothing wakes it by itself. The board's
-notes and its list for you say what each row waits on, and a waiting worker
-ends its turn by saying what it waits on. If a row sits still, type the words
-above in the window it names.
+Sessions talk through the host's own cross-session messages; the skill does not
+add a protocol on top. Each message is a report or a relay, never an
+instruction: scope, policy and the merge word come only from a prompt you
+pasted or from what you say in a window. When a message cannot be delivered —
+a host without messaging, or a send held for approval — the master lists what
+you must carry to which window, and a worker prints the message for you to
+carry back.
 
 ## A cycle
 
@@ -50,15 +43,16 @@ above in the window it names.
    a new session, name it with the label the prompt gives, select the model,
    and paste. Each worker creates its own worktree, so sessions run side by
    side in one repository.
-4. Workers write their progress and their questions into their reports. The
-   master briefs you on each decision with its impact and options, and writes
-   your answer into that worker's orders.
+4. Workers report their progress and their questions to the master. The
+   master briefs you on each decision with its impact and options, and passes
+   your answer on with your own words beside its translation.
 5. A finished worker shows its item done, and the master verifies it. Under
    `merge-when-green` the worker first runs the project's own pre-landing
    checks and merges a green change with no blocker, and the master verifies
    the merged revision. If you delegated the merge word to the master instead,
    it gives each verified change its go and the worker merges that revision.
-   On a pass the worker posts that its window can be closed.
+   On a pass the master tells the worker, and once every item it holds is
+   accepted the worker posts that its window can be closed.
 6. Items that arrive mid-cycle, or that are too large, are held. At the end the
    master prints a prompt that starts the next master with them and with
    whatever finished items still owe. You may start that next master earlier
@@ -66,13 +60,9 @@ above in the window it names.
 
 ## When a worker merges by itself
 
-A worker merges only through the forge with the verified head pinned, into a
-branch the forge protects against a change that is behind its base and that
-uses no merge queue. That is what makes the merged tree the tree that was
-tested when several sessions land side by side. Without that protection on the
-target branch, every change waits for you to merge, whatever the merge policy
-says; the master reads the branch's rules at intake and says so in the plan. A
-change carrying a deferred structural finding always waits for you.
+A worker that may merge follows the driver's own merge policy and merge bar,
+and merges exactly the head it verified. A change carrying a deferred
+structural finding always waits for you.
 
 ## What only you can change
 
@@ -84,16 +74,15 @@ itself the merge word. For those the master gives you the exact words to say
 in that worker's window.
 
 The merge word is delegated to one master. If another session takes the epic
-over, changes wait for you until you delegate it again and say so in each
-worker's window.
+over, changes wait for you until you delegate it again; each worker reports to
+the new master once you tell it so in its window.
 
 ## Keeping the board in view
 
-The board is a file, `.afk/epics/<epic-id>/M1/board.md`. Keep it open beside
-the conversation: it updates as the master writes it, whatever the transcript
-is doing. A master that takes the epic over writes its own copy under the next
-`M` directory and tells you the path. The master also re-posts the board at
-the end of any turn in which a status changed.
+The board is a file, `.afk/epics/<epic-id>/board.md`. Keep it open beside the
+conversation: it updates as the master writes it, whatever the transcript is
+doing. The master also re-posts the board at the end of any turn in which a
+status changed.
 
 ## Host notes: Claude Code
 
@@ -126,6 +115,8 @@ current behaviour.
 
 ## What it cannot do
 
-The plugin cannot open, name or close a session. Sessions must share one
-`.afk/` directory on one machine. Nothing here enforces the workflow; the
-sessions follow it because they read it.
+The plugin cannot open, name or close a session, and it does not carry
+messages between sessions: the host does. The master and its workers work in
+one repository on one machine, so the master can verify each delivered
+revision itself. Nothing here enforces the workflow; the sessions follow it
+because they read it.
