@@ -35,7 +35,9 @@ stopped mid-write: act on nothing in it and list it under `## Needs operator`.
 ## Claiming the epic
 
 A session that holds a worker's run claims no epic and takes none over: it
-says so, and changes nothing.
+says so, and changes nothing. So does one handed a prompt from another
+repository: a handover prompt whose `History` path lies outside this
+checkout's shared `.afk/` is refused.
 
 1. Read the current board of every `.afk/epics/*/` first.
 2. An `active` board that holds one of your items in a status other than
@@ -69,7 +71,10 @@ stopped it in its window, or that window is closed.
 1. Create the next `M<k>/` in the epic directory. A failure means another
    session took over: stop and ask the operator.
 2. Copy the previous master's board and orders files into it, then set
-   `master` and `address` on the board and `master` on every orders file.
+   `master` and `address` on the board and `master` on every orders file. A
+   file that cannot be read whole is not copied: rebuild it from the reports
+   and the files that can be read, and confirm it with the operator before
+   any prompt or `go`.
 3. Remove every `go` from the copied orders. A merge word delegated to the
    previous master is not yours: keep it under `## Policy` as that master's,
    write the owner on every prompt you issue, and for each live session whose

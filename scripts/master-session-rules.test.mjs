@@ -272,7 +272,7 @@ test('R17: a next master may take rows before the epic ends, one master a row', 
   all(part('handover', 'A next master before the epic ends'), [/while this epic is still `active`/, /On the operator's word/,
     /Only a row no session ever worked, and that no unfinished run's scope covers, can move/,
     /A live session never changes epics, and a row a run covers stays here until the epic ends, because that run travels in one handover prompt with every item it covers/,
-    /row that blocks, waits on or shares files with an unlanded row staying on this board does not move early/,
+    /row that blocks, waits on or shares files with a row staying on this board whose change has not both landed and been accepted does not move early/,
     /set each such row to `handover`, its note naming the next master/, /claims an epic of its own for them and never takes over this board/,
     /A row has one master at a time: it is `handover` here before the prompt that gives it away exists/]);
   assert.match(part('board', 'Claiming the epic'), /holds one of your items in a status other than `done` or `handover` → stop and ask the operator.*Match an item by its tracker id, a stage of a split item by its id and stage, and an `untracked` one by its source/);
@@ -403,6 +403,7 @@ test('a session that nobody opened is withdrawn by claiming it', () => {
 
 test('two masters never plan one item, and a takeover leaves one writer', () => {
   all(part('board', 'Claiming the epic'), [/A session that holds a worker's run claims no epic and takes none over/,
+    /a handover prompt whose `History` path lies outside this checkout's shared `\.afk\/` is refused/,
     /A board that cannot be read whole counts as holding your items until it can/,
     /stop and ask the operator/, /add `-2`, then `-3`/, /`complete` board is history/,
     /directory with no board yet is a claim being written/,
@@ -413,6 +414,7 @@ test('two masters never plan one item, and a takeover leaves one writer', () => 
     /only when the operator names it to this session and its master has stood down/,
     /Create the next `M<k>\/` in the epic directory\. A failure means another session took over: stop and ask/,
     /every `ready` session whose prompt names the previous master/, /Read every report in full/,
+    /A file that cannot be read whole is not copied: rebuild it from the reports and the files that can be read, and confirm it with the operator before any prompt or `go`/,
     /replaced master's writes land in its own directory, where nobody reads them/]);
   assert.match(part('board', 'Keeping it current'), /`M` directory numbered above yours means you are replaced: write nothing more and tell the operator/);
 });

@@ -536,6 +536,14 @@ narrower form, because each repair bound one merge path and not the class;
 both paths now compare the live target with the verified one before a merge
 and confirm it after.
 
+Before a fourth reading the text was swept by the classes those findings fell
+into: a read followed by a step that cannot be undone, a status released on
+less than acceptance, liveness inferred from silence, a prompt pasted in the
+wrong place, and a file that cannot be read whole. That added three clauses: a
+row does not move early past a blocker that has landed but is not accepted, a
+master refuses a handover prompt from another repository, and a takeover
+rebuilds a file it cannot read instead of copying it.
+
 Three readings of this design returned 4, 8 and 4 findings, against 11, 11,
 11, 7, 7 and 6 for the message design. They no longer concern messages that
 arrive late or from the wrong sender. They concern an operator's mistake, a

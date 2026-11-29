@@ -80,9 +80,9 @@ started. A live session never changes epics, and a row a run covers stays here
 until the epic ends, because that run travels in one handover prompt with
 every item it covers.
 
-A row that blocks, waits on or shares files with an unlanded row staying on
-this board does not move early: neither master is woken by a landing on the
-other's board.
+A row that blocks, waits on or shares files with a row staying on this board
+whose change has not both landed and been accepted does not move early:
+neither master is woken by what happens on the other's board.
 
 On the operator's word, set each such row to `handover`, its note naming the
 next master, then emit the prompt for those rows alone. The next master claims
