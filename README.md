@@ -18,7 +18,7 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
-## What's new in 1.4.0
+## What's new in 1.3.0
 
 - **Master session:** `afk-master` coordinates a set of work items across separate worker sessions — session plan with model labels, a progress board, starter prompts, decision briefs, verified completion and a handover list for the next master. The master speaks your language; workers work in English. See the [operator guide](docs/master-session.md).
 
