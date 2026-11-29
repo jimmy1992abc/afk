@@ -123,8 +123,9 @@ Then these sections, in order, each `- None` when empty:
 | `rework` | Acceptance failed; carries the command, the revision and the output locator. |
 | `accepted` | Acceptance passed on an item its report shows done. |
 
-A verdict stands only for the revision it names: a report that shows another
-head for that item has outrun it.
+A verdict stands only for the revision it names — the change's head while it
+is open, the landed revision once it has landed — and a report that shows
+another for that item has outrun it.
 
 A narrowing the operator gives — nobody merges, leave everything open, the
 merge word taken back — goes under `## Stop` of every live session it covers
@@ -173,10 +174,12 @@ in its own window while that is open, otherwise in a fresh one. A fresh window
 is a new session, because a session directory has one window for its whole
 life:
 
+- Make the old id unusable first. Where no session ever claimed it,
+  [withdraw](#withdrawing-a-session) it, so its prompt starts nothing if
+  pasted later. Where one did, rewrite its orders with the whole session under
+  `## Stop` and no verdicts, so a window that wakes late does nothing.
 - Issue every unfinished item the old session held, together, under one new
   id, and move those rows to it.
-- Rewrite the old id's orders with the whole session under `## Stop` and no
-  verdicts, so a window that wakes late does nothing.
 - Put on the new prompt's `Continues` line the run whose ledger records the
   old session — active, or `complete` for an item in rework — read from the
   run ledgers because a report can lag them; where none does, the run the old

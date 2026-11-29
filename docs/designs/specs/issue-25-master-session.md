@@ -149,7 +149,10 @@ branch the forge protects against a change behind its base; then the tree that
 lands is the tree that was verified. A merge queue builds its own candidate and
 does not qualify. Without both, the change is left open for the owner. This
 follows the repository's own rule that an invariant which matters belongs at a
-control point outside the agent.
+control point outside the agent. The forge pins a change's head and not its
+target branch, and offers no merge bound to a target. So the target is read
+with the rules immediately before the merge and confirmed after it, and a
+change retargeted in between is found, not prevented.
 
 **A prompt is for a fresh window, and is never edited.** A prompt shown to the
 operator can be pasted at any later time. To change or retire one nobody has
@@ -162,7 +165,11 @@ session, without asking the operator.
 refused — withdrawn, pasted twice, pasted after the epic ended — must leave
 nothing behind. Claimed in the other order, the refused session's run stays
 `active`, and the session that replaces it either stops on that run or resumes
-it together with the refused prompt.
+it together with the refused prompt. For the same reason a session reads its
+orders before any run, so an id the master retired starts nothing, and a
+prompt takes up an existing run only through its `Continues` line: the
+driver's resume by matching scope would otherwise hand a new session an old
+run's grants.
 
 **A session directory has one window for its whole life.** A master that
 changes takes a new directory, and so does a worker. A lost session's work
@@ -307,7 +314,9 @@ beside the rendering, and where the two differ the operator's words decide.
 | A worker's merge lands only the verified tree | worker → Finishing | a merge lands only the tree that was verified |
 | The plan says when the forge will not let a worker merge | planning → Intake | a merge lands only the tree that was verified |
 | A session's scope, policy and merge word change only in its own window, or by the operator's answer to its own question | `SKILL.md` → Authority; sessions → Starter prompt; worker → Authority; decisions | authority enters a session only through its own window |
-| A session claims its id before any run, and a refused prompt claims nothing | worker → Check in | a session claims its id before any run |
+| A session claims its id and reads its orders before any run, and a refused prompt claims nothing | worker → Check in | a session claims its id before any run |
+| A prompt takes up an existing run only through its `Continues` line | worker → Check in | a session claims its id before any run |
+| A verdict names the head of an open change and the landed revision of a landed one | sessions → Orders; worker → The report, Finishing | acceptance reads the right revision; a merge lands only the tree that was verified |
 | A stop binds when read, only the operator lifts it in that window, and a lifted one stays lifted | worker → Stopping; sessions → Orders | a stop binds when read |
 | The master's advice is never recorded as the operator's | sessions → Starter prompt; worker → Authority | R12 |
 | A decision given in a worker's window reaches the board with its time, and the later words decide | worker → Authority, The report; decisions; board → File shape | R13 |
@@ -494,6 +503,14 @@ the run and the earlier stops when it wakes — and a `Continues` line now says
 plainly what it lifts and what does not carry over from an earlier window.
 Across the four readings the counts were 25, 14, 11 and 8, and no finding of
 the last reading has been read again by anyone but its author.
+
+The independent gate then read the file design for the first time and
+returned four findings, against 11, 11, 11, 7, 7 and 6 on the message design:
+a prompt with no `Continues` line could adopt a stale run by matching scope; a
+continuation prompt nobody opened could still start after its work was
+reissued; a verdict on a squash-merged change named a revision the worker's
+report did not hold; and the forge pins a head but not a target branch. Each
+is fixed in this delivery, the last by stating what the forge cannot do.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

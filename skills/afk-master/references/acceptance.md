@@ -47,8 +47,9 @@ local commit for local completion.
    role's outcome covers the head that was delivered or merged: a review of an
    earlier commit is not evidence for a later one, whatever the report says,
    because the driver's readiness rests on current-revision stamps.
-2. **State.** The change's state at the forge, the delivered revision, the
-   item's state, and the check reading under the driver's
+2. **State.** The change's state at the forge, the branch it targets or
+   landed on, the delivered revision, the item's state, and the check reading
+   under the driver's
    [remote checks](../../afk/references/publication.md#remote-checks) rule: a
    skipped or deferred check is not a pass. For a merged change, read the
    checks of the head that was merged, the reading its merge relied on, since

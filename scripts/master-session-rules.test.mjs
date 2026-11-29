@@ -319,7 +319,9 @@ test('R20: under a policy that lets a worker merge, gates run before the merge a
 test('a merge lands only the tree that was verified, and the plan says when a worker cannot merge', () => {
   all(part('worker', 'Finishing'), [/Every merge this session performs goes through the forge with its expected-head condition set to the head this session verified/,
     /`gh pr merge --match-head-commit`/,
-    /target branch whose effective rules, its protection and its rulesets read from the forge immediately before that merge, refuse a change that is behind its base and use no merge queue/,
+    /target branch whose effective rules, its protection and its rulesets read from the forge immediately before that merge together with the change's target, refuse a change that is behind its base and use no merge queue/,
+    /The forge pins the head and not the target, so confirm after the merge that the change landed on the branch that was read, and report one that landed elsewhere as a finding/,
+    /counts only for the revision it names: the change's head while it is open, and the landed revision once it has landed/,
     /While they hold, the forge refuses a merge whose head or base has moved, so the tree that lands is the tree that was verified/,
     /a merge queue builds its own candidate/, /Where either condition is missing, leave the change open as `ready` for the owner/,
     /deferred structural finding — is left open the same way and awaits the owner, never a `go`/,
@@ -352,9 +354,13 @@ test('a session claims its id before any run, and a refused prompt claims nothin
     /epic that is not `active` has ended/,
     /write `report\.md` as the next action, its `run-id` as `none`/,
     /When creation fails, this session id is taken, whatever stands there/,
-    /Where the epic has ended, the session id is taken, or this session cannot write under the epic directory, claim no run, write nothing, start no work, and tell the operator in this window/,
+    /Read your orders\. A stop on the whole session that stands there before this session has done anything means the id was retired/,
+    /Where the epic has ended, the session id is taken or retired, or this session cannot write under the epic directory, claim no run, write nothing more, start no work, and tell the operator in this window/,
+    /a new run, or the run a `Continues` line names\. A prompt on this route takes up an existing run only through that line/,
+    /Where the kickoff finds a run it could resume by scope and the prompt names none, do not adopt it: ask the operator here which it is to be, and write the question into the report/,
     /Record the prompt in the run ledger, so a resume without the kickoff keeps this route, its epic and its gates/]);
-  assert.ok(checkIn.indexOf('Claim the session') < checkIn.indexOf('claim or resume the run under the driver\'s kickoff'), 'session claim precedes the run claim');
+  assert.ok(checkIn.indexOf('Claim the session') < checkIn.indexOf('claim the run under the driver\'s kickoff'), 'session claim precedes the run claim');
+  assert.ok(checkIn.indexOf('Read your orders') < checkIn.indexOf('claim the run under the driver\'s kickoff'), 'orders are read before any run is claimed');
   assert.match(part('worker', 'The report'), /take no step that cannot be undone until a whole file is read/);
   assert.match(part('worker', 'The report'), /After any wait, read the run ledger before anything else\. One that now records another session as holding the run means this window was replaced while it waited, and the later session holds the run: take no further step on it, set the report `stopped` naming that session, and say so here/);
 });
@@ -426,7 +432,7 @@ test('a lost session is continued only on the operator\'s word, and only one win
     /takes up its work again only on the operator's word/,
     /A fresh window is a new session, because a session directory has one window for its whole life/,
     /Issue every unfinished item the old session held, together, under one new id, and move those rows to it/,
-    /Rewrite the old id's orders with the whole session under `## Stop` and no verdicts, so a window that wakes late does nothing/,
+    /Make the old id unusable first\. Where no session ever claimed it, .*withdraw.* it, so its prompt starts nothing if pasted later\. Where one did, rewrite its orders with the whole session under `## Stop` and no verdicts, so a window that wakes late does nothing/,
     /`Continues` line the run whose ledger records the old session — active, or `complete` for an item in rework — read from the run ledgers because a report can lag them; where none does, the run the old session's own prompt named/,
     /A run goes on one prompt's `Continues` line at a time, never while an open session still holds it, and its items never go to two sessions: two windows must never drive one run/,
     /A prompt that can no longer start, because its session was withdrawn or lost, frees the run for the next one/,
@@ -462,7 +468,10 @@ test('a worker run fits the driver: its own worktree, per-item reports, a queue 
 });
 
 test('acceptance reads the right revision and evidence for each endpoint', () => {
-  all(part('acceptance', 'Verifying'), [/after the session's last item, with none `stopped`, its scheduled tick and remaining worktree are gone too and its run is `complete`\. A session that holds a `stopped` item keeps its run active at a checkpoint/,
+  assert.match(part('sessions', 'Orders'), /A verdict stands only for the revision it names — the change's head while it is open, the landed revision once it has landed/);
+  assert.match(part('worker', 'The report'), /the change and its target branch, its head and base revisions, the landed revision once it has landed/);
+  all(part('acceptance', 'Verifying'), [/The change's state at the forge, the branch it targets or landed on, the delivered revision/,
+    /after the session's last item, with none `stopped`, its scheduled tick and remaining worktree are gone too and its run is `complete`\. A session that holds a `stopped` item keeps its run active at a checkpoint/,
     /the revision that landed on the target branch for a merged `done`, and the recorded local commit for local completion/,
     /For a merged change, read the checks of the head that was merged.*never runs on the landed revision/,
     /for local completion, read the run's local-completion record instead/, /branch of a local completion is kept/]);

@@ -26,18 +26,24 @@ shared files. Before any run is claimed or resumed:
    operation that fails if it exists, and write `report.md` as the next
    action, its `run-id` as `none`. When creation fails, this session id is
    taken, whatever stands there.
+4. **Read your orders.** A stop on the whole session that stands there before
+   this session has done anything means the id was retired.
 
-Where the epic has ended, the session id is taken, or this session cannot
-write under the epic directory, claim no run, write nothing, start no work,
-and tell the operator in this window. Otherwise claim or resume the run under
-the driver's kickoff, and then:
+Where the epic has ended, the session id is taken or retired, or this session
+cannot write under the epic directory, claim no run, write nothing more, start
+no work, and tell the operator in this window. Otherwise claim the run under
+the driver's kickoff: a new run, or the run a `Continues` line names. A prompt
+on this route takes up an existing run only through that line. Where the
+kickoff finds a run it could resume by scope and the prompt names none, do not
+adopt it: ask the operator here which it is to be, and write the question into
+the report. Then:
 
 - **Record the prompt in the run ledger**, so a resume without the kickoff
   keeps this route, its epic and its gates.
 - **Work in a linked worktree this session creates**, unless its checkout is
   already one no other session uses: sessions of one epic run side by side in
   one repository.
-- **Read your orders, write the report with its run, and nudge the master.**
+- **Write the report with its run, and nudge the master.**
 
 A `Continues` line is the operator's word to take up that run for the items
 this prompt's scope names: resume it under
@@ -147,7 +153,7 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Items` | One entry per item this session holds: its state from the table below, the stage reached, the branch, the change, its head and base revisions, what it awaits, and the evidence [finishing](#finishing) names. |
+| `## Items` | One entry per item this session holds: its state from the table below, the stage reached, the branch, the change and its target branch, its head and base revisions, the landed revision once it has landed, what it awaits, and the evidence [finishing](#finishing) names. |
 | `## Questions` | One entry per question, numbered `Q<n>`, open until answered. |
 | `## Decided here` | What the operator decided in this window that the board tracks: the operator's words, the UTC time they were said, and the question they answer or override, if any. |
 | `## Follow-ups` | Out-of-scope proposals worth tracking. |
@@ -259,17 +265,21 @@ Every merge this session performs goes through the forge with its
 expected-head condition set to the head this session verified — on GitHub,
 `gh pr merge --match-head-commit` — into a target branch whose effective
 rules, its protection and its rulesets read from the forge immediately before
-that merge, refuse a change that is behind its base and use no merge queue.
-While they hold, the forge refuses a merge whose head or base has moved, so
-the tree that lands is the tree that was verified; a merge queue builds its
-own candidate. Where either condition is missing, leave the
+that merge together with the change's target, refuse a change that is behind
+its base and use no merge queue. While they hold, the forge refuses a merge
+whose head or base has moved, so the tree that lands is the tree that was
+verified; a merge queue builds its own candidate. The forge pins the head and
+not the target, so confirm after the merge that the change landed on the
+branch that was read, and report one that landed elsewhere as a finding. Where
+either condition is missing, leave the
 change open as `ready` for the owner, naming that reason. A merge the driver's
 [merge bar](../../afk/references/publication.md#merge-bar) holds for the
 operator — a deferred structural finding — is left open the same way and
 awaits the owner, never a `go`.
 
 Each item's current verdict stands under `## Verdicts`, and counts only for
-the revision it names.
+the revision it names: the change's head while it is open, and the landed
+revision once it has landed.
 
 - A policy that lets this run merge → once the change is green with no blocker
   under the driver's [merge bar](../../afk/references/publication.md#merge-bar),
