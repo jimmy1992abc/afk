@@ -1,0 +1,64 @@
+# Planning an epic
+
+Read at intake, before any session starts, and again whenever an item joins the
+epic. Read [board](board.md) before recording the result.
+
+## Intake
+
+1. **Require the item set and its horizon.** The operator names the items and
+   whether they are for the day or the whole cycle. Record both in the
+   operator's words.
+2. **Read every item** — title, body, discussion, linked work, stated
+   dependencies — from the forge [environment](../../afk/references/environment.md)
+   resolves. Read only as much code as sizing needs; send a large read to a
+   child.
+3. **Retain the operator's policy with its source:** merge policy, CI mode,
+   constraints, model preferences, how many sessions may run at once. An unset
+   value stays unset here; each worker resolves its own defaults at kickoff.
+
+## Session plan
+
+Analyse how many sessions the items need before any work starts.
+
+- **One item, one session.** A fresh session carries no other item's context
+  and can be released as soon as its item is accepted.
+- **Share a session only when the items are both related and small.** Related:
+  one cannot be verified without the other, or both change the same narrow
+  surface. Small: mechanical, well specified, a brief design. Either condition
+  alone is not enough.
+- **Every item belongs to exactly one session.** Worker runs with overlapping
+  scopes collide under the [run-claiming rules](../../afk/references/continuity.md).
+- **Order by dependency and by contention.** An item that needs another's
+  landed change is blocked by it. Items that edit the same files run one after
+  the other even without a logical dependency.
+- **An item too large for one session is not started.** Propose a split for the
+  operator to approve, or hold it under [handover](handover.md).
+
+## Model labels
+
+Label each session with the model suited to its work, and say why in one clause.
+
+| Tier | Work it suits |
+| --- | --- |
+| Frontier | Ambiguous requirements, cross-cutting design, high blast radius, an unknown root cause. |
+| Standard | Well-specified implementation with ordinary review. |
+| Economy | Mechanical, narrow, fully specified change. |
+
+Name a concrete host and model only from what the operator stated or the
+current host lists; otherwise give the tier and say the model is the operator's
+to choose. The operator's stated preference wins over the tier. The label names
+that session's implementer, so its reviewer independence is resolved by the
+worker's own kickoff, not here. Mark a session whose host has no peer messaging:
+its [transport](sessions.md#transport) differs.
+
+## Confirming the plan
+
+Present one table — session id, subject, items, model and reason, and whether
+it starts now or after a named item — followed by anything held for handover and
+any item needing a split. State how many sessions can run at once and what
+limits it. Wait for the operator's confirmation once; the plan decides how the
+operator's sessions and models are spent. After confirmation, claim the
+[board](board.md) and issue the [starter prompts](sessions.md#starter-prompt)
+for every session that can start.
+
+An item added later is planned by these same rules before it gets a session.

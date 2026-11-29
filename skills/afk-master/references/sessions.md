@@ -1,0 +1,93 @@
+# Sessions
+
+Read before issuing a starter prompt, naming a session, sending a message, or
+handling a session that went quiet.
+
+## Identity
+
+A host addresses a session by a generated code that says nothing about its
+work. Three names keep it legible:
+
+| Name | Form | Owner |
+| --- | --- | --- |
+| Board id | `S<n>`, assigned at planning, stable for the epic, never reused. | Master. |
+| Subject | A few words taken from the item. | Master. |
+| Label | `<board-id>-<item>-<subject-slug>`. | Operator applies it as the session's name. |
+
+Only the operator can name a session, so the starter prompt asks for the label.
+A named session may answer to its label; an unnamed one keeps the generated
+code. Either way the worker reports its actual address at check-in and the
+board pairs it with the board id. Learn your own address from the host's peer
+listing at kickoff and after any takeover; it is what workers send to.
+
+To the operator, always say `S<n>` with its subject. Never a bare address.
+
+## Starter prompt
+
+Issue one per planned session, only when that session can start: a blocked
+session's prompt is written when its blocker is accepted, so it carries the
+landed state. Show it in one fenced block for pasting and save it as
+`.afk/epics/<epic-id>/prompts/S<n>.md`.
+
+Above the block, give the operator the host's own way to open the session with
+the label and the model, where the host has one; otherwise state both for the
+operator to apply.
+
+```text
+/afk <items>
+
+Session: S<n> — <subject>
+Label: <board-id>-<item>-<subject-slug>
+Epic: <epic-id>, board at <path>
+Master: <master address>
+Model: <label from the plan>
+Scope: <item ids and titles, verbatim>. Nothing else.
+Depends on: <landed items with their revisions, or none>
+Policy: <merge policy, CI mode and constraints as the operator gave them>
+Protocol: this is a master-assigned session; follow that route of the afk driver.
+```
+
+The operator pasting this block is what supplies the worker's scope. Carry the
+operator's policy verbatim with its source; never add authority the operator
+did not state, and leave an unset value out so the worker resolves its default.
+
+## Messages
+
+Every message leads with one self-contained line, because a recipient's
+operator sees only that line until they expand it:
+
+```text
+[S<n> <item> <subject>] <KIND>: <one sentence>
+```
+
+| Kind | Sent when |
+| --- | --- |
+| `ANSWER` | Relaying a [decision](decisions.md) or an answer a source settles. |
+| `MERGED` | The owner merged a change the session left open; housekeeping can run. |
+| `REWORK` | [Acceptance](acceptance.md) failed; carries the failing evidence. |
+| `RELEASE` | Acceptance passed; the session may post its closing line. |
+| `STATUS` | Once, to a session that went idle without a report. |
+| `MASTER` | A new master address after a takeover. |
+
+Reply to the address a message came from. When a send expects a response, use
+the host's one-shot idle notice where it has one instead of asking again.
+
+A successful send is not a read. A delivery the host reports as held, refused
+or expired goes under `## Needs operator` naming the window that needs
+attention. Silence is never agreement and never completion.
+
+## Transport
+
+Peer messaging reaches only sessions on a host that has it. For any other
+session the operator carries messages both ways: each side writes its message
+as one fenced block led by the same first line. Mark that session on the board
+so the operator knows its reports arrive by hand.
+
+## A lost session
+
+A session that leaves the peer listing, goes idle without a report and does not
+answer one `STATUS`, or cannot be delivered to, is `lost`. Record what was last
+known. Do not take over its run or its branch. Give the operator a resume
+prompt for a fresh session carrying the same board id and scope; that session
+resumes the run under the [continuity](../../afk/references/continuity.md)
+rules and checks in with its new address.

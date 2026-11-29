@@ -21,6 +21,7 @@ These are level 3 workflow instructions, not an automatic loader.
 | Stage | Read before proceeding |
 | --- | --- |
 | Kickoff/config resolution | [Environment](references/environment.md), [kickoff](references/kickoff.md), [external role profile](references/external-review.md), [issue allowance](references/review-convergence.md), and [CI mode](references/publication.md). |
+| Kickoff names a master session | [Master-assigned session](../afk-master/references/worker.md); report and ask through the master while this run keeps its own scope, roles and ledger. |
 | Run claim, stage/session handoff or resume | [Continuity](references/continuity.md); keep the current run and authority, including restricted executor handoffs. |
 | Spawning a nested child stage | [Delegation](references/delegation.md); supply the bounded task and retained run, then validate the returned result. |
 | Stage result or execution summary | [Stage output](references/output.md); retain complete source evidence. |
