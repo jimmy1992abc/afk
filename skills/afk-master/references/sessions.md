@@ -86,9 +86,10 @@ change:
 
 To retire a session nobody has opened, claim its directory yourself: create
 `S<n>/` and write a report whose `state` is `withdrawn`. A prompt pasted later
-then finds the session taken and starts no work. Creation failing means a
-session opened it first: it is live, and is stopped or left to finish like any
-other.
+then finds the session taken and starts no work. Creation failing means the
+directory exists: read its report. One that says `withdrawn` is already
+retired. Any other means a session opened it first: it is live, and is stopped
+or left to finish like any other.
 
 ## Orders
 
@@ -111,7 +112,7 @@ Then these sections, in order, each `- None` when empty:
 | `## Stop` | What the operator paused, ended or narrowed, each with its source and the time it was given: the whole session, or what stops by name. |
 | `## Answers` | One entry per question id, under [decisions](decisions.md). |
 | `## Verdicts` | One current verdict per item, from the table below, naming its revision and, for a `go`, the branch the change targeted when it was verified. |
-| `## Landed` | Each landed change that touches files this session shares: the revision and the files. |
+| `## Landed` | Each landed change that touches files this session shares: the revision, the branch it landed on and the files. |
 | `## Gates` | Each project gate found after this session's prompt was issued, with its source. |
 | `## Close` | `yes` once every item the session holds is accepted, or is held at a checkpoint its report shows; `no` again as soon as a report shows an item that is neither. |
 | `## Master's suggestions` | Advice that is your own. |

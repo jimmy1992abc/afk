@@ -303,8 +303,9 @@ revision once it has landed.
 - When the forge refuses a merge because the head or the base moved, bring the
   base in without rewriting what was pushed, let the waterfall decide what
   runs again, and report the new head.
-- On an entry under `## Landed`, bring that revision into each unlanded branch
-  that touches the named files before its next verification; an item already
+- On an entry under `## Landed` whose branch is the one a change targets,
+  bring that revision into that unlanded change where it touches the named
+  files, before its next verification; an item already
   `ready` is reported `ready` again once the waterfall has re-established
   readiness at its new head.
 - On a `rework` verdict, at any time and for that item alone, treat the

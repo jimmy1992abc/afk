@@ -46,7 +46,11 @@ local commit for local completion.
    revision each read and where each is kept; read them there. Each required
    role's outcome covers the head that was delivered or merged: a review of an
    earlier commit is not evidence for a later one, whatever the report says,
-   because the driver's readiness rests on current-revision stamps.
+   because the driver's readiness rests on current-revision stamps. For a
+   merged change the landed tree must be the reviewed head's tree; where they
+   differ, the base moved under it and nobody reviewed the result: name that
+   under `## Needs operator` and stay `checking` until the operator owns it or
+   a review reads the landed revision.
 2. **State.** The change's state at the forge, the branch it targets or
    landed on — the repository's default unless the operator named another —
    the delivered revision, the item's state, and the check reading under the
@@ -114,8 +118,9 @@ an item that is neither. A session whose `## Close` is `yes` no longer counts
 toward the session limit.
 
 Once a change is confirmed landed at the forge, accepted or not, add it under
-`## Landed` in the orders of every live session that shares files with it and
-has not landed its own change.
+`## Landed`, with the branch it landed on, in the orders of every live session
+that shares files with it, targets that branch and has not landed its own
+change.
 
 Once an accepted item's change has landed, look at every row it blocked. A
 blocker is cleared only when its change has both landed and been accepted:

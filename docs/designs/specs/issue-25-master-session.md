@@ -544,7 +544,14 @@ row does not move early past a blocker that has landed but is not accepted, a
 master refuses a handover prompt from another repository, and a takeover
 rebuilds a file it cannot read instead of copying it.
 
-Three readings of this design returned 4, 8 and 4 findings, against 11, 11,
+The fourth reading returned four more: a landed change sent to a session whose
+change targets another branch, an owner's merge accepted although the base had
+moved under the reviewed head, a withdrawal half-recorded and then taken for a
+live session, and a row for a whole issue that did not match a stage of it.
+Each is fixed here. That reading's process timed out after it had written its
+review, so the gate itself recorded an error and no verdict.
+
+Four readings of this design returned 4, 8, 4 and 4 findings, against 11, 11,
 11, 7, 7 and 6 for the message design. They no longer concern messages that
 arrive late or from the wrong sender. They concern an operator's mistake, a
 third party acting between two steps, and the edges where this route meets

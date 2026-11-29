@@ -239,8 +239,9 @@ test('R13: what the operator says in a worker\'s window reaches the board', () =
 test('R14: sessions that share files run together and are told what landed', () => {
   all(part('planning', 'Session plan'), [/rewrite the same narrow region run one after the other/,
     /only share a large file may run together.*later one to land takes the base in first/]);
-  assert.match(part('acceptance', 'Outcome'), /confirmed landed at the forge, accepted or not, add it under `## Landed` in the orders of every live session that shares files with it and has not landed its own change/);
-  assert.match(part('worker', 'Finishing'), /On an entry under `## Landed`, bring that revision into each unlanded branch that touches the named files.*reported `ready` again once the waterfall has re-established readiness at its new head/);
+  assert.match(part('acceptance', 'Outcome'), /confirmed landed at the forge, accepted or not, add it under `## Landed`, with the branch it landed on, in the orders of every live session that shares files with it, targets that branch and has not landed its own change/);
+  assert.match(part('worker', 'Finishing'), /On an entry under `## Landed` whose branch is the one a change targets, bring that revision into that unlanded change where it touches the named files.*reported `ready` again once the waterfall has re-established readiness at its new head/);
+  assert.match(part('sessions', 'Orders'), /`## Landed` \| Each landed change that touches files this session shares: the revision, the branch it landed on and the files/);
 });
 
 test('R15: acceptance runs the project\'s own gates and binds every review to a revision', () => {
@@ -248,6 +249,7 @@ test('R15: acceptance runs the project\'s own gates and binds every review to a 
   const verify = part('acceptance', 'Verifying');
   all(verify, [/name their outcomes, the revision each read and where each is kept; read them there/,
     /review of an earlier commit is not evidence for a later one, whatever the report says/,
+    /For a merged change the landed tree must be the reviewed head's tree; where they differ, the base moved under it and nobody reviewed the result: name that under `## Needs operator` and stay `checking` until the operator owns it or a review reads the landed revision/,
     /skipped or deferred check is not a pass/, /Project gates/, /did not evaluate, that part is unverified until it is read/,
     /reuses that result only when both revisions have the same tree/, /required check that runs that command/,
     /A gate first found there belongs to that change until it lands; once it has landed, add it to `## Policy`, to the `## Gates` of every live session's orders and to every prompt issued after/]);
@@ -396,7 +398,7 @@ test('a stop binds when read and is lifted only by the operator in that window',
 
 test('a session that nobody opened is withdrawn by claiming it', () => {
   all(part('sessions', 'Withdrawing a session'), [/claim its directory yourself: create `S<n>\/` and write a report whose `state` is `withdrawn`/,
-    /Creation failing means a session opened it first: it is live/]);
+    /Creation failing means the directory exists: read its report\. One that says `withdrawn` is already retired\. Any other means a session opened it first: it is live/]);
   assert.match(part('sessions', 'Starter prompt'), /For a `ready` session, .*withdraw.* it and issue the work under a new id, so the earlier copy starts nothing if pasted/);
   assert.match(part('board', 'Ending the epic'), /So does a `ready` row once its session is .*withdrawn.*; where a session claimed it first, the row is in flight/);
 });
@@ -405,6 +407,7 @@ test('two masters never plan one item, and a takeover leaves one writer', () => 
   all(part('board', 'Claiming the epic'), [/A session that holds a worker's run claims no epic and takes none over/,
     /a handover prompt whose `History` path lies outside this checkout's shared `\.afk\/` is refused/,
     /A board that cannot be read whole counts as holding your items until it can/,
+    /a row for the whole issue covers every stage of it/,
     /stop and ask the operator/, /add `-2`, then `-3`/, /`complete` board is history/,
     /directory with no board yet is a claim being written/,
     /before issuing any prompt, read every other `active` board again/,
