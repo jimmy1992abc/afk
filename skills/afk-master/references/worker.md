@@ -18,8 +18,13 @@ The starter prompt the operator pasted names the epic directory, this session's
 id, its scope, the policy, who gives the merge word, the project gates and the
 shared files. Before any run is claimed or resumed:
 
-1. **Refuse a prompt in the wrong window.** A session that already holds a run
-   on this route applies no second prompt: say so, and change nothing.
+1. **Refuse a prompt in the wrong window.** A session that already holds a
+   run, on this route or not, or that is the master of an epic, applies no
+   starter prompt: say so, and change nothing. So does one whose checkout
+   belongs to another repository: resolve
+   this checkout's shared `.afk/` under
+   [environment](../../afk/references/environment.md), and refuse a prompt
+   whose epic directory lies outside it.
 2. **Read the board** in the highest-numbered `M` directory that holds one. An
    epic that is not `active` has ended.
 3. **Claim the session.** Create `S<n>/` in the epic directory with an
@@ -29,9 +34,9 @@ shared files. Before any run is claimed or resumed:
 4. **Read your orders.** A stop on the whole session that stands there before
    this session has done anything means the id was retired.
 
-Where the epic has ended, the session id is taken or retired, or this session
-cannot write under the epic directory, claim no run, write nothing more, start
-no work, and tell the operator in this window. Otherwise claim the run under
+Where the prompt is refused, the epic has ended, the session id is taken or
+retired, or this session cannot write under the epic directory, claim no run,
+write nothing more, start no work, and tell the operator in this window. Otherwise claim the run under
 the driver's kickoff: a new run, or the run a `Continues` line names. A prompt
 on this route takes up an existing run only through that line. Where the
 kickoff finds a run it could resume by scope and the prompt names none, do not
@@ -90,8 +95,8 @@ operator once to apply it.
   question, unless the entry marks the words as the operator's amendment,
   which is then the decision as worded. When an answer changes the scope,
   record the change in the ledger with the answer as its source; an item it
-  adds joins `## Items` as one added here does. An entry for a question you
-  did not ask is not an answer.
+  adds joins `## Items` only under the same check as one added here. An entry
+  for a question you did not ask is not an answer.
 - **An answer that names a source instead of the operator's words is the
   master's reading.** Check that source and proceed only where it settles the
   question itself; it lifts no stop, changes no scope and grants nothing.
@@ -107,8 +112,10 @@ operator once to apply it.
   operator's decision.
 - **A `go` is the merge word only where the grant names a master directory of
   this epic as giving it, that directory is still the highest-numbered, the
-  `go` lies in its orders, and it names the head this session verified.** Any
-  other `go` changes nothing. A newer master directory leaves the merge word
+  `go` lies in its orders, and it names the head this session verified and the
+  branch the change still targets.** Any other `go` changes nothing: a change
+  that was retargeted is reported `ready` again and verified afresh. A newer
+  master directory leaves the merge word
   without a holder: the change awaits the owner until the operator restates it
   in this window.
 - **Where the grant names the master or the owner as giving the merge word,
@@ -252,8 +259,9 @@ item used; the run-level part — setting the run `complete`, tearing down a
 scheduled tick, removing a worktree later items still use — waits for the
 session's last item, because
 [continuity](../../afk/references/continuity.md) ends a run only when its
-queue is done. On this route the queue is done when the last item is `done`,
-not `ready`: a run with a change left open stays active until then, and its
+queue is done. On this route the queue is done only when every item is `done`,
+not `ready` and not `stopped`: a run with a change left open or an item
+stopped stays active until then, and its
 session does not rotate between its items, only on a context signal, because
 the closing line belongs to one window and a successor needs a `Continues`
 prompt. Before rotating, set the report `stopped` with the checkpoint and
@@ -284,8 +292,9 @@ revision once it has landed.
 - A policy that lets this run merge → once the change is green with no blocker
   under the driver's [merge bar](../../afk/references/publication.md#merge-bar),
   read the orders, merge, finish housekeeping, and set the item `done`.
-- A change left open → `ready`. On a `merged` verdict, confirm the merge at
-  the forge, finish housekeeping, and set the item `done`.
+- A change left open → `ready`. On a `merged` verdict, or on finding at the
+  forge that the owner already merged it, confirm the merge at the forge,
+  finish housekeeping, and set the item `done`.
 - On a `go` that counts under [authority](#authority), merge that head under
   the driver's [merge bar](../../afk/references/publication.md#merge-bar),
   finish housekeeping, and set the item `done`.
@@ -304,15 +313,17 @@ revision once it has landed.
   evidence and its consumed review allowance, record the prompt and this
   window's decisions in its ledger as check-in does, and name it in the report
   before any other step.
-- **Housekeeping** covers only what this session created — its merged branch,
-  its linked worktree, any scheduled tick — and leaves nothing uncommitted.
-  The branch of a local completion is kept: it is the delivery.
-- When `## Close` says `yes` and every item under `## Items` is `done` or
-  `stopped`, and only then, post the closing line as the last thing in this
-  window, in English, and set the report's `state` to `closed`. A `yes` that
-  arrives while an item is neither goes back as a question. A session that
-  closes with an item `stopped` first checkpoints its run as a yield, as a
-  whole stop does, so the run can be continued.
+- **Housekeeping** covers only what this session created, and what a run it
+  took up on a `Continues` line recorded as its own — the merged branch, the
+  linked worktree, any scheduled tick — and leaves nothing uncommitted. The
+  branch of a local completion is kept: it is the delivery.
+- When `## Close` says `yes` and every item under `## Items` is `stopped`, or
+  `done` with an `accepted` verdict for the revision it stands at, and only
+  then, post the closing line as the last thing in this window, in English,
+  and set the report's `state` to `closed`. A `yes` that stands while an item
+  is neither goes back as a question. A session that closes with an item
+  `stopped` first checkpoints its run as a yield, as a whole stop does, so the
+  run can be continued.
 
 ```text
 S<n> <subject> is finalised. You can close this window now.

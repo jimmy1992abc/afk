@@ -11,7 +11,7 @@ The endpoint follows the policy that worker resolved at its kickoff.
 | --- | --- | --- |
 | Merged, housekeeping finished | `done` | Verify, then write `accepted`. |
 | Left open for the owner | `ready` | Verify, set `review`, list the change under `## Needs operator`. |
-| Left open, awaiting a `go` | `ready` | Verify, then write `go` naming the verified revision. |
+| Left open, awaiting a `go` | `ready` | Verify, then write `go` naming the verified revision and its target branch. |
 | Local completion | `done` | Verify the local revision, then write `accepted`. |
 
 Write a `go` only where the board's policy records that the operator delegated
@@ -48,8 +48,9 @@ local commit for local completion.
    earlier commit is not evidence for a later one, whatever the report says,
    because the driver's readiness rests on current-revision stamps.
 2. **State.** The change's state at the forge, the branch it targets or
-   landed on, the delivered revision, the item's state, and the check reading
-   under the driver's
+   landed on — the repository's default unless the operator named another —
+   the delivered revision, the item's state, and the check reading under the
+   driver's
    [remote checks](../../afk/references/publication.md#remote-checks) rule: a
    skipped or deferred check is not a pass. For a merged change, read the
    checks of the head that was merged, the reading its merge relied on, since
@@ -67,9 +68,10 @@ local commit for local completion.
    have the same tree.
 4. **Project gates.** Each gate the board's policy lists, and any the
    project's instruction file requires at the delivered revision, passes on
-   it; one found there is added to `## Policy`, to the `## Gates` of every
-   live session's orders and to every prompt issued after. Where a gate
-   reports what it did not evaluate, that part is unverified until it is read.
+   it. A gate first found there belongs to that change until it lands; once
+   it has landed, add it to `## Policy`, to the `## Gates` of every live
+   session's orders and to every prompt issued after. Where a gate reports
+   what it did not evaluate, that part is unverified until it is read.
 5. **Housekeeping**, for `done`: what the item created is gone — its merged
    branch and any worktree only it used — and nothing uncommitted is left
    behind; after the session's last item, with none `stopped`, its scheduled
@@ -101,13 +103,15 @@ directory. Establish every step that applies before writing the verdict, so one
   never accept on the report alone.
 
 A verdict stands for the revision it names. A row in `review`, or holding a
-`go`, whose report shows another head is verified again at that head.
+`go`, whose report shows another head or another target branch is verified
+again, and a `go` it held is removed.
 
 Whenever a row becomes `done` or is held, set its session's `## Close` to
 `yes` once every row that session holds is `done`, or is `handover` at a
 checkpoint its report shows, and tell the operator the window can be closed
-when it shows the closing line. A session whose `## Close` is `yes` no longer
-counts toward the session limit.
+when it shows the closing line. Set it back to `no` as soon as a report shows
+an item that is neither. A session whose `## Close` is `yes` no longer counts
+toward the session limit.
 
 Once a change is confirmed landed at the forge, accepted or not, add it under
 `## Landed` in the orders of every live session that shares files with it and

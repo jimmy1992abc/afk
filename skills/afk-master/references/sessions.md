@@ -110,10 +110,10 @@ Then these sections, in order, each `- None` when empty:
 | --- | --- |
 | `## Stop` | What the operator paused, ended or narrowed, each with its source and the time it was given: the whole session, or what stops by name. |
 | `## Answers` | One entry per question id, under [decisions](decisions.md). |
-| `## Verdicts` | One current verdict per item, from the table below, naming its revision. |
+| `## Verdicts` | One current verdict per item, from the table below, naming its revision and, for a `go`, the branch the change targeted when it was verified. |
 | `## Landed` | Each landed change that touches files this session shares: the revision and the files. |
 | `## Gates` | Each project gate found after this session's prompt was issued, with its source. |
-| `## Close` | `yes` once every item the session holds is accepted, or is held at a checkpoint its report shows. |
+| `## Close` | `yes` once every item the session holds is accepted, or is held at a checkpoint its report shows; `no` again as soon as a report shows an item that is neither. |
 | `## Master's suggestions` | Advice that is your own. |
 
 | Verdict | Written when |

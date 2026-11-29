@@ -111,11 +111,12 @@ test('R3: a window is closed only after the master verified the completion', () 
     /Whenever a row becomes `done` or is held, set its session's `## Close` to `yes` once every row that session holds is `done`, or is `handover` at a checkpoint its report shows/,
     /Fail.*`rework` verdict.*Never repair it here/, /Cannot verify.*never accept on the report alone/]);
   assert.match(part('acceptance', 'Which report ends a session'), /window is closed only once every item it holds is `accepted`, or is held at a reported checkpoint/);
-  all(part('worker', 'Finishing'), [/When `## Close` says `yes` and every item under `## Items` is `done` or `stopped`, and only then, post the closing line as the last thing in this window/,
-    /A `yes` that arrives while an item is neither goes back as a question/,
+  all(part('worker', 'Finishing'), [/When `## Close` says `yes` and every item under `## Items` is `stopped`, or `done` with an `accepted` verdict for the revision it stands at, and only then, post the closing line as the last thing in this window/,
+    /A `yes` that stands while an item is neither goes back as a question/,
     /closes with an item `stopped` first checkpoints its run as a yield/,
     /is finalised\. You can close this window now\./, /only what this session created/, /a close is not merge authority/]);
-  assert.match(part('sessions', 'Orders'), /`## Close` \| `yes` once every item the session holds is accepted, or is held at a checkpoint its report shows/);
+  assert.match(part('sessions', 'Orders'), /`## Close` \| `yes` once every item the session holds is accepted, or is held at a checkpoint its report shows; `no` again as soon as a report shows an item that is neither/);
+  assert.match(part('acceptance', 'Outcome'), /Set it back to `no` as soon as a report shows an item that is neither/);
 });
 
 test('R4: every session is named by id and subject, paired with its address', () => {
@@ -195,7 +196,9 @@ test('R11: a merge word is given only where the operator delegated it, to one ma
   all(ends, [/Left open, awaiting a `go` \| `ready` \| Verify, then write `go` naming the verified revision/,
     /delegated the merge word to this master directory, with its source, the report says the item awaits a `go`, and it names no deferred structural finding/,
     /Every other verified `ready` waits for the owner/]);
-  assert.match(part('acceptance', 'Outcome'), /A row in `review`, or holding a `go`, whose report shows another head is verified again at that head/);
+  assert.match(part('acceptance', 'Outcome'), /A row in `review`, or holding a `go`, whose report shows another head or another target branch is verified again, and a `go` it held is removed/);
+  assert.match(part('acceptance', 'Which report ends a session'), /write `go` naming the verified revision and its target branch/);
+  assert.match(part('sessions', 'Orders'), /naming its revision and, for a `go`, the branch the change targeted when it was verified/);
   all(part('worker', 'Authority'), [/`go` is the merge word only where the grant names a master directory of this epic as giving it, that directory is still the highest-numbered, the `go` lies in its orders, and it names the head this session verified/,
     /Any other `go` changes nothing/,
     /newer master directory leaves the merge word without a holder: the change awaits the owner until the operator restates it in this window/,
@@ -225,7 +228,7 @@ test('R13: what the operator says in a worker\'s window reaches the board', () =
   all(part('worker', 'Authority'), [/What the operator says in this window is the operator's word.*write it under `## Decided here` in the operator's words/,
     /the operator's later words decide; record with them the question whose answer they override/,
     /An item the operator adds here joins `## Items`, unless a row on an active board or the scope of another active run already holds it, which goes back to the operator here/,
-    /an item it adds joins `## Items` as one added here does/]);
+    /an item it adds joins `## Items` only under the same check as one added here/]);
   assert.match(part('worker', 'The report'), /`## Decided here` \| What the operator decided in this window that the board tracks: the operator's words, the UTC time they were said, and the question they answer or override, if any/);
   all(part('decisions', 'Relaying the answer'), [/appears under that report's `## Decided here`.*that window as its source and the time the report gives.*write no answer/,
     /one question answered in both windows, or later words there that override an answer — the later words decide, by the time each was given.*mark the other superseded, and remove a superseded answer from the orders/,
@@ -247,7 +250,7 @@ test('R15: acceptance runs the project\'s own gates and binds every review to a 
     /review of an earlier commit is not evidence for a later one, whatever the report says/,
     /skipped or deferred check is not a pass/, /Project gates/, /did not evaluate, that part is unverified until it is read/,
     /reuses that result only when both revisions have the same tree/, /required check that runs that command/,
-    /added to `## Policy`, to the `## Gates` of every live session's orders and to every prompt issued after/]);
+    /A gate first found there belongs to that change until it lands; once it has landed, add it to `## Policy`, to the `## Gates` of every live session's orders and to every prompt issued after/]);
   assertRoute(section(read(ref('acceptance')), 'Verifying'), '../../afk/references/publication.md#remote-checks');
 });
 
@@ -350,12 +353,13 @@ test('authority enters a session only through its own window', () => {
 test('a session claims its id before any run, and a refused prompt claims nothing', () => {
   const checkIn = part('worker', 'Check in');
   all(checkIn, [/Before any run is claimed or resumed/,
-    /already holds a run on this route applies no second prompt: say so, and change nothing/,
+    /already holds a run, on this route or not, or that is the master of an epic, applies no starter prompt: say so, and change nothing/,
+    /whose checkout belongs to another repository: resolve this checkout's shared `\.afk\/` under .*environment.*, and refuse a prompt whose epic directory lies outside it/,
     /epic that is not `active` has ended/,
     /write `report\.md` as the next action, its `run-id` as `none`/,
     /When creation fails, this session id is taken, whatever stands there/,
     /Read your orders\. A stop on the whole session that stands there before this session has done anything means the id was retired/,
-    /Where the epic has ended, the session id is taken or retired, or this session cannot write under the epic directory, claim no run, write nothing more, start no work, and tell the operator in this window/,
+    /Where the prompt is refused, the epic has ended, the session id is taken or retired, or this session cannot write under the epic directory, claim no run, write nothing more, start no work, and tell the operator in this window/,
     /a new run, or the run a `Continues` line names\. A prompt on this route takes up an existing run only through that line/,
     /Where the kickoff finds a run it could resume by scope and the prompt names none, do not adopt it: ask the operator here which it is to be, and write the question into the report/,
     /Record the prompt in the run ledger, so a resume without the kickoff keeps this route, its epic and its gates/]);
@@ -397,7 +401,8 @@ test('a session that nobody opened is withdrawn by claiming it', () => {
 });
 
 test('two masters never plan one item, and a takeover leaves one writer', () => {
-  all(part('board', 'Claiming the epic'), [/stop and ask the operator/, /add `-2`, then `-3`/, /`complete` board is history/,
+  all(part('board', 'Claiming the epic'), [/A session that holds a worker's run claims no epic and takes none over/,
+    /stop and ask the operator/, /add `-2`, then `-3`/, /`complete` board is history/,
     /directory with no board yet is a claim being written/,
     /before issuing any prompt, read every other `active` board again/,
     /writes its rows before it reads the others again, so of two that claim at once at most one proceeds alone/,
@@ -456,21 +461,30 @@ test('a lost session is continued only on the operator\'s word, and only one win
 test('a worker run fits the driver: its own worktree, per-item reports, a queue that ends at the last done', () => {
   assert.match(part('worker', 'Check in'), /Work in a linked worktree this session creates, unless its checkout is already one no other session uses/);
   all(part('worker', 'Finishing'), [/Report each item on its own.*run-level part.*waits for the session's last item/,
-    /queue is done when the last item is `done`, not `ready`: a run with a change left open stays active until then/,
+    /queue is done only when every item is `done`, not `ready` and not `stopped`: a run with a change left open or an item stopped stays active until then/,
+    /Housekeeping covers only what this session created, and what a run it took up on a `Continues` line recorded as its own/,
     /does not rotate between its items, only on a context signal, because the closing line belongs to one window and a successor needs a `Continues` prompt/,
     /every item waits on the master, the owner or the operator keeps no tick running/,
     /On a `rework` verdict, at any time and for that item alone/,
     /run already `complete` is not reopened: claim a new run under.*references its evidence and its consumed review allowance, record the prompt and this window's decisions in its ledger as check-in does, and name it in the report before any other step/,
-    /On a `merged` verdict, confirm the merge at the forge/, /branch of a local completion is kept/]);
+    /On a `merged` verdict, or on finding at the forge that the owner already merged it, confirm the merge at the forge/,
+    /branch of a local completion is kept/]);
   assertRoute(section(read(ref('worker')), 'Finishing'), '../../afk/references/continuity.md');
   assert.match(part('worker', 'The report'), /`outstanding` \| The driver left it outstanding, or the run paused itself; names the blocker, what would clear it, and whether a tick still re-reads it/);
   assert.match(part('worker', 'The report'), /`ready` \| Its change is left open; says whether it awaits a `go` or the owner, and names every deferred structural finding/);
 });
 
+test('a waiting session still holds its scope, and a go is bound to its target', () => {
+  const continuity = prose(read('skills/afk/references/continuity.md'));
+  assert.match(continuity, /An `active` run whose ledger records a .*master-assigned session.* is live for this check whatever its heartbeat, unless your own prompt names it on a `Continues` line: such a session waits without a tick and still holds its scope/);
+  assertRoute(read('skills/afk/references/continuity.md'), '../../afk-master/references/worker.md');
+  assert.match(part('worker', 'Authority'), /it names the head this session verified and the branch the change still targets.*a change that was retargeted is reported `ready` again and verified afresh/);
+});
+
 test('acceptance reads the right revision and evidence for each endpoint', () => {
   assert.match(part('sessions', 'Orders'), /A verdict stands only for the revision it names — the change's head while it is open, the landed revision once it has landed/);
   assert.match(part('worker', 'The report'), /the change and its target branch, its head and base revisions, the landed revision once it has landed/);
-  all(part('acceptance', 'Verifying'), [/The change's state at the forge, the branch it targets or landed on, the delivered revision/,
+  all(part('acceptance', 'Verifying'), [/The change's state at the forge, the branch it targets or landed on — the repository's default unless the operator named another — the delivered revision/,
     /after the session's last item, with none `stopped`, its scheduled tick and remaining worktree are gone too and its run is `complete`\. A session that holds a `stopped` item keeps its run active at a checkpoint/,
     /the revision that landed on the target branch for a merged `done`, and the recorded local commit for local completion/,
     /For a merged change, read the checks of the head that was merged.*never runs on the landed revision/,

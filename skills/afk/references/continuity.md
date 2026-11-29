@@ -19,7 +19,11 @@ only meaningful before you adopt anything:
    or after that heartbeat (see [Handoff block](#handoff-block)). That marker
    permits resuming the same run, not creating an overlapping run. For all
    **other** runs, a fresh heartbeat still means live regardless of any marker.
-   Two runs would drive the same issue. Exact scope matches remain collisions
+   An `active` run whose ledger records a
+   [master-assigned session](../../afk-master/references/worker.md) is live for
+   this check whatever its heartbeat, unless your own prompt names it on a
+   `Continues` line: such a session waits without a tick and still holds its
+   scope. Two runs would drive the same issue. Exact scope matches remain collisions
    unless you are resuming that validly yielded run; disjoint scopes proceed
    silently.
 3. **Resume** only a run that is `active` but not live — the directory whose

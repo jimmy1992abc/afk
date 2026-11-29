@@ -34,6 +34,9 @@ stopped mid-write: act on nothing in it and list it under `## Needs operator`.
 
 ## Claiming the epic
 
+A session that holds a worker's run claims no epic and takes none over: it
+says so, and changes nothing.
+
 1. Read the current board of every `.afk/epics/*/` first.
 2. An `active` board that holds one of your items in a status other than
    `done` or `handover` → stop and ask the operator. Two masters would issue

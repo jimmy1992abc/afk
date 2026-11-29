@@ -428,8 +428,11 @@ message arriving once, in order, from the right sender.
 - A worker merges by itself only where the forge protects the target branch
   against a change behind its base and uses no merge queue. Elsewhere every
   change waits for the owner, whatever the merge policy, and the plan says so.
-- No new configuration keys and no change to run ledgers, collision rules,
-  review roles or merge policy.
+- No new configuration keys and no change to run ledgers, review roles or
+  merge policy. The driver's collision check gains one case: a run that
+  records a master-assigned session holds its scope whatever its heartbeat,
+  because such a session waits without a tick. A run with no master session
+  is read as before.
 
 ## Verification
 
@@ -511,6 +514,17 @@ continuation prompt nobody opened could still start after its work was
 reissued; a verdict on a squash-merged change named a revision the worker's
 report did not hold; and the forge pins a head but not a target branch. Each
 is fixed in this delivery, the last by stating what the forge cannot do.
+
+Its second reading returned eight, of another kind: an operator pasting a
+prompt into a window opened in another repository, a change retargeted
+between acceptance and merge, a standalone run started on an item a waiting
+session holds, a close order standing over work added after it, a gate from
+one open change pushed to unrelated sessions, and three wordings. Each is
+fixed here. The orders were then walked once more by what each must be bound
+to — a revision, a target, a question, a time — and the entry points by what
+an operator can paste where, which added three clauses: a master's window and
+a worker's window refuse each other's prompts, and a change the owner already
+merged is treated as merged.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings
