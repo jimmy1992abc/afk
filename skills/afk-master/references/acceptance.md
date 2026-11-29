@@ -1,0 +1,125 @@
+# Acceptance
+
+Read when a worker reports an item ready or done. A report is a claim; a window
+is closed on what the master verified, not on what the session said.
+
+## Which report ends a session
+
+The endpoint follows the policy that worker resolved at its kickoff.
+
+| Worker's endpoint | Report | Master's next step |
+| --- | --- | --- |
+| Merged, housekeeping finished | done | Verify, then tell it `accepted`. |
+| Left open for the owner | ready | Verify, set `review`, list the change under `## Needs operator`. |
+| Left open, merge word delegated to the master | ready | Verify, then give it a `go` naming the verified revision. |
+| Local completion | done | Verify the local revision, then tell it `accepted`. |
+
+Give a `go` only where the board's policy records that the operator delegated
+the merge word to this master, with its source, and the report names no
+deferred structural finding. Every other verified ready waits for the owner,
+and a deferred structural finding is listed with the change: only the operator
+can own it.
+
+Where the worker's policy lets it merge, acceptance follows the landing: the
+worker ran the project gates before its merge, and acceptance verifies the
+merged revision.
+
+A merge of a change left open is learned from the operator, or read from the
+forge the next time the board is updated — never by polling. Confirm it at the
+forge, tell the session, and set the row to `working`; the session finishes its
+housekeeping and reports done.
+
+## Verifying
+
+Set the row to `checking` before anything else, then establish each of these
+from its source. The delivered revision is the change's head for ready, the
+revision that landed on the target branch for a merged done, and the recorded
+local commit for local completion.
+
+1. **Acceptance criteria and decisions.** Each row's criteria — for a stage,
+   those its prompt's scope carries — and every decision recorded for it, as
+   the operator's own words state it, are met by the cited change. This is
+   product-owner acceptance, not a second code review; the reviews belong to
+   the worker's waterfall, and the report must name their outcomes, the
+   revision each read and where each is kept; read them there. Read the review
+   roles the run resolved from its ledger: every required role has a passing
+   outcome from a reviewer independent as that profile requires. A review counts
+   only for the head it read: a review of an earlier commit is not evidence for
+   a later one, whatever the report says. For a merged change the landed tree
+   must be the reviewed head's tree; where they differ, the base moved under
+   it and nobody reviewed the result: name that under `## Needs operator` and
+   stay `checking` until the operator owns it or a review reads the landed
+   revision.
+2. **State.** The change's state at the forge, the branch it targets or
+   landed on, the delivered revision, the item's state, and the check reading
+   under the driver's
+   [remote checks](../../afk/references/publication.md#remote-checks) rule: a
+   skipped or deferred check is not a pass. For a merged change, read the
+   checks of the head that was merged, the reading its merge relied on, since
+   a check that runs only on a change never runs on the landed revision; for
+   local completion, read the run's local-completion record instead of the
+   forge.
+3. **Tests.** The project's test command — the `test` line of `.afk/config.md`,
+   which [afk-init](../../afk-init/SKILL.md) detects when it is blank — passes
+   on the delivered revision; where none is found, that is a missing
+   prerequisite under [cannot verify](#outcome), never a command of your own
+   choosing. A completed required check that actually runs that command, bound
+   by the forge to exactly that revision, is acceptable in its place; a status
+   on the change alone is not, and neither is the report's own test claim. A
+   done that follows a verified ready reuses that result only when both
+   revisions have the same tree.
+4. **Project gates.** Each gate the board's policy lists, and any the
+   project's instruction file requires at the delivered revision, passes on
+   it. A gate first found there is added to `## Policy`, passed on to every
+   live session and carried by every prompt issued after. Where a gate reports
+   what it did not evaluate, that part is unverified until it is read.
+5. **Housekeeping**, for done: what the item created is gone — its merged
+   branch and any worktree only it used — and nothing uncommitted is left
+   behind. The branch of a local completion is kept.
+
+Run the suite in a temporary detached worktree at the delivered revision, which
+you create and remove yourself. Use your own checkout only when it is clean and
+already at that revision; never in a worker's, and never by moving a checkout
+other sessions share. Follow the [quiet transcript](../SKILL.md#quiet-transcript)
+rule and retain the full output as `verify/S<n>-<revision>.log` in the epic
+directory. Establish every step that applies before answering, so one `rework`
+carries every failure.
+
+## Outcome
+
+- **Pass on done** → set `done` and tell the session `accepted`, naming the
+  revision. Record under `## Due later` what the item still owes after
+  acceptance: a check that can only be read after a release, on a date or on
+  an event.
+- **Pass on ready** → set `review`; or, under the rule above, give the `go`,
+  record it under `## Decisions` with the revision, and set `working`.
+- **Fail** → set `rework` and tell the session `rework` with the command,
+  revision and output locator. Never repair it here. On a change that has
+  already landed, the repair is a follow-up change; reverting it is the
+  operator's decision.
+- **Cannot verify** — the suite cannot run, the forge does not answer — → stay
+  `checking`, name the missing prerequisite under `## Needs operator`, and
+  never accept on the report alone.
+
+A verdict stands for the revision it names. A row in `review`, or holding a
+`go`, whose session reports another head or another target branch is verified
+again, and the `go` it held is spent.
+
+A session that holds several items is told it may close only once every item
+it holds is accepted, or held at a checkpoint the operator chose; then tell the
+operator its window can be closed when it shows the closing line. It then no
+longer counts toward the session limit.
+
+Once a change is confirmed landed, tell every live session that shares files
+with it, targets the same branch and has not landed its own change: the
+revision, the branch and the files.
+
+A blocker is cleared only when its change has both landed and been accepted.
+Issue a session's [starter prompt](sessions.md#starter-prompt) once every
+blocker of every row it holds is cleared, and move those rows to `ready` then;
+until then a row stays `blocked`, its note naming what it still waits on. When
+a session closes, stops or is lost, issue in that same turn the prompt of the
+next session that waits only on the session limit. An accepted item whose
+change has not landed leaves its dependents `blocked`; list what would land it
+under `## Needs operator`. Record follow-ups a report names under
+[handover](handover.md).

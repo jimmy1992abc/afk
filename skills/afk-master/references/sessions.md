@@ -1,0 +1,108 @@
+# Sessions
+
+Read before issuing a starter prompt, naming a session, telling a session
+something, or handling a session that went quiet.
+
+## Identity
+
+A host addresses a session by a generated code that says nothing about its
+work. Three names keep it legible:
+
+| Name | Form | Owner |
+| --- | --- | --- |
+| Session id | `S<n>`, assigned at planning, never reused in the epic. | Master. |
+| Subject | A few words covering every item the session holds. | Master. |
+| Label | `S<n>-<subject-slug>`. | Operator applies it as the session's name. |
+
+Only the operator can name a session, so the starter prompt asks for the label.
+The worker reports its actual address when it checks in, and the board pairs it
+with the session id. To the operator, always say `S<n>` with its subject, never
+a bare address.
+
+## Starter prompt
+
+A starter prompt opens one session in a fresh window, and the operator pasting
+it is what makes its lines the operator's. Issue one per planned session, only
+when that session can start: every blocker of every row it holds has landed
+and been accepted, and the session limit has room. Write it then, so it carries
+the landed state. Show it in one fenced block for pasting and save it as
+`prompts/S<n>.md`.
+
+Above the block, tell the operator the label and the model to open the session
+with. Give a command for it only when the host's own help or documentation
+confirmed that command in this session; an invented flag costs the operator a
+failed launch.
+
+```text
+/afk <items>
+
+Session: S<n> — <subject>
+Label: S<n>-<subject-slug>
+Epic: <epic-id>, board at <absolute path>
+Master: <this session's name or address>
+Model: <label from the plan>
+Scope: <item ids and titles, verbatim; for a stage of a split item, the stage's deliverable, criteria and exclusions as the operator confirmed them>. Nothing else.
+Depends on: <landed items with their revisions, or none>
+Shares files with: <sessions and the files, or none>
+Policy: <merge policy, CI mode and constraints as the operator gave them, each with its source; or unset>
+Merge word: <the master, in the operator's words with their source; or the owner; or unset>
+Project gates: <each gate the board's policy lists, with its source; or none>
+Decided: <each operator decision recorded for these items, with its id and source; or none>
+Master's suggestions: <advice that is the master's own, or none>
+Protocol: this is a master-assigned session; follow that route of the afk driver.
+```
+
+Every line reads as the operator's, so carry the operator's policy verbatim
+with its source and never add authority the operator did not state. Write
+`Merge word` as the operator gave it: `the master` only where the operator
+delegated the merge word to you, `the owner` where the operator keeps it, and
+`unset` where the operator named nobody, so the merge policy alone decides.
+Where the operator gave a line in another language, keep their words and put
+your English rendering beside them, labelled as yours. `Project gates` names
+checks and grants nothing. Anything that is your own judgment — an order of
+work, a default, a way to split the change — goes under `Master's suggestions`
+and nowhere else.
+
+Never edit a prompt once shown. When the policy, the gates, the merge word or
+a session's scope change before its session checks in, issue the prompt again
+and tell the operator to discard the earlier one. For a live session, tell it
+a change that narrows — fewer items, a stricter policy, the merge word taken
+back, a further gate. Outside the operator's answer to a question the session
+asked, a change that would widen its scope, loosen its policy, lift a stop or
+give you the merge word is never yours to send: list under `## Needs operator`
+the words the operator should say in that window.
+
+## Talking to a session
+
+Use the host's cross-session messages. One purpose a message, its first line
+led by `[S<n> <subject>]`, because a recipient's operator may see only that
+line. What a worker hears from you:
+
+- an answer to its question, under [decisions](decisions.md);
+- `go` for one verified revision, where the merge word was delegated to you;
+- that the owner merged its change, so its housekeeping can run;
+- that a change touching its shared files landed, with the revision, the
+  branch and the files;
+- a project gate found after its prompt was issued, with its source;
+- `rework`, with the failing evidence;
+- `accepted`, and once every item it holds is accepted, that it may close;
+- that the operator stopped or narrowed its work, with the operator's words.
+
+Send no acknowledgements. Where a session cannot be reached — its host has no
+messaging, or the host reports a send held, refused or expired — list under
+`## Needs operator` what the operator must carry to that window. Never resend
+a held message: the host delivers it once approved.
+
+## A lost session
+
+A session is `lost` when the operator says its window is gone, or when it has
+gone quiet with work unfinished and did not answer one message asking where it
+stands. A session that only waits on someone else is not lost. Record what was
+last known, and never take over its run, its branch or its worktree.
+
+It takes up its work again only on the operator's word: in its own window while
+that is open, otherwise in a fresh one given its starter prompt reissued from
+the board as it is now, which resumes the run under the driver's
+[continuity](../../afk/references/continuity.md) rules. Offer the fresh window
+only once the operator confirms the old one is closed: two windows must never
+drive one run.

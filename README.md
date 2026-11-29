@@ -18,6 +18,13 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.3.0
+
+- **Master session:** `afk-master` coordinates a set of work items across separate worker sessions — session plan with model labels, a progress board, starter prompts, decision briefs, verified completion and a handover list for the next master. Sessions talk through the host's own cross-session messages; the skill covers how each session runs and what you are shown. The master speaks your language; workers work in English. See the [operator guide](docs/master-session.md).
+
+No new configuration keys or state migration are required. A run whose kickoff
+names no master is unchanged.
+
 ## What's new in 1.2.0
 
 - **Review defaults:** Codex uses `gpt-6.1-sol` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
@@ -95,6 +102,7 @@ in the pipeline is plain git.
 | Skill | Purpose |
 |-------|---------|
 | `afk` | Runs the full autonomous waterfall for an operator-provided scope. |
+| `afk-master` | Coordinates a set of work items across separate worker sessions as the product owner; never implements. |
 | `afk-init` | Bootstraps `.afk/` for a repository — auto-run when it is missing; detects commands and records the plugin root. |
 | `afk-spec-planner` | Turns an issue into a reviewable implementation plan. |
 | `afk-implementation-pilot` | Implements an approved plan and self-reviews it. |
@@ -370,12 +378,18 @@ The consuming repository may contain a local, gitignored `.afk/` directory:
     <run-id>/
       ledger.md
       PR#<n>-<title>.md
+  epics/
+    <epic-id>/
+      board.md
+      prompts/
 ```
 
 Each run owns one `runs/<run-id>/` directory — its ledger and its final reports
 together. Runs never share a path, so concurrent runs in one repository cannot
 overwrite each other. `.afk/` lives in the main working tree, so a run spanning
 several linked worktrees keeps one ledger and stays visible to other runs.
+A master session's board lives under `epics/`, apart from `runs/`, so it is
+never read as a run by the sessions doing its work.
 
 All fields in `.afk/config.md` are optional. Blank or absent values resolve to
 safe defaults or auto-detected commands.
@@ -574,6 +588,7 @@ itself.
 /afk-spec-planner issue 123
 /afk-implementation-pilot
 /afk issue 123
+/afk-master issues 101 102 103 for today
 /afk-internal-review PR 456
 /afk-codex-review
 /afk-claude-review
