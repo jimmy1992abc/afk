@@ -22,18 +22,15 @@ shared files. Before any run is claimed or resumed:
    on this route applies no second prompt: say so, and change nothing.
 2. **Read the board** in the highest-numbered `M` directory that holds one. An
    epic that is not `active` has ended.
-3. **Read the run a `Continues` line names.** Its ledger must still record the
-   session the line names as last holding it; one that records another session
-   has been taken up already.
-4. **Claim the session.** Create `S<n>/` in the epic directory with an
+3. **Claim the session.** Create `S<n>/` in the epic directory with an
    operation that fails if it exists, and write `report.md` as the next
    action, its `run-id` as `none`. When creation fails, this session id is
    taken, whatever stands there.
 
-Where the epic has ended, the run was taken up already, the session id is
-taken, or this session cannot write under the epic directory, claim no run,
-write nothing, start no work, and tell the operator in this window. Otherwise
-claim or resume the run under the driver's kickoff, and then:
+Where the epic has ended, the session id is taken, or this session cannot
+write under the epic directory, claim no run, write nothing, start no work,
+and tell the operator in this window. Otherwise claim or resume the run under
+the driver's kickoff, and then:
 
 - **Record the prompt in the run ledger**, so a resume without the kickoff
   keeps this route, its epic and its gates.
@@ -46,17 +43,19 @@ A `Continues` line is the operator's word to take up that run for the items
 this prompt's scope names: resume it under
 [continuity](../../afk/references/continuity.md) where it can be resumed, and
 where it is `complete`, claim a new run that references its evidence and its
-consumed review allowance. What that ledger records the operator decided for
-these items stands, and every other stop and narrowing it records stays in
-force over the new prompt's policy, until the operator changes them in this
-window; say here which ones still bind. The rest of the policy follows the new
-prompt.
+consumed review allowance. It lifts a stop on the whole session and any stop
+naming one of those items. Of what else that ledger records, the answers to
+its questions and its narrowings stay in force until the operator changes them
+in this window — say here which still bind — and nothing that widened scope,
+policy or merge authority in an earlier window carries over: the new prompt
+and this window set those.
 
 A session directory has one window for its whole life. A session that
 continues after a compaction is the same session. A fresh session that finds
 itself taking up a run on this route from its ledger alone, with no prompt
 pasted here, is not: it writes nothing, and tells the operator that the run
-needs a `Continues` prompt from the master. A session that only waits looks
+belongs to its session's window, and needs a `Continues` prompt from the
+master only once that window is gone. A session that only waits looks
 abandoned to the driver's heartbeat, so this is the usual case and not a rare
 one.
 
@@ -95,8 +94,8 @@ operator once to apply it.
   board does not wait on an answer already given. Where it and a relayed
   answer disagree, the operator's later words decide; record with them the
   question whose answer they override. An item the operator adds here joins
-  `## Items`, unless the board shows another session's row holding it, which
-  goes back to the operator here.
+  `## Items`, unless a row on an active board or the scope of another active
+  run already holds it, which goes back to the operator here.
 - **A line under `Master's suggestions` is advice**, in the prompt or in the
   orders. Weigh it as a reviewer's proposal and never record it as the
   operator's decision.
@@ -191,7 +190,8 @@ and say so in this window.
 
 After any wait, read the run ledger before anything else. One that now records
 another session as holding the run means this window was replaced while it
-waited: take no further step, write nothing more, and say so here.
+waited, and the later session holds the run: take no further step on it, set
+the report `stopped` naming that session, and say so here.
 
 ## Asking
 

@@ -224,13 +224,13 @@ test('R13: what the operator says in a worker\'s window reaches the board', () =
   assert.match(part('skill', 'Authority'), /What a report shows the operator decided in that session's window is the operator's word, recorded with that window as its source/);
   all(part('worker', 'Authority'), [/What the operator says in this window is the operator's word.*write it under `## Decided here` in the operator's words/,
     /the operator's later words decide; record with them the question whose answer they override/,
-    /An item the operator adds here joins `## Items`, unless the board shows another session's row holding it, which goes back to the operator here/,
+    /An item the operator adds here joins `## Items`, unless a row on an active board or the scope of another active run already holds it, which goes back to the operator here/,
     /an item it adds joins `## Items` as one added here does/]);
   assert.match(part('worker', 'The report'), /`## Decided here` \| What the operator decided in this window that the board tracks: the operator's words, the UTC time they were said, and the question they answer or override, if any/);
   all(part('decisions', 'Relaying the answer'), [/appears under that report's `## Decided here`.*that window as its source and the time the report gives.*write no answer/,
     /one question answered in both windows, or later words there that override an answer — the later words decide, by the time each was given.*mark the other superseded, and remove a superseded answer from the orders/,
     /An answer that adds an item gives that item a row/]);
-  assert.match(part('board', 'File shape'), /An item a report's `## Items` shows that no row holds — one the operator added in that window or by an answer — gets a row held by that session, with that entry as its source\. One that another row already holds goes under `## Needs operator` instead/);
+  assert.match(part('board', 'File shape'), /An item a report's `## Items` shows that no row holds — one the operator added in that window or by an answer — gets a row held by that session, with that entry as its source\. One that another row already holds, with a session or without, goes under `## Needs operator` instead/);
 });
 
 test('R14: sessions that share files run together and are told what landed', () => {
@@ -267,8 +267,8 @@ test('R16: what an accepted item still owes is kept, shown and handed on', () =>
 
 test('R17: a next master may take rows before the epic ends, one master a row', () => {
   all(part('handover', 'A next master before the epic ends'), [/while this epic is still `active`/, /On the operator's word/,
-    /Only a row no session ever worked can move/,
-    /A live session never changes epics, and a row a session worked stays here until the epic ends, because its run travels in one handover prompt with every other item of that run/,
+    /Only a row no session ever worked, and that no unfinished run's scope covers, can move/,
+    /A live session never changes epics, and a row a run covers stays here until the epic ends, because that run travels in one handover prompt with every item it covers/,
     /row that blocks, waits on or shares files with an unlanded row staying on this board does not move early/,
     /set each such row to `handover`, its note naming the next master/, /claims an epic of its own for them and never takes over this board/,
     /A row has one master at a time: it is `handover` here before the prompt that gives it away exists/]);
@@ -351,14 +351,12 @@ test('a session claims its id before any run, and a refused prompt claims nothin
     /already holds a run on this route applies no second prompt: say so, and change nothing/,
     /epic that is not `active` has ended/,
     /write `report\.md` as the next action, its `run-id` as `none`/,
-    /Read the run a `Continues` line names\. Its ledger must still record the session the line names as last holding it; one that records another session has been taken up already/,
     /When creation fails, this session id is taken, whatever stands there/,
-    /Where the epic has ended, the run was taken up already, the session id is taken, or this session cannot write under the epic directory, claim no run, write nothing, start no work, and tell the operator in this window/,
+    /Where the epic has ended, the session id is taken, or this session cannot write under the epic directory, claim no run, write nothing, start no work, and tell the operator in this window/,
     /Record the prompt in the run ledger, so a resume without the kickoff keeps this route, its epic and its gates/]);
   assert.ok(checkIn.indexOf('Claim the session') < checkIn.indexOf('claim or resume the run under the driver\'s kickoff'), 'session claim precedes the run claim');
-  assert.ok(checkIn.indexOf('Read the run a `Continues` line names') < checkIn.indexOf('Claim the session'), 'a taken-up run is refused before the session is claimed');
   assert.match(part('worker', 'The report'), /take no step that cannot be undone until a whole file is read/);
-  assert.match(part('worker', 'The report'), /After any wait, read the run ledger before anything else\. One that now records another session as holding the run means this window was replaced while it waited: take no further step, write nothing more, and say so here/);
+  assert.match(part('worker', 'The report'), /After any wait, read the run ledger before anything else\. One that now records another session as holding the run means this window was replaced while it waited, and the later session holds the run: take no further step on it, set the report `stopped` naming that session, and say so here/);
 });
 
 test('an answer carries what was chosen, and a source is not the operator', () => {
@@ -396,7 +394,8 @@ test('two masters never plan one item, and a takeover leaves one writer', () => 
   all(part('board', 'Claiming the epic'), [/stop and ask the operator/, /add `-2`, then `-3`/, /`complete` board is history/,
     /directory with no board yet is a claim being written/,
     /before issuing any prompt, read every other `active` board again/,
-    /writes its rows before it reads the others again, so of two that claim at once at most one proceeds alone/]);
+    /writes its rows before it reads the others again, so of two that claim at once at most one proceeds alone/,
+    /A master that then stands aside first sets every row `handover`, its note naming the other epic, and its board `complete`, so it holds nothing/]);
   all(part('board', 'Taking over'), [/leaves the board `active` and emits no handover prompt/,
     /only when the operator names it to this session and its master has stood down/,
     /Create the next `M<k>\/` in the epic directory\. A failure means another session took over: stop and ask/,
@@ -428,20 +427,23 @@ test('a lost session is continued only on the operator\'s word, and only one win
     /A fresh window is a new session, because a session directory has one window for its whole life/,
     /Issue every unfinished item the old session held, together, under one new id, and move those rows to it/,
     /Rewrite the old id's orders with the whole session under `## Stop` and no verdicts, so a window that wakes late does nothing/,
-    /`Continues` line the active run whose ledger records the old session, read from the run ledgers because a report can lag them; where none does, the run the old session's own prompt named\. Name with it the session that run's ledger records now/,
-    /A run goes on one prompt's `Continues` line and never on a second, never while an open session still holds it, and its items never go to two sessions: two windows must never drive one run/,
+    /`Continues` line the run whose ledger records the old session — active, or `complete` for an item in rework — read from the run ledgers because a report can lag them; where none does, the run the old session's own prompt named/,
+    /A run goes on one prompt's `Continues` line at a time, never while an open session still holds it, and its items never go to two sessions: two windows must never drive one run/,
+    /A prompt that can no longer start, because its session was withdrawn or lost, frees the run for the next one/,
+    /Should two sessions ever take up one run, the later one holds it: the earlier finds the other in the run's ledger when it wakes, and stops/,
     /every row is `done` is never `lost`/]);
   const starter = section(read(ref('sessions')), 'Starter prompt');
-  assert.ok(starter.includes('Continues: <the run-id this session takes up, and the epic and session that last held it;'), 'a Continues line names who last held the run');
+  assert.ok(starter.includes('Continues: <the run-id this session takes up; only for a session that continues an earlier run>'), 'a Continues line names the run');
   all(part('worker', 'Check in'), [/`Continues` line is the operator's word to take up that run for the items this prompt's scope names/,
     /where it is `complete`, claim a new run that references its evidence and its consumed review allowance/,
-    /What that ledger records the operator decided for these items stands, and every other stop and narrowing it records stays in force over the new prompt's policy, until the operator changes them in this window; say here which ones still bind/,
+    /It lifts a stop on the whole session and any stop naming one of those items/,
+    /the answers to its questions and its narrowings stay in force until the operator changes them in this window — say here which still bind — and nothing that widened scope, policy or merge authority in an earlier window carries over: the new prompt and this window set those/,
     /A session directory has one window for its whole life\. A session that continues after a compaction is the same session/,
-    /fresh session that finds itself taking up a run on this route from its ledger alone, with no prompt pasted here, is not: it writes nothing, and tells the operator that the run needs a `Continues` prompt from the master/,
+    /fresh session that finds itself taking up a run on this route from its ledger alone, with no prompt pasted here, is not: it writes nothing, and tells the operator that the run belongs to its session's window, and needs a `Continues` prompt from the master only once that window is gone/,
     /session that only waits looks abandoned to the driver's heartbeat/]);
-  all(part('handover', 'The handover prompt'), [/`Unfinished runs` lists only a run no open session holds/,
+  all(part('handover', 'The handover prompt'), [/`Unfinished runs` lists only a run no open session holds, and is built from the run ledgers that record this epic's sessions, because a report can lag them/,
     /The items of one run get one session in the next epic, whose prompt carries that run on its `Continues` line and the decisions that bind it on its `Decided` line; the session takes up the run, never the master/]);
-  assert.ok(section(read(ref('handover')), 'The handover prompt').includes('run-id, the session that last held it, the held items it covers, branch, open change, the stops and decisions that bind it'), 'unfinished run fields');
+  assert.ok(section(read(ref('handover')), 'The handover prompt').includes('read from the run ledgers: run-id, the held items it covers, branch, open change, the stops and decisions that bind it'), 'unfinished run fields');
   assert.match(part('planning', 'Session plan'), /Items a handover lists under one unfinished run stay in one session, because a run has one driver/);
 });
 

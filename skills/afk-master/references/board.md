@@ -51,7 +51,9 @@ stopped mid-write: act on nothing in it and list it under `## Needs operator`.
 4. After writing the board and before issuing any prompt, read every other
    `active` board again. One that holds one of your items under step 2 → stop
    and ask the operator. Each master writes its rows before it reads the
-   others again, so of two that claim at once at most one proceeds alone.
+   others again, so of two that claim at once at most one proceeds alone. A
+   master that then stands aside first sets every row `handover`, its note
+   naming the other epic, and its board `complete`, so it holds nothing.
 
 ## Taking over
 
@@ -112,7 +114,8 @@ A session's run, worktree and revisions are read from its report, never copied
 here, so the board cannot disagree with them. An item a report's `## Items`
 shows that no row holds — one the operator added in that window or by an
 answer — gets a row held by that session, with that entry as its source. One
-that another row already holds goes under `## Needs operator` instead.
+that another row already holds, with a session or without, goes under
+`## Needs operator` instead.
 
 `## Items` columns:
 

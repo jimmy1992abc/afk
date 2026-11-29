@@ -43,7 +43,7 @@ will plan it.
 /afk-master
 
 Items: <each held item, with its one-line reason for being held>
-Unfinished runs: <each run a closed or lost session left unfinished: run-id, the session that last held it, the held items it covers, branch, open change, the stops and decisions that bind it; or none>
+Unfinished runs: <each run a closed or lost session left unfinished, read from the run ledgers: run-id, the held items it covers, branch, open change, the stops and decisions that bind it; or none>
 Order: <known dependencies between them, and on changes not yet landed; or none known>
 Sizing: <what planning already learned about each>
 Open decisions: <unanswered decisions with their ids, or none>
@@ -62,7 +62,9 @@ line with the operator before recording it. A merge word the operator
 delegated to this master is not the next master's: the operator restates it
 there before any prompt names that master as giving it.
 
-`Unfinished runs` lists only a run no open session holds. The items of one
+`Unfinished runs` lists only a run no open session holds, and is built from
+the run ledgers that record this epic's sessions, because a report can lag
+them. The items of one
 run get one session in the next epic, whose prompt carries that run on its
 `Continues` line and the decisions that bind it on its `Decided` line; the
 session takes up the run, never the master. With no `handover` row left to
@@ -71,11 +73,12 @@ pass on and nothing due later there is no prompt; say so in the final post.
 ## A next master before the epic ends
 
 The operator may start the next master while this epic is still `active` and
-give it rows. Only a row no session ever worked can move: a `blocked` row, a
-`ready` row once its session is [withdrawn](sessions.md#withdrawing-a-session),
-or a held row that never started. A live session never changes epics, and a
-row a session worked stays here until the epic ends, because its run travels
-in one handover prompt with every other item of that run.
+give it rows. Only a row no session ever worked, and that no unfinished run's
+scope covers, can move: a `blocked` row, a `ready` row once its session is
+[withdrawn](sessions.md#withdrawing-a-session), or a held row that never
+started. A live session never changes epics, and a row a run covers stays here
+until the epic ends, because that run travels in one handover prompt with
+every item it covers.
 
 A row that blocks, waits on or shares files with an unlanded row staying on
 this board does not move early: neither master is woken by a landing on the

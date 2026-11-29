@@ -171,13 +171,15 @@ that last held it; the old directory stays as history. An earlier draft let a
 fresh window inherit a session directory when its prompt named the same run,
 which is a change of writer with no claim: the same prompt pasted twice put two
 windows on one run. With a new id, a second paste fails the directory claim. A
-run is taken up once: its ledger must still record the session the prompt
-names, a run goes on one prompt's `Continues` line, and items that share a run
-go to one session. The run to continue is read from the run ledgers, because a
-report can lag them. A window that waited while it was replaced finds another
-session in its run's ledger and a full stop in its orders, and does nothing. A
-fresh session that reaches a run from its ledger alone, with no prompt, is
-never that session and asks for one.
+run goes on one prompt's `Continues` line at a time, and items that share a
+run go to one session. The run to continue is read from the run ledgers,
+because a report can lag them. Should two sessions take up one run all the
+same, the later one holds it: a window that waited while it was replaced finds
+the other session in its run's ledger and a full stop in its orders, and does
+nothing. A draft that also had the new session check who had last held the run
+produced a refusal with no exit whenever that record lagged, and was dropped
+for this one rule. A fresh session that reaches a run from its ledger alone,
+with no prompt, is never that session and writes nothing.
 
 **A live session never changes epics, and unfinished work moves once.** An
 early next master takes only rows no session ever worked. A row a session
@@ -322,7 +324,7 @@ beside the rendering, and where the two differ the operator's words decide.
 | A replaced master writes nothing anyone reads | board → Taking over, Keeping it current | two masters never plan one item |
 | A prompt nobody opened is retired by claiming its session | sessions → Withdrawing a session; worker → Check in | a session that nobody opened is withdrawn |
 | A session directory has one window for its whole life; a new window is a new session id | sessions → A lost or stopped session; worker → Check in | a lost session is continued only on the operator's word |
-| One window drives a run: it is taken up once, from one `Continues` line, and a replaced window stops | sessions → A lost or stopped session; worker → Check in, The report; handover; planning | a lost session is continued only on the operator's word; a session claims its id before any run |
+| One window drives a run: it goes on one `Continues` line at a time, the later session holds it, and a replaced window stops | sessions → A lost or stopped session; worker → Check in, The report; handover; planning | a lost session is continued only on the operator's word; a session claims its id before any run |
 | A half-written orders file bars every step that cannot be undone | worker → The report | a session claims its id before any run |
 | A worker keeps this route across a resume and across a new run for rework | worker → Check in, Finishing; driver route | a session claims its id; a worker run fits the driver |
 | A session holding several items reports each, does not rotate between them, and ends its run at the last | worker → Finishing; acceptance → Outcome | a worker run fits the driver |
@@ -484,6 +486,14 @@ prompt, the run to continue is read from the run ledgers, and a replaced
 session's orders are rewritten as a full stop. One rule replaces the list of
 events that needed a nudge: a session that stops making progress by itself
 says so first.
+
+A fourth reading found the merge and authority property sound again and eight
+narrower gaps, six of them in the bookkeeping added around continuing a run.
+That bookkeeping is removed for one conflict rule — the later session holds
+the run and the earlier stops when it wakes — and a `Continues` line now says
+plainly what it lifts and what does not carry over from an earlier window.
+Across the four readings the counts were 25, 14, 11 and 8, and no finding of
+the last reading has been read again by anyone but its author.
 
 This delivery is still not validated against a live epic run with the skill.
 That validation is the acceptance step named in the issue, and its findings

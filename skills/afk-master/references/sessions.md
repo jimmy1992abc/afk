@@ -51,7 +51,7 @@ Merge word: <master <epic-id>/M<k>, in the operator's words with their source; o
 Project gates: <each gate the board's policy lists, with its source; or none>
 Decided: <each operator decision recorded for these items that binds the session, with its id and source; or none>
 Master's suggestions: <advice that is the master's own, or none>
-Continues: <the run-id this session takes up, and the epic and session that last held it; only for a session that continues an earlier run>
+Continues: <the run-id this session takes up; only for a session that continues an earlier run>
 Protocol: this is a master-assigned session; follow that route of the afk driver.
 ```
 
@@ -177,15 +177,18 @@ life:
   id, and move those rows to it.
 - Rewrite the old id's orders with the whole session under `## Stop` and no
   verdicts, so a window that wakes late does nothing.
-- Put on the new prompt's `Continues` line the active run whose ledger records
-  the old session, read from the run ledgers because a report can lag them;
-  where none does, the run the old session's own prompt named. Name with it
-  the session that run's ledger records now. With no such run, the prompt
-  carries no such line.
+- Put on the new prompt's `Continues` line the run whose ledger records the
+  old session — active, or `complete` for an item in rework — read from the
+  run ledgers because a report can lag them; where none does, the run the old
+  session's own prompt named. With no such run, the prompt carries no such
+  line.
 
-A run goes on one prompt's `Continues` line and never on a second, never while
-an open session still holds it, and its items never go to two sessions: two
-windows must never drive one run.
+A run goes on one prompt's `Continues` line at a time, never while an open
+session still holds it, and its items never go to two sessions: two windows
+must never drive one run. A prompt that can no longer start, because its
+session was withdrawn or lost, frees the run for the next one. Should two
+sessions ever take up one run, the later one holds it: the earlier finds the
+other in the run's ledger when it wakes, and stops.
 
 A session whose every row is `done` is never `lost`: confirm with the operator
 that its window is closed.
