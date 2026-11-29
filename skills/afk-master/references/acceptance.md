@@ -41,7 +41,9 @@ local commit for local completion.
    the operator's own words state it, are met by the cited change. This is
    product-owner acceptance, not a second code review; the reviews belong to
    the worker's waterfall, and the report must name their outcomes, the
-   revision each read and where each is kept; read them there. A review counts
+   revision each read and where each is kept; read them there. Read the review
+   roles the run resolved from its ledger: every required role has a passing
+   outcome from a reviewer independent as that profile requires. A review counts
    only for the head it read: a review of an earlier commit is not evidence for
    a later one, whatever the report says. For a merged change the landed tree
    must be the reviewed head's tree; where they differ, the base moved under

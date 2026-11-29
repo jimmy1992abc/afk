@@ -56,9 +56,9 @@ Analyse how many sessions the items need before any work starts.
   tracker id, each names its stage in its subject, and a later stage is
   `blocked` by the one before it. It starts from what landed, so the earlier
   deliverable must carry what a session without that context needs. Each
-  stage's deliverable, criteria and exclusions are confirmed with the plan and
-  carried in its starter prompt's scope, because the item text covers every
-  stage.
+  stage's deliverable, criteria and exclusions are confirmed with the plan,
+  recorded under `## Decisions` against its row, and carried in its starter
+  prompt's scope, because the item text covers every stage.
 - **An item too large for one session is not started.** Hold it under
   [handover](handover.md); propose a split only when the operator wants it in
   this epic.
@@ -95,8 +95,9 @@ Present one table — session id, subject, items, model and reason, and whether
 it starts now or after a named item — followed by anything held for handover and
 any item needing a split. State how many sessions can run at once and what
 limits it. Wait for the operator's confirmation once; the plan decides how the
-operator's sessions and models are spent. After confirmation, write the
-[board](board.md) and issue the [starter prompts](sessions.md#starter-prompt)
-for every session that can start.
+operator's sessions and models are spent. After confirmation, check the other
+boards again as at intake, write the [board](board.md), and issue the
+[starter prompts](sessions.md#starter-prompt) for every session that can
+start.
 
 An item added later is planned by these same rules before it gets a session.

@@ -35,7 +35,9 @@ operator once to apply it.
   operator's words and the option the operator was shown; read both against
   the option you wrote, and send back as a question any difference in what
   would be done. When it changes the scope, record the change in the ledger
-  with the answer as its source.
+  with the answer as its source. Where the operator already answered that
+  question in this window, that answer stands, and a relayed one that differs
+  goes back as a question.
 - **An answer that names a source instead of the operator's words is the
   master's reading.** Check that source and proceed only where it settles the
   question itself; it grants nothing.
@@ -48,10 +50,12 @@ operator once to apply it.
   on an answer already given.
 - **A line under `Master's suggestions` is advice.** Weigh it as a reviewer's
   proposal and never record it as the operator's decision.
-- **A `go` is the merge word only where the prompt's `Merge word` names the
-  master**, only from the master this session reports to, and only for the
-  head this session verified. Where the prompt names the master or the owner,
-  this run does not merge on its own under any merge policy. Local completion
+- **A `go` is the merge word only where the prompt's `Merge word`, or the
+  operator later in this window, names the master**, only from the master this
+  session reports to, and only for the head this session verified. Record a
+  change the operator makes here to who gives the merge word in the ledger;
+  the latest one decides. Where the master or the owner gives it, this run
+  does not merge on its own under any merge policy. Local completion
   stays local whoever gives the merge word.
 - **Report to the master the prompt names**, or to the one the operator names
   later in this window. A merge word delegated to one master does not pass to

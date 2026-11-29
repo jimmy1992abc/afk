@@ -67,9 +67,10 @@ Never edit a prompt once shown. When the policy, the gates, the merge word or
 a session's scope change before its session checks in, issue the prompt again
 and tell the operator to discard the earlier one. For a live session, tell it
 a change that narrows — fewer items, a stricter policy, the merge word taken
-back, a further gate. A change that would widen its scope, loosen its policy,
-lift a stop or give you the merge word is never yours to send: list under
-`## Needs operator` the words the operator should say in that window.
+back, a further gate. Outside the operator's answer to a question the session
+asked, a change that would widen its scope, loosen its policy, lift a stop or
+give you the merge word is never yours to send: list under `## Needs operator`
+the words the operator should say in that window.
 
 ## Talking to a session
 

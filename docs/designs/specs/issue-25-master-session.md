@@ -131,6 +131,19 @@ and the absence of a session protocol in the skill. The skill registry,
 manifests, link check, skill lint, provenance scan and the full native suite
 run on the final commit.
 
+One reference round of the independent gate read this design. Six of its
+eight findings were rule gaps and are fixed: an answer's scope change read
+against the rule for unsolicited widening, a merge word the operator delegates
+after kickoff, every required review role checked against the run's resolved
+profile, a stage's confirmed scope kept on the board, the other boards read
+again after confirmation, and a direct answer standing over a relayed one.
+Two were not taken, because each asks for transport back. A merge into a base
+that moved after verification is left to the driver's merge policy, as the
+operator chose; acceptance names a landed tree that differs from the reviewed
+one. And binding a replacement window to a run id is the `Continues`
+mechanism this design removed; the driver's own resume rules apply, and the
+master offers a fresh window only once the old one is closed.
+
 The acceptance step named in the issue — a live epic run with the skill across
 several sessions — is still to be done, and its findings belong there before
 merge.
