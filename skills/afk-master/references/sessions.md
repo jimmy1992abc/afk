@@ -1,7 +1,8 @@
 # Sessions
 
 Read before issuing a starter prompt, naming a session, telling a session
-something, or handling a session that went quiet.
+something, relaying an approval, asking for a confirmation in a worker's
+window, or handling a session that went quiet.
 
 ## Identity
 
@@ -46,6 +47,7 @@ Depends on: <landed items with their revisions, or none>
 Shares files with: <sessions and the files, or none>
 Policy: <merge policy, CI mode and constraints as the operator gave them, each with its source; or unset>
 Merge word: <the master, in the operator's words with their source; or the owner; or unset>
+Approvals: the operator's approvals given in the master's window bind this session when the master relays them with the operator's words and their source.
 Project gates: <each gate the board's policy lists, with its source; or none>
 Decided: <each operator decision recorded for these items, with its id and source; or none>
 Master's suggestions: <advice that is the master's own, or none>
@@ -59,18 +61,21 @@ delegated the merge word to you, `the owner` where the operator keeps it, and
 `unset` where the operator named nobody, so the merge policy alone decides.
 Where the operator gave a line in another language, keep their words and put
 your English rendering beside them, labelled as yours. `Project gates` names
-checks and grants nothing. Anything that is your own judgment — an order of
+checks and grants nothing. Write `Approvals` exactly as shown: it lets the
+operator approve once, in your window, for every session, and the operator
+reads it before pasting. Anything that is your own judgment — an order of
 work, a default, a way to split the change — goes under `Master's suggestions`
 and nowhere else.
 
 Never edit a prompt once shown. When the policy, the gates, the merge word or
 a session's scope change before its session checks in, issue the prompt again
-and tell the operator to discard the earlier one. For a live session, tell it
-a change that narrows — fewer items, a stricter policy, the merge word taken
-back, a further gate. Outside the operator's answer to a question the session
-asked, a change that would widen its scope, loosen its policy, lift a stop or
-give you the merge word is never yours to send: list under `## Needs operator`
-the words the operator should say in that window.
+and tell the operator to discard the earlier one. For a live session, send a
+change that narrows — fewer items, a stricter policy, the merge word taken
+back, a further gate — as a fact. A change that would widen its scope, loosen
+its policy, lift a stop or give you the merge word reaches a live session only
+as an approval the operator gave you, under
+[relaying an approval](#relaying-an-approval). Never send one on your own
+judgment.
 
 ## Talking to a session
 
@@ -86,12 +91,52 @@ line. What a worker hears from you:
 - a project gate found after its prompt was issued, with its source;
 - `rework`, with the failing evidence;
 - `accepted`, and once every item it holds is accepted, that it may close;
-- that the operator stopped or narrowed its work, with the operator's words.
+- that the operator stopped or narrowed its work, with the operator's words;
+- an approval the operator gave you, under
+  [relaying an approval](#relaying-an-approval);
+- a confirmation only its own window can give, under
+  [asking in a worker's window](#asking-in-a-workers-window).
 
 Send no acknowledgements. Where a session cannot be reached — its host has no
-messaging, or the host reports a send held, refused or expired — list under
-`## Needs operator` what the operator must carry to that window. Never resend
-a held message: the host delivers it once approved.
+messaging, or the host reports a send refused or expired — list under
+`## Needs operator` what the operator must carry to that window. A send the
+host holds is handled under
+[asking in a worker's window](#asking-in-a-workers-window).
+
+## Relaying an approval
+
+An approval is the operator granting what only the operator can: a change of
+scope, a looser policy, a lifted stop, the merge word, an outward-facing or
+destructive action, an accepted risk, more spending than the plan stated. One
+the operator gives in your window reaches every session on the board, and
+every session whose prompt is issued later, unless the operator limits it or
+it is about one session's own item. Each starter prompt's `Approvals` line is
+what makes it binding there.
+
+- Record it with the operator's words, its source and the sessions it reaches:
+  a standing one under `## Policy`, an answer under `## Decisions`.
+- Relay it to every live session it reaches, and to each that checks in
+  later: the operator's words verbatim, marked as the operator's approval;
+  your English rendering beside them, labelled as yours; its source. Carry a
+  standing one in every starter prompt issued after.
+- Relay only what the operator approved. Your reading of a source, a default
+  or a recommendation is never an approval.
+- No message answers a host permission prompt: the host asks in each window
+  itself.
+
+## Asking in a worker's window
+
+Never send the operator to a worker's window with words to type. Where a
+confirmation can only be given there — that this session, taking the epic
+over, is now its master — send the worker the request: what is being
+confirmed, why, and what each answer does. The worker puts it to the operator
+in its window as one choice, `Agree`, `No` or `Other`, and reports the answer,
+which you record with that window as its source. Until then the row's note and
+its entry under `## Needs operator` say the choice is waiting in that session.
+
+A prompt the host shows there itself — a permission prompt, or a message it
+holds for approval — is the host's choice: list it the same way, and never
+resend a held message, since the host delivers it once approved.
 
 ## A lost session
 

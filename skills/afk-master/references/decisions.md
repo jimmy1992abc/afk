@@ -72,8 +72,10 @@ outcome, source and time under `## Decisions`.
 - The row returns to `working` when the answer is delivered. An answer the host
   holds leaves it `decision`: the session still lacks the decision.
 - A decision answers the question that was asked; it is not a standing grant
-  for the next one, and it never moves the merge word or loosens the policy:
-  those the operator says in the session's window.
+  for the next one. Where the answer approves what only the operator can
+  grant, relay that part under
+  [relaying an approval](sessions.md#relaying-an-approval): unless it is about
+  this session's own item, it reaches every session on the board.
 - An answer the operator gave in the worker's window arrives in that worker's
   report. Record it with that window as its source, return the row to
   `working`, and relay nothing: the session already has it. Tell the operator

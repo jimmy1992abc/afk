@@ -6,9 +6,9 @@ established about one host and how.
 
 ## The arrangement
 
-- **You** work through the master session. What you type in a worker's window
-  still binds that worker, and it shows up on the board from that worker's
-  report.
+- **You** work through the master session. What you approve there reaches
+  every worker on its board. What you type in a worker's window still binds
+  that worker, and it shows up on the board from that worker's report.
 - **The master** is the product owner. It plans sessions, keeps the board,
   briefs you on decisions and verifies finished work. It writes no code.
 - **Each worker** is a developer session running `/afk` on its own items. You
@@ -21,12 +21,13 @@ established about one host and how.
 ## How the sessions talk
 
 Sessions talk through the host's own cross-session messages; the skill does not
-add a protocol on top. Each message is a report or a relay, never an
-instruction: scope, policy and the merge word come only from a prompt you
-pasted or from what you say in a window. When a message cannot be delivered —
-a host without messaging, or a send held for approval — the master lists what
-you must carry to which window, and a worker prints the message for you to
-carry back.
+add a protocol on top. Each message is a report or a relay. Scope, policy and
+the merge word come only from you: a prompt you pasted, what you say in a
+window, or an approval you gave the master, which it relays to its workers.
+Each starter prompt says so in its `Approvals` line, so you see it before you
+paste. When a message cannot be delivered — a host without messaging, or a
+send refused or expired — the master lists what you must carry to which
+window, and a worker prints the message for you to carry back.
 
 ## A cycle
 
@@ -67,22 +68,42 @@ structural finding always waits for you.
 ## What only you can change
 
 A worker takes its scope, its merge policy and the merge word from the prompt
-you pasted and from what you say in its window. The master can answer a
-worker's question with your decision, narrow what a worker does, and stop it.
-It cannot widen a worker's scope, loosen its policy, lift a stop or hand
-itself the merge word. For those the master gives you the exact words to say
-in that worker's window.
+you pasted, from what you say in its window, and from what you approve in the
+master's window. Approve once in the master: widening a worker's scope,
+loosening its policy, lifting a stop, delegating the merge word, merging a
+verified change, or authorising an outward-facing action. The master relays
+your words to every worker the approval reaches. That is every worker on the
+board, unless you limit it or it is about one worker's own item. The master
+cannot grant any of these on its own judgment.
+
+A few things stay in a worker's own window, and the master never sends you
+there with words to type:
+
+- **A confirmation only that window can give**, such as accepting a new master
+  after a takeover. The master asks the worker, and the worker shows you one
+  choice there: agree, no, or your own words.
+- **A relayed approval that disagrees with what you said in that window.** The
+  worker shows you the same choice, and until you answer it keeps to the
+  narrower of the two.
+- **A prompt the host shows there itself**, such as a permission prompt or a
+  held message. No message from another session answers one of those.
 
 The merge word is delegated to one master. If another session takes the epic
 over, changes wait for you until you delegate it again; each worker reports to
-the new master once you tell it so in its window.
+the new master once you agree to that in its window.
 
 ## Keeping the board in view
 
 The board is a file, `.afk/epics/<epic-id>/board.md`. Keep it open beside the
 conversation: it updates as the master writes it, whatever the transcript is
-doing. The master also re-posts the board at the end of any turn in which a
-status changed.
+doing. The master also re-posts it at the end of any turn in which a status
+changed. A post holds two things and nothing else:
+
+- **The task list.** Each item has its issue or PR number, its title, the
+  suggested model, a status and a brief of its session. The status is ✅ once
+  the master accepted the item, `working` once a session started it, or
+  `not started`. For an item not started, the brief says why.
+- **Your decisions.** Each decision or action waiting on you, one line each.
 
 ## Host notes: Claude Code
 
