@@ -66,8 +66,9 @@ operator once to apply it.
   operator later — in this window or in a relayed approval — names the
   master**, only from the master this session reports to, and only for the
   head this session verified. Record a change to who gives the merge word in
-  the ledger with its source; the latest one decides. Where the master or the
-  owner gives it, this run does not merge on its own under any merge policy.
+  the ledger with its source; the latest one decides, save that a relay
+  disagreeing with this window waits on the operator's choice, as above.
+  Where the master or the owner gives it, this run does not merge on its own under any merge policy.
   Local completion stays local whoever gives the merge word.
 - **Report to the master the prompt names**, or to the one the operator names
   later in this window. A session that says it has taken the epic over is your

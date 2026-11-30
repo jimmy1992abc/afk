@@ -234,7 +234,7 @@ test('R11: a merge word is given only where the operator delegated it, to this m
     /report names no deferred structural finding\. Every other verified ready waits for the owner/]);
   assert.match(part('acceptance', 'Outcome'), /A row in `review`, or holding a `go`, whose session reports another head or another target branch is verified again, and the `go` it held is spent/);
   all(part('worker', 'Authority'), [/A `go` is the merge word only where the prompt's `Merge word`, or the operator later — in this window or in a relayed approval — names the master, only from the master this session reports to, and only for the head this session verified/,
-    /Record a change to who gives the merge word in the ledger with its source; the latest one decides/,
+    /Record a change to who gives the merge word in the ledger with its source; the latest one decides, save that a relay disagreeing with this window waits on the operator's choice/,
     /Where the master or the owner gives it, this run does not merge on its own under any merge policy/,
     /A merge word delegated to one master does not pass to another unless the operator restates it — here, or to the new master, which relays it/]);
   assert.match(part('worker', 'Finishing'), /If the head or its base moved since you reported ready, do not merge.*That `go`, or that approval, is spent/);
