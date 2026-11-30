@@ -51,20 +51,22 @@ Then these sections, in order, each `- None` when empty:
 
 | Column | Content |
 | --- | --- |
-| Item | Tracker id, or `untracked` for a held proposal. Rows of a split item share the id. |
-| Subject | A few words; the same words everywhere this item is named. |
+| Item | The issue or PR id, with its PR's number added once one is opened; `untracked` for a held proposal. Rows of a split item share the id. |
+| Title | The item's title, shortened only when long; a stage adds its stage name. The same words everywhere this item is named. |
 | Session | Its session id, or `—` when none. |
-| Model | The plan's label, as `planned → reported` when the session reports another. |
+| Model | The plan's label — the suggested model — as `planned → reported` when the session reports another. |
 | Status | One value from the table below. |
 | Note | Why it is in that status, in a clause. |
 
 ## Needs operator
 
 One entry per thing only the operator can do: a session to open, a decision to
-make, a change to review or merge, words to say in a session's window, a
+make, a change to review or merge, a choice waiting in a session's window, a
 message to carry, a missing prerequisite. Each names its session by id and
-subject. Remove an entry when evidence shows it resolved, not when it was
-asked.
+subject. An entry never asks the operator to type words in another window: a
+confirmation only a worker's window can give reaches the operator there as a
+[choice](sessions.md#asking-in-a-workers-window). Remove an entry when
+evidence shows it resolved, not when it was asked.
 
 ## Status
 
@@ -103,32 +105,58 @@ ends.
 
 ## Posting the board
 
-Post the whole `## Items` table, a one-line count by status, the
-`## Needs operator` list and whatever stands under `## Due later`:
+A post is the operator's view of the board. It holds the task list and the
+operator's decisions, and nothing else: no count line and no other section.
+
+The task list has one row per `## Items` row:
+
+| Column | Shows |
+| --- | --- |
+| Item | The row's issue or PR number, with its PR once one is opened. |
+| Title | The row's title. |
+| Model | The suggested model, as the row records it. |
+| Status | ✅, `working` or `not started`, from the table below. |
+| Session | The session id and a brief of where its work stands, from the row's note; for an item not started, why. |
+
+| Shown | Board status |
+| --- | --- |
+| ✅ | `done` |
+| `working` | `working`, `decision`, `checking`, `rework`, `review`, `lost`; `handover` once a session started it |
+| `not started` | `blocked`, `ready`; `handover` before any session started it |
+
+Below the list, under a heading for the operator's decisions, put each entry
+under `## Needs operator` on one line — a decision by its id and its question —
+or `None`. What falls due later and needs the operator is already there; the
+rest travels in the final post and the handover prompt.
+
+Post it:
 
 - when the plan is confirmed;
 - at the end of any turn in which a row was added, a status changed or
   `## Needs operator` changed — once, however many reports that turn handled;
 - when the operator asks.
 
-Post it in the operator's language: translate notes and entries, and keep ids,
-subjects, fields and statuses as written, because the operator matches them
-against the workers' windows. Put it last in the message so nothing follows it.
-In a turn that only explains something, with none of those changes, do not
-post it: a board repeated without news trains the operator to skip it.
+Post it in the operator's language: translate the briefs and entries, and keep
+ids, titles, models and the shown statuses as written, because the operator
+matches them against the tracker and the workers' windows. Put it last in the
+message so nothing follows it. In a turn that only explains something, with
+none of those changes, do not post it: a board repeated without news trains
+the operator to skip it.
 
 ## Taking over
 
 A master whose context is spent leaves the board `active`. Take an `active`
 epic over only when the operator names it to this session and its master has
 stood down. Reload the board and set `master` to this session. A worker reports
-to you once the operator tells it so in its window, so list under
-`## Needs operator`, for each live session, the words to say there, and bring
-its row up to date from the report it then sends. The merge word delegated to
-the earlier master is not yours: until the operator restates it to you, and
-says so in each worker's window, every change waits for the owner. Reissue the
-starter prompt of every `ready` row, and tell the operator to discard the
-earlier one.
+to you once the operator agrees to it in that worker's window, so send each
+live session the request to put that to the operator there as a
+[choice](sessions.md#asking-in-a-workers-window), and bring its row up to date
+from the report it then sends. The merge word delegated to the earlier master
+is not yours: until the operator restates it to you, every change waits for
+the owner; once restated, relay it as an
+[approval](sessions.md#relaying-an-approval) to each session that agreed to
+report to you. Reissue the starter prompt of every `ready` row, and tell the
+operator to discard the earlier one.
 
 ## Ending the epic
 

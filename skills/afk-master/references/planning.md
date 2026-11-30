@@ -53,7 +53,7 @@ Analyse how many sessions the items need before any work starts.
 - **A split follows landed stages.** A split the operator wants — for an item
   too large for one session, or one whose stages suit different models — is
   made at a landed change: one row and one session a stage. The rows share the
-  tracker id, each names its stage in its subject, and a later stage is
+  tracker id, each names its stage in its title, and a later stage is
   `blocked` by the one before it. It starts from what landed, so the earlier
   deliverable must carry what a session without that context needs. Each
   stage's deliverable, criteria and exclusions are confirmed with the plan,

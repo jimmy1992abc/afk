@@ -24,9 +24,12 @@ Where the worker's policy lets it merge, acceptance follows the landing: the
 worker ran the project gates before its merge, and acceptance verifies the
 merged revision.
 
-A merge of a change left open is learned from the operator, or read from the
-forge the next time the board is updated — never by polling. Confirm it at the
-forge, tell the session, and set the row to `working`; the session finishes its
+The operator may also approve the merge of a change left open in your window:
+relay it under [relaying an approval](sessions.md#relaying-an-approval),
+naming the revision you verified, and set the row to `working`; the worker
+merges that head or reports ready again. A merge of a change left open is
+learned from the operator, or read from the forge the next time the board is
+updated — never by polling. Confirm it at the forge, tell the session, and set the row to `working`; the session finishes its
 housekeeping and reports done.
 
 ## Verifying
