@@ -116,7 +116,7 @@ test('#30: a board post is the task list and the operator\'s decisions, nothing 
   for (const status of STATUSES.filter((s) => s !== 'handover')) {
     assert.equal(mapped.filter((s) => s === status).length, 1, `${status} maps to one shown status`);
   }
-  all(prose(posting), [/It holds the task list and the operator's decisions, and nothing else: no count line and no other section/,
+  all(prose(posting), [/It holds the task list and the operator's section, and nothing else: no status count and no other section/,
     /The session id and a brief of where its work stands, from the row's note; for an item not started, why/,
     /each entry under `## Needs operator` on one line/]);
   const shape = section(read(ref('board')), 'File shape');
@@ -127,11 +127,62 @@ test('#30: a board post is the task list and the operator\'s decisions, nothing 
   assert.match(part('planning', 'Session plan'), /each names its stage in its title/);
 });
 
+test('#32: on a Claude host the session tiers are Fable, Opus and Sonnet', () => {
+  const labels = section(read(ref('planning')), 'Model labels');
+  assert.match(labels, /^\| Tier \| Work it suits \| Claude model \|$/m);
+  assert.deepEqual([...labels.matchAll(/^\| (Frontier|Standard|Economy) \| [^|]+ \| ([^|]+) \|$/gm)].map((m) => [m[1], m[2].trim()]),
+    [['Frontier', 'Fable'], ['Standard', 'Opus'], ['Economy', 'Sonnet']]);
+  all(prose(labels), [/On a Claude host, place the Claude family as the table's last column shows, naming the current version the host lists/,
+    /Haiku is not a session tier/, /The operator's stated preference wins over this placement and over the tier/]);
+  assert.ok(read('docs/models-and-pricing.md').includes('(../skills/afk-master/references/planning.md#model-labels)'),
+    'the models doc points to the tier placement');
+});
+
+test('#33: a starter prompt is recorded, offered at a phase point, and posted only on request', () => {
+  all(part('sessions', 'Starter prompt'), [/Record\. Save it as `prompts\/S<n>\.md` and set its rows `ready`\. Do not post it/,
+    /Offer\. At the next phase point — a session closes, a blocker lands, the operator returns — .*say in one line which sessions can be opened now, by id and subject, and ask whether the operator wants their prompts/,
+    /Post on request\. Only when the operator says yes, or asks for a session's prompt by id, post each requested prompt in its own fenced block in that message/,
+    /Regenerate it from the board first and update the saved file, so it carries the state at the time it is posted/,
+    /update the saved prompt; where it was already posted, post it again and tell the operator to discard the earlier one/]);
+  assert.match(part('acceptance', 'Outcome'), /Record a session's \[starter prompt\]\([^)]+\) once every blocker of every row it holds is cleared/);
+  assert.match(part('planning', 'Confirming the plan'), /record the \[starter prompts\]\([^)]+\) of every session that can start and offer them/);
+  assert.match(part('board', 'Posting the board'), /sessions to open, which share one line: `S<n> \(<subject>\) can be opened now`, by id and subject and never with their prompts/);
+  const text = skillText();
+  for (const phrase of ['issue in that same turn', 'Show it in one fenced block for pasting', 'its prompt is issued']) {
+    assert.ok(!text.includes(phrase), `no prompt posted unasked: ${phrase}`);
+  }
+});
+
+test('#34: live sessions are sized to the host, and a session is offered only below the cap', () => {
+  all(part('planning', 'Session limit'), [/before planning and again before offering any new session/,
+    /Read the host's total memory and its free memory or memory pressure, its core count and its load average, and count the live sessions and the test suites running at once/,
+    /Record the readings, their time and the limit chosen under `## Policy`/,
+    /Without a measured basis the cap is 3 on a 16 GB host, and fewer when each session's suite uses many workers\. The operator's stated number wins/,
+    /When the cap is reached, the load is high, or the operator says there are too many sessions, offer no new session\. Recommend instead which sessions to defer, the order in which the waiting ones open later, and which small related items you would bundle into one session/,
+    /run their full suites one at a time, a window each/]);
+  assert.match(part('sessions', 'Starter prompt'), /Offer\..*only while the live sessions are below the cap, measured then, say in one line which sessions can be opened now/);
+  assert.match(part('acceptance', 'Outcome'), /frees a place under the limit, but offer the next waiting session only below the \[cap\]\(planning\.md#session-limit\), and post its prompt only on request/);
+  assert.match(part('planning', 'Confirming the plan'), /State the \[session limit\]\(#session-limit\) and the readings it rests on/);
+  assert.match(part('board', 'File shape'), /the session limit chosen, with the readings and their time/);
+  assertRoute(section(read(ref('sessions')), 'Starter prompt'), 'planning.md#session-limit');
+});
+
+test('#35: a standing approval opens each follow-up as an Issue, and an untracked row reaches the operator by the next phase point', () => {
+  all(part('handover', 'The holding list'), [/Where `## Policy` records, with its source, the operator's standing approval to open every follow-up as an Issue, open each one directly/,
+    /Its title and body come from the worker's report and your own check against the code/,
+    /no `untracked` row waits for approval/,
+    /Otherwise draft it for the operator to approve or create, and until it is tracked hold it as an `untracked` row naming its source/,
+    /Put each `untracked` row to the operator, under `## Needs operator`, at the next \[phase point\]\([^)]+\) at the latest, instead of keeping it silently: an `untracked` row the operator has not been asked about is a defect of the board/]);
+  assert.match(part('planning', 'Intake'), /how many sessions may run at once, and a standing approval to open every follow-up as an Issue/);
+  assert.match(part('board', 'File shape'), /a standing approval to open every follow-up as an Issue/);
+  assert.match(part('board', 'Posting the board'), /when follow-ups were opened as Issues since the last post, one line naming how many and their ids/);
+});
+
 test('R1: an unstarted item always shows whether it is blocked or has no session', () => {
   const board = read(ref('board'));
   assert.deepEqual(tableKeys(section(board, 'Status')), STATUSES);
   all(prose(section(board, 'Status')), [/`blocked` \| Not started; waits on another item or on the session limit\. \| The blocking item and its session, or the limit/,
-    /`ready` \| Not started; its prompt is issued and no session has checked in\. \| That a session must be opened/,
+    /`ready` \| Not started; its prompt is saved and no session has checked in\. \| That a session must be opened/,
     /is `blocked` or `ready`, never blank/]);
   assert.match(part('planning', 'Intake'), /day or the whole cycle/);
   assert.deepEqual(tableKeys(section(board, 'File shape')), [...BOARD_FIELDS, ...BOARD_SECTIONS]);
@@ -182,14 +233,14 @@ test('R6 and R7: sessions and models are planned first, then each gets a starter
   assert.deepEqual([...section(planning, 'Model labels').matchAll(/^\| (Frontier|Standard|Economy) \|/gm)].map((m) => m[1]),
     ['Frontier', 'Standard', 'Economy']);
   all(prose(section(planning, 'Model labels')), [/only from what the operator stated or the current host lists/,
-    /show that mapping in the plan/, /reported tier is below the planned one/]);
+    /show that mapping in the plan/i, /reported tier is below the planned one/]);
   assert.match(prose(section(planning, 'Confirming the plan')), /Wait for the operator's confirmation once/);
   const starter = section(read(ref('sessions')), 'Starter prompt');
   for (const field of ['/afk <items>', 'Session:', 'Label:', 'Epic:', 'Master:', 'Model:', 'Scope:', 'Depends on:', 'Shares files with:',
     'Policy:', 'Merge word:', 'Approvals:', 'Project gates:', 'Decided:', "Master's suggestions:", 'Protocol:']) {
     assert.ok(starter.includes(field), `starter prompt field ${field}`);
   }
-  all(prose(starter), [/only when that session can start: every blocker of every row it holds has landed and been accepted, and the session limit has room/,
+  all(prose(starter), [/only when that session can start: every blocker of every row it holds has landed and been accepted, and the \[session limit\]\(planning\.md#session-limit\) has room/,
     /command for it only when the host's own help or documentation confirmed/, /never add authority the operator did not state/,
     /Never edit a prompt once shown/]);
 });

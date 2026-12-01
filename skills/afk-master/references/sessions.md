@@ -1,8 +1,8 @@
 # Sessions
 
-Read before issuing a starter prompt, naming a session, telling a session
-something, relaying an approval, asking for a confirmation in a worker's
-window, or handling a session that went quiet.
+Read before recording, offering or posting a starter prompt, naming a
+session, telling a session something, relaying an approval, asking for a
+confirmation in a worker's window, or handling a session that went quiet.
 
 ## Identity
 
@@ -23,13 +23,23 @@ a bare address.
 ## Starter prompt
 
 A starter prompt opens one session in a fresh window, and the operator pasting
-it is what makes its lines the operator's. Issue one per planned session, only
+it is what makes its lines the operator's. Write one per planned session, only
 when that session can start: every blocker of every row it holds has landed
-and been accepted, and the session limit has room. Write it then, so it carries
-the landed state. Show it in one fenced block for pasting and save it as
-`prompts/S<n>.md`.
+and been accepted, and the [session limit](planning.md#session-limit) has room.
+Then record it, offer it, and post it only on request:
 
-Above the block, tell the operator the label and the model to open the session
+- **Record.** Save it as `prompts/S<n>.md` and set its rows `ready`. Do not
+  post it.
+- **Offer.** At the next phase point — a session closes, a blocker lands, the
+  operator returns — and only while the live sessions are below the cap,
+  measured then, say in one line which sessions can be opened now, by id and
+  subject, and ask whether the operator wants their prompts.
+- **Post on request.** Only when the operator says yes, or asks for a
+  session's prompt by id, post each requested prompt in its own fenced block
+  in that message. Regenerate it from the board first and update the saved
+  file, so it carries the state at the time it is posted.
+
+Above each block, tell the operator the label and the model to open the session
 with. Give a command for it only when the host's own help or documentation
 confirmed that command in this session; an invented flag costs the operator a
 failed launch.
@@ -68,10 +78,11 @@ work, a default, a way to split the change — goes under `Master's suggestions`
 and nowhere else.
 
 Never edit a prompt once shown. When the policy, the gates, the merge word or
-a session's scope change before its session checks in, issue the prompt again
-and tell the operator to discard the earlier one. For a live session, send a
-change that narrows — fewer items, a stricter policy, the merge word taken
-back, a further gate — as a fact. A change that would widen its scope, loosen
+a session's scope change before its session checks in, update the saved
+prompt; where it was already posted, post it again and tell the operator to
+discard the earlier one. For a live session, send a change that narrows —
+fewer items, a stricter policy, the merge word taken back, a further gate — as
+a fact. A change that would widen its scope, loosen
 its policy, lift a stop or give you the merge word reaches a live session only
 as an approval the operator gave you, under
 [relaying an approval](#relaying-an-approval). Never send one on your own
@@ -89,6 +100,8 @@ line. What a worker hears from you:
 - that a change touching its shared files landed, with the revision, the
   branch and the files;
 - a project gate found after its prompt was issued, with its source;
+- that full suites take turns while the host is loaded, and when its turn
+  comes, under the [session limit](planning.md#session-limit);
 - `rework`, with the failing evidence;
 - `accepted`, and once every item it holds is accepted, that it may close;
 - that the operator stopped or narrowed its work, with the operator's words;

@@ -6,7 +6,8 @@ AFK reports provider usage where available; it does not calculate an invoice.
 ## Current selections
 
 Plugin defaults below reflect 1.2.0. Provider and pricing notes retain the
-2026-09-10 source check.
+2026-09-10 source check, except the Claude lineup and rates, refreshed on
+2026-12-01.
 
 | Role | Selection | Release decision |
 | --- | --- | --- |
@@ -24,10 +25,13 @@ quality-improvement claim for this plugin without task-level evaluations.
 [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model),
 [Codex models](https://learn.chatgpt.com/docs/models).
 
-Claude's current lineup includes Fable 5.1, Opus 5, Sonnet 5, and Haiku 4.5.
-Fable 5.1 requires Claude Code 2.1.257 or later; Opus 5 requires 2.1.219 or
-later. Full model IDs remain usable when an account or gateway does not
-support the new AFK shortcut target.
+Claude's current lineup is Fable 5.2 (`claude-fable-5-2`), Opus 5.5
+(`claude-opus-5-5`), Sonnet 5.5 (`claude-sonnet-5-5`), and Haiku 5.5
+(`claude-haiku-5-5`). Full model IDs remain usable when an account or gateway
+does not support the new AFK shortcut target. A master session places Fable,
+Opus and Sonnet on its session tiers as its
+[model labels](../skills/afk-master/references/planning.md#model-labels)
+state; Haiku is not a session tier.
 [Claude models](https://platform.claude.com/docs/en/models/overview),
 [Claude Code configuration](https://code.claude.com/docs/en/model-config).
 
@@ -52,11 +56,13 @@ subscription percentages. [OpenAI pricing](https://developers.openai.com/api/doc
 
 | Model | Uncached input | Cached input | Output |
 | --- | ---: | ---: | ---: |
-| Claude Fable 5.1 | $10.00 | See provider cache pricing | $50.00 |
-| Claude Opus 5 | $5.00 | See provider cache pricing | $25.00 |
-| Claude Sonnet 5 | $2.00 | See provider cache pricing | $10.00 |
-| Claude Haiku 4.5 | $1.00 | See provider cache pricing | $5.00 |
+| Claude Fable 5.2 | $8.00 | See provider cache pricing | $40.00 |
+| Claude Opus 5.5 | $4.00 | See provider cache pricing | $20.00 |
+| Claude Sonnet 5.5 | $2.00 | See provider cache pricing | $10.00 |
+| Claude Haiku 5.5 | $0.10 | See provider cache pricing | $0.50 |
 
+Haiku 5.5 rates apply to prompts up to 100K tokens; longer prompts are $0.50
+input and $2.50 output.
 [Claude model rates](https://platform.claude.com/docs/en/models/overview).
 
 | Model | Uncached input | Cached input | Output |

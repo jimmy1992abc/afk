@@ -40,7 +40,7 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once; and the project's own gates. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue; the session limit chosen, with the readings and their time; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
 | `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions. |
 | `## Needs operator` | What only the operator can do. |
@@ -73,7 +73,7 @@ evidence shows it resolved, not when it was asked.
 | Status | Meaning | Note must name |
 | --- | --- | --- |
 | `blocked` | Not started; waits on another item or on the session limit. | The blocking item and its session, or the limit. |
-| `ready` | Not started; its prompt is issued and no session has checked in. | That a session must be opened for it. |
+| `ready` | Not started; its prompt is saved and no session has checked in. | That a session must be opened for it. |
 | `working` | Its session checked in. | The latest reported stage. |
 | `decision` | Waits on the operator, or on an answer not yet delivered. | The decision id. |
 | `review` | Verified ready; waits on the owner's review or merge. | The change to review. |
@@ -106,7 +106,7 @@ ends.
 ## Posting the board
 
 A post is the operator's view of the board. It holds the task list and the
-operator's decisions, and nothing else: no count line and no other section.
+operator's section, and nothing else: no status count and no other section.
 
 The task list has one row per `## Items` row:
 
@@ -124,10 +124,17 @@ The task list has one row per `## Items` row:
 | `working` | `working`, `decision`, `checking`, `rework`, `review`, `lost`; `handover` once a session started it |
 | `not started` | `blocked`, `ready`; `handover` before any session started it |
 
-Below the list, under a heading for the operator's decisions, put each entry
-under `## Needs operator` on one line — a decision by its id and its question —
-or `None`. What falls due later and needs the operator is already there; the
-rest travels in the final post and the handover prompt.
+Below the list, under a heading for the operator:
+
+- each entry under `## Needs operator` on one line — a decision by its id and
+  its question — or `None`, save sessions to open, which share one line:
+  `S<n> (<subject>) can be opened now`, by id and subject and never with their
+  prompts;
+- when follow-ups were opened as Issues since the last post, one line naming
+  how many and their ids.
+
+What falls due later and needs the operator is already there; the rest travels
+in the final post and the handover prompt.
 
 Post it:
 
@@ -155,8 +162,8 @@ from the report it then sends. The merge word delegated to the earlier master
 is not yours: until the operator restates it to you, every change waits for
 the owner; once restated, relay it as an
 [approval](sessions.md#relaying-an-approval) to each session that agreed to
-report to you. Reissue the starter prompt of every `ready` row, and tell the
-operator to discard the earlier one.
+report to you. Regenerate the saved starter prompt of every `ready` row, and
+tell the operator to discard any copy posted earlier.
 
 ## Ending the epic
 
