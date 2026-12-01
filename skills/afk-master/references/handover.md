@@ -21,12 +21,25 @@ is held. The rows are the list: every board post shows them, so nothing held is
 mistaken for forgotten. Read a new item far enough to size it; the next master
 plans from that.
 
-A worker's follow-up is a proposal. Creating a tracker item is outward-facing:
-draft it for the operator to approve or create, and until it is tracked hold it
-as an `untracked` row naming its source. A held item is started in this epic
-only when the operator pulls it in, and then only after
-[planning](planning.md) it. A row given to a next master is never pulled back:
-it has a master.
+A worker's follow-up is a proposal, and creating a tracker item is
+outward-facing:
+
+- **With a standing approval.** Where `## Policy` records, with its source,
+  the operator's standing approval to open every follow-up as an Issue, open
+  each one directly. Its title and body come from the worker's report and your
+  own check against the code. It is then a held row under its new id; no
+  `untracked` row waits for approval.
+- **Otherwise** draft it for the operator to approve or create, and until it
+  is tracked hold it as an `untracked` row naming its source.
+
+Put each `untracked` row to the operator, under `## Needs operator`, at the
+next [phase point](sessions.md#starter-prompt) at the latest, instead of
+keeping it silently: an `untracked` row the operator has not been asked about
+is a defect of the board.
+
+A held item is started in this epic only when the operator pulls it in, and
+then only after [planning](planning.md) it. A row given to a next master is
+never pulled back: it has a master.
 
 ## The handover prompt
 

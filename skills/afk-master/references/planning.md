@@ -18,7 +18,8 @@ epic. Read [board](board.md) before recording the result.
    ask the operator: two masters would issue two plans for one item.
 4. **Retain the operator's policy with its source:** merge policy, who gives
    the merge word, CI mode, constraints, model preferences, how many sessions
-   may run at once. An unset value stays unset here; each worker resolves its
+   may run at once, and a standing approval to open every follow-up as an
+   Issue. An unset value stays unset here; each worker resolves its
    own defaults at kickoff. A handover prompt's `Policy last stated` is what
    the operator told another master: confirm each line with the operator
    before recording it, and never record a merge word from it.
@@ -67,19 +68,22 @@ Analyse how many sessions the items need before any work starts.
 
 Label each session with the model suited to its work, and say why in one clause.
 
-| Tier | Work it suits |
-| --- | --- |
-| Frontier | Ambiguous requirements, cross-cutting design, high blast radius, an unknown root cause. |
-| Standard | Well-specified implementation with ordinary review. |
-| Economy | Mechanical, narrow, fully specified change. |
+| Tier | Work it suits | Claude model |
+| --- | --- | --- |
+| Frontier | Ambiguous requirements, cross-cutting design, high blast radius, an unknown root cause. | Fable |
+| Standard | Well-specified implementation with ordinary review. | Opus |
+| Economy | Mechanical, narrow, fully specified change. | Sonnet |
 
 Name a concrete host and model only from what the operator stated or the
 current host lists; otherwise give the tier and say the model is the operator's
-to choose. Place the operator's models on the tiers from what the operator said
-or the host's own documentation, and show that mapping in the plan, so a wrong
-placement is corrected before it is spent. The operator's stated preference
-wins over the tier. The label names that session's implementer, so its reviewer
-independence is resolved by the worker's own kickoff, not here.
+to choose. On a Claude host, place the Claude family as the table's last column
+shows, naming the current version the host lists; Haiku is not a session tier.
+On any other host, place the operator's models on the tiers from what the
+operator said or the host's own documentation. Show that mapping in the plan,
+so a wrong placement is corrected before it is spent. The operator's stated
+preference wins over this placement and over the tier. The label names that
+session's implementer, so its reviewer independence is resolved by the
+worker's own kickoff, not here.
 
 Use each host the operator named where the work suits it. A session whose host
 cannot message this one needs the operator to carry every message both ways,
@@ -89,15 +93,37 @@ When a session reports another model than its label, record it. Tell the
 operator only when the reported tier is below the planned one: that is a
 quality decision the operator did not make.
 
+## Session limit
+
+Size the number of live sessions to the host and to the operator, before
+planning and again before offering any new session.
+
+1. **Measure.** Read the host's total memory and its free memory or memory
+   pressure, its core count and its load average, and count the live sessions
+   and the test suites running at once. A reading the host does not offer is
+   recorded as unavailable. Record the readings, their time and the limit
+   chosen under `## Policy`.
+2. **Cap.** The session limit caps live sessions at what the host can carry
+   while each runs its full suite at the same time. Without a measured basis
+   the cap is 3 on a
+   16 GB host, and fewer when each session's suite uses many workers. The
+   operator's stated number wins.
+3. **Defer.** When the cap is reached, the load is high, or the operator says
+   there are too many sessions, offer no new session. Recommend instead which
+   sessions to defer, the order in which the waiting ones open later, and which
+   small related items you would bundle into one session.
+4. **Take turns.** When the host is loaded, tell the live sessions to run
+   their full suites one at a time, a window each, instead of together.
+
 ## Confirming the plan
 
 Present one table — session id, subject, items, model and reason, and whether
 it starts now or after a named item — followed by anything held for handover and
-any item needing a split. State how many sessions can run at once and what
-limits it. Wait for the operator's confirmation once; the plan decides how the
-operator's sessions and models are spent. After confirmation, check the other
-boards again as at intake, write the [board](board.md), and issue the
-[starter prompts](sessions.md#starter-prompt) for every session that can
-start.
+any item needing a split. State the [session limit](#session-limit) and the
+readings it rests on. Wait for the operator's confirmation once; the plan
+decides how the operator's sessions and models are spent. After confirmation,
+check the other boards again as at intake, write the [board](board.md), and
+record the [starter prompts](sessions.md#starter-prompt) of every session that
+can start and offer them.
 
 An item added later is planned by these same rules before it gets a session.

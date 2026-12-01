@@ -27,7 +27,7 @@ workflow instructions, not an automatic loader.
 
 | Stage | Read before proceeding |
 | --- | --- |
-| Intake, session plan and model labels | [Planning](references/planning.md). |
+| Intake, session plan, session limit and model labels | [Planning](references/planning.md). |
 | Writing, posting or reloading the board; taking an epic over | [Board](references/board.md). |
 | Starter prompts, session identity, talking to a session, relaying an approval, a confirmation in a worker's window | [Sessions](references/sessions.md). |
 | A question or a decision from a worker | [Decisions](references/decisions.md). |

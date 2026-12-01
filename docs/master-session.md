@@ -39,11 +39,14 @@ window, and a worker prints the message for you to carry back.
 
 2. The master reads them and proposes a session plan: how many sessions, which
    items each takes, which model suits each, what starts now and what waits.
-   Confirm it once.
-3. For every session that can start, the master prints a starter prompt. Open
-   a new session, name it with the label the prompt gives, select the model,
-   and paste. Each worker creates its own worktree, so sessions run side by
-   side in one repository.
+   It sizes how many run at once to this machine's memory and load, and
+   recommends holding sessions back when there are too many. Confirm it once.
+3. For every session that can start, the master saves a starter prompt and
+   tells you in one line which sessions can be opened now. Say yes, or ask for
+   a session's prompt by its id, and the master prints it. Open a new session,
+   name it with the label the prompt gives, select the model, and paste. Each
+   worker creates its own worktree, so sessions run side by side in one
+   repository.
 4. Workers report their progress and their questions to the master. The
    master briefs you on each decision with its impact and options, and passes
    your answer on with your own words beside its translation.
@@ -54,7 +57,9 @@ window, and a worker prints the message for you to carry back.
    it gives each verified change its go and the worker merges that revision.
    On a pass the master tells the worker, and once every item it holds is
    accepted the worker posts that its window can be closed.
-6. Items that arrive mid-cycle, or that are too large, are held. At the end the
+6. Items that arrive mid-cycle, or that are too large, are held. If you tell
+   the master once to open every follow-up as an Issue, it opens each one
+   itself; otherwise it asks you about each. At the end the
    master prints a prompt that starts the next master with them and with
    whatever finished items still owe. You may start that next master earlier
    and give it rows no session has started.
@@ -104,6 +109,8 @@ changed. A post holds two things and nothing else:
   the master accepted the item, `working` once a session started it, or
   `not started`. For an item not started, the brief says why.
 - **Your decisions.** Each decision or action waiting on you, one line each.
+  The sessions you can open now share one line, and a line counts the
+  follow-ups opened as Issues since the last post.
 
 ## Host notes: Claude Code
 

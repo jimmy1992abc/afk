@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.3.2
+
+- **Master session, sized and quieter:** on a Claude host the session tiers are Fable, Opus and Sonnet. The master saves a new session's starter prompt and posts it only when you ask, after telling you which sessions can be opened now. It sizes how many sessions run at once to the machine's memory and load, and recommends deferring sessions when there are too many. If you say once that every follow-up is to be opened as an Issue, it opens them itself. See the [release notes](docs/releases/1.3.2.md).
+
 ## What's new in 1.3.1
 
 - **Master session, revised after a live epic:** what you approve in the master now reaches every worker on its board, so you approve once instead of once per window. A confirmation that only a worker's window can give appears there as a choice (agree, no, or your own words), never as words to type. Each board post is now just the task list and the decisions waiting on you. See the [release notes](docs/releases/1.3.1.md).
