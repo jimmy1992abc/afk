@@ -103,8 +103,9 @@ planning and again before offering any new session.
    and the test suites running at once. A reading the host does not offer is
    recorded as unavailable. Record the readings, their time and the limit
    chosen under `## Policy`.
-2. **Cap.** No more live sessions than the host can carry while each runs its
-   full suite at the same time. Without a measured basis the cap is 3 on a
+2. **Cap.** The session limit caps live sessions at what the host can carry
+   while each runs its full suite at the same time. Without a measured basis
+   the cap is 3 on a
    16 GB host, and fewer when each session's suite uses many workers. The
    operator's stated number wins.
 3. **Defer.** When the cap is reached, the load is high, or the operator says

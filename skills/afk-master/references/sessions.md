@@ -25,15 +25,16 @@ a bare address.
 A starter prompt opens one session in a fresh window, and the operator pasting
 it is what makes its lines the operator's. Write one per planned session, only
 when that session can start: every blocker of every row it holds has landed
-and been accepted, and the [session limit](planning.md#session-limit) has room.
-Then record it, offer it, and post it only on request:
+and been accepted, and the [session limit](planning.md#session-limit) has a
+place for it, counting each session already `ready` as holding one. Then
+record it, offer it, and post it only on request:
 
 - **Record.** Save it as `prompts/S<n>.md` and set its rows `ready`. Do not
   post it.
 - **Offer.** At the next phase point — a session closes, a blocker lands, the
-  operator returns — and only while the live sessions are below the cap,
-  measured then, say in one line which sessions can be opened now, by id and
-  subject, and ask whether the operator wants their prompts.
+  operator returns — and only while the live sessions are below the session
+  limit, measured then, say in one line which sessions can be opened now, by
+  id and subject, and ask whether the operator wants their prompts.
 - **Post on request.** Only when the operator says yes, or asks for a
   session's prompt by id, post each requested prompt in its own fenced block
   in that message. Regenerate it from the board first and update the saved
@@ -79,14 +80,13 @@ and nowhere else.
 
 Never edit a prompt once shown. When the policy, the gates, the merge word or
 a session's scope change before its session checks in, update the saved
-prompt; where it was already posted, post it again and tell the operator to
-discard the earlier one. For a live session, send a change that narrows —
-fewer items, a stricter policy, the merge word taken back, a further gate — as
-a fact. A change that would widen its scope, loosen
-its policy, lift a stop or give you the merge word reaches a live session only
-as an approval the operator gave you, under
-[relaying an approval](#relaying-an-approval). Never send one on your own
-judgment.
+prompt; where it was already posted, tell the operator to discard it and offer
+the new one. For a live session, send a change that narrows — fewer items, a
+stricter policy, the merge word taken back, a further gate — as a fact. A
+change that would widen its scope, loosen its policy, lift a stop or give you
+the merge word reaches a live session only as an approval the operator gave
+you, under [relaying an approval](#relaying-an-approval). Never send one on
+your own judgment.
 
 ## Talking to a session
 

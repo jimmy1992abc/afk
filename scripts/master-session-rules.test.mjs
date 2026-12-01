@@ -143,7 +143,7 @@ test('#33: a starter prompt is recorded, offered at a phase point, and posted on
     /Offer\. At the next phase point — a session closes, a blocker lands, the operator returns — .*say in one line which sessions can be opened now, by id and subject, and ask whether the operator wants their prompts/,
     /Post on request\. Only when the operator says yes, or asks for a session's prompt by id, post each requested prompt in its own fenced block in that message/,
     /Regenerate it from the board first and update the saved file, so it carries the state at the time it is posted/,
-    /update the saved prompt; where it was already posted, post it again and tell the operator to discard the earlier one/]);
+    /update the saved prompt; where it was already posted, tell the operator to discard it and offer the new one/]);
   assert.match(part('acceptance', 'Outcome'), /Record a session's \[starter prompt\]\([^)]+\) once every blocker of every row it holds is cleared/);
   assert.match(part('planning', 'Confirming the plan'), /record the \[starter prompts\]\([^)]+\) of every session that can start and offer them/);
   assert.match(part('board', 'Posting the board'), /sessions to open, which share one line: `S<n> \(<subject>\) can be opened now`, by id and subject and never with their prompts/);
@@ -157,11 +157,15 @@ test('#34: live sessions are sized to the host, and a session is offered only be
   all(part('planning', 'Session limit'), [/before planning and again before offering any new session/,
     /Read the host's total memory and its free memory or memory pressure, its core count and its load average, and count the live sessions and the test suites running at once/,
     /Record the readings, their time and the limit chosen under `## Policy`/,
+    /The session limit caps live sessions at what the host can carry while each runs its full suite at the same time/,
     /Without a measured basis the cap is 3 on a 16 GB host, and fewer when each session's suite uses many workers\. The operator's stated number wins/,
     /When the cap is reached, the load is high, or the operator says there are too many sessions, offer no new session\. Recommend instead which sessions to defer, the order in which the waiting ones open later, and which small related items you would bundle into one session/,
     /run their full suites one at a time, a window each/]);
-  assert.match(part('sessions', 'Starter prompt'), /Offer\..*only while the live sessions are below the cap, measured then, say in one line which sessions can be opened now/);
-  assert.match(part('acceptance', 'Outcome'), /frees a place under the limit, but offer the next waiting session only below the \[cap\]\(planning\.md#session-limit\), and post its prompt only on request/);
+  all(part('sessions', 'Starter prompt'), [/has a place for it, counting each session already `ready` as holding one/,
+    /Offer\..*only while the live sessions are below the session limit, measured then, say in one line which sessions can be opened now/]);
+  all(part('acceptance', 'Outcome'), [/is cleared and the session limit has a place for it/,
+    /frees a place under the \[session limit\]\(planning\.md#session-limit\), but the next waiting session is offered only while the live sessions are below it, measured then, and its prompt is posted only on request/]);
+  assert.ok(!/\bcap\b/.test(read(ref('acceptance')) + read(ref('sessions'))), 'outside planning the cap is called the session limit');
   assert.match(part('planning', 'Confirming the plan'), /State the \[session limit\]\(#session-limit\) and the readings it rests on/);
   assert.match(part('board', 'File shape'), /the session limit chosen, with the readings and their time/);
   assertRoute(section(read(ref('sessions')), 'Starter prompt'), 'planning.md#session-limit');
@@ -240,7 +244,7 @@ test('R6 and R7: sessions and models are planned first, then each gets a starter
     'Policy:', 'Merge word:', 'Approvals:', 'Project gates:', 'Decided:', "Master's suggestions:", 'Protocol:']) {
     assert.ok(starter.includes(field), `starter prompt field ${field}`);
   }
-  all(prose(starter), [/only when that session can start: every blocker of every row it holds has landed and been accepted, and the \[session limit\]\(planning\.md#session-limit\) has room/,
+  all(prose(starter), [/only when that session can start: every blocker of every row it holds has landed and been accepted, and the \[session limit\]\(planning\.md#session-limit\) has a place for it/,
     /command for it only when the host's own help or documentation confirmed/, /never add authority the operator did not state/,
     /Never edit a prompt once shown/]);
 });

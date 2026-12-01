@@ -119,11 +119,12 @@ revision, the branch and the files.
 
 A blocker is cleared only when its change has both landed and been accepted.
 Record a session's [starter prompt](sessions.md#starter-prompt) once every
-blocker of every row it holds is cleared and the session limit has room, and
-move those rows to `ready` then; until then a row stays `blocked`, its note
-naming what it still waits on. A session that closes, stops or is lost frees a
-place under the limit, but offer the next waiting session only below the
-[cap](planning.md#session-limit), and post its prompt only on request. An
-accepted item whose change has not landed leaves its dependents `blocked`;
+blocker of every row it holds is cleared and the session limit has a place for
+it, and move those rows to `ready` then; until then a row stays `blocked`, its
+note naming what it still waits on. A session that closes, stops or is lost
+frees a place under the [session limit](planning.md#session-limit), but the
+next waiting session is offered only while the live sessions are below it,
+measured then, and its prompt is posted only on request. An accepted item
+whose change has not landed leaves its dependents `blocked`;
 list what would land it under `## Needs operator`. Record follow-ups a report
 names under [handover](handover.md).
