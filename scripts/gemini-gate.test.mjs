@@ -62,6 +62,8 @@ if (scenario.startsWith('early-')) {
   else if (scenario === 'failed') { result({ status: 'ERROR', response: '', error: 'backend exploded', finished_reason: 'error' }); finish(1); }
   else {
     if (scenario === 'step-first') step('user_input');
+    if (scenario === 'mismatch-quota') { emit({ event: 'init', init: { model: 'claude-opus-5-5-high' } }); result({ status: 'ERROR', response: '', error: 'RESOURCE_EXHAUSTED: quota exceeded (429)', finished_reason: 'error' }); finish(1); return; }
+    if (scenario === 'bad-step-quota') { emit({ event: 'init', init: { model } }); emit({ event: 'step_update', step_update: 'checkpoint' }); result({ status: 'ERROR', response: '', error: 'quota exceeded', finished_reason: 'error' }); finish(1); return; }
     if (scenario !== 'no-init') emit({ event: 'init', init: { model: scenario === 'mismatch' ? 'claude-opus-5-5-high' : model, permission_mode: 'request-review', tools: ['read_file'] } });
     if (scenario === 'second-init') emit({ event: 'init', init: { model: 'claude-opus-5-5-high', permission_mode: 'request-review', tools: ['read_file'] } });
     if (scenario === 'blank-init') emit({ event: 'init', init: { permission_mode: 'request-review', tools: ['read_file'] } });
@@ -74,6 +76,8 @@ if (scenario.startsWith('early-')) {
     if (scenario === 'subagent') step('subagent', { tool_name: 'invoke_subagent' });
     if (scenario === 'agent-tool') step('tool', { tool_name: 'browser_subagent' });
     if (scenario === 'unknown-step') step('checkpoint');
+    if (scenario === 'unnamed-tool') step('tool');
+    if (scenario === 'blank-tool') step('tool', { tool_name: '  ' });
     step('agent_response', { text_delta: 'Looks fine.' });
     if (scenario === 'no-result') finish(0);
     else if (scenario === 'timeout') { result({ status: 'SUCCESS', response: 'partial', finished_reason: 'print_timeout' }); finish(3); }
@@ -86,6 +90,8 @@ if (scenario.startsWith('early-')) {
     else if (scenario === 'statusless-quota') { result({ response: '', error: 'quota exceeded' }); finish(1); }
     else if (scenario === 'array-response') { result({ status: 'SUCCESS', response: ['APPROVE'] }); finish(0); }
     else if (scenario === 'result-string') { emit({ event: 'result', result: 'SUCCESS' }); finish(0); }
+    else if (scenario === 'null-finished') { result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE', finished_reason: null }); finish(0); }
+    else if (scenario === 'empty-finished') { result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE', finished_reason: '' }); finish(0); }
     else { result({ status: 'SUCCESS', response: 'Looks fine.\\n\\nVerdict: APPROVE' }); finish(0); }
   }
 }
@@ -183,6 +189,8 @@ test('the stream must end with its one result, and that result must be well form
   assertError(run({ scenario: 'two-results' }), /does not end with its one result event \(2 result event\(s\)/);
   assertError(run({ scenario: 'result-string' }), /carries no result object/);
   assertError(run({ scenario: 'array-response' }), /carries no text response/);
+  assertError(run({ scenario: 'null-finished' }), /ended the turn early \(finished_reason null\)/);
+  assertError(run({ scenario: 'empty-finished' }), /ended the turn early \(finished_reason ""\)/);
   // Unavailability is read only from an explicit ERROR status, never inferred.
   assertError(run({ scenario: 'statusless-quota' }), /Gemini review failed \(status null\)/);
 });
@@ -197,6 +205,8 @@ test('delegation is refused; denied read tools are not', () => {
   assertError(run({ scenario: 'subagent' }), /delegated work \(step "subagent"/);
   assertError(run({ scenario: 'agent-tool' }), /delegated work \(step "tool", tool "browser_subagent"\)/);
   assertError(run({ scenario: 'unknown-step' }), /delegated work \(step "checkpoint"/);
+  assertError(run({ scenario: 'unnamed-tool' }), /a tool step that names no tool/);
+  assertError(run({ scenario: 'blank-tool' }), /a tool step that names no tool/);
   const denied = run({ scenario: 'denied-read' });
   assert.equal(denied.status, 0, denied.stdout + denied.stderr);
   assert.match(denied.stdout, /APPROVE/);
@@ -206,6 +216,11 @@ test('unavailability reported by agy skips, even with a nonzero exit', () => {
   assertSkip(run({ scenario: 'auth' }), /agy is not signed in/);
   assertSkip(run({ scenario: 'unknown-model' }), /not offered to this agy account — run `agy models`/);
   assertSkip(run({ scenario: 'rate-limit' }), /rate-limited or out of quota/);
+});
+
+test('a session that ran is checked whole before unavailability may skip it', () => {
+  assertError(run({ scenario: 'mismatch-quota' }), /an init event reports "claude-opus-5-5-high" instead/);
+  assertError(run({ scenario: 'bad-step-quota' }), /delegated work \(step null/);
 });
 
 test('incomplete or failed turns are errors, never verdicts', () => {

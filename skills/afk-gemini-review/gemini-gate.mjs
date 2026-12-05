@@ -47,6 +47,7 @@ import {
 import { readConfinedUtf8File } from '../../lib/gate/file-boundary.mjs';
 import { gitTry } from '../../lib/gate/git.mjs';
 import { guardFor } from '../../lib/gate/implementer.mjs';
+import { isGeminiModelId } from '../../lib/gate/model-identity.mjs';
 import { buildDesignReviewPrompt, buildReviewPrompt } from '../../lib/gate/prompt.mjs';
 import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
 import { loadReviewContext } from '../../lib/gate/review-context.mjs';
@@ -55,9 +56,6 @@ import { resolveCliBin, spawnCli, UNSAFE_SHELL_ARG } from '../../lib/gate/spawn.
 import { collectDiff, parseTarget, readDesign, validateTarget } from '../../lib/gate/target.mjs';
 
 const MODEL_DEFAULT = 'gemini-4-argon-high';
-// A versioned Gemini ID and nothing else: agy also offers claude-* and gpt-*
-// models, and a shell-unsafe character could never be carried to a shim.
-const MODEL_PATTERN = /^gemini-[A-Za-z0-9._-]*\d[A-Za-z0-9._-]*$/;
 // The step types a review was observed to produce. Delegation surfaced as
 // `subagent`; anything unobserved fails visible rather than passing as Gemini.
 const ALLOWED_STEPS = new Set(['user_input', 'agent_response', 'tool']);
@@ -115,7 +113,7 @@ if (!isDesign) {
 
 receipt.capture({ target });
 
-if (!MODEL_PATTERN.test(model)) {
+if (!isGeminiModelId(model)) {
   emitError(
     `cannot review — GEMINI_REVIEW_MODEL "${model}" is not a versioned Gemini model ID. agy also serves other families, so only a gemini-* ID with a version digit (e.g. ${MODEL_DEFAULT}) can keep this role independent. Run \`agy models\` for the IDs this account offers.`,
     1,
@@ -360,9 +358,9 @@ if (outcome && !epipe && outcome.kind !== 'nonzero') {
   emitError(`${describeChildOutcome('agy', outcome)}; no review was accepted. Transcript: ${logFile}`, 1);
 }
 
-// Only the observed stream is understood: records of the known types, ending in
-// one result. Anything else is unverifiable and stops the role before any skip,
-// so a malformed stream can neither pass nor hand the review to a fallback.
+// Only the observed stream is understood, and all of it is checked before any
+// classification, so a malformed stream can neither pass nor hand the review to
+// a fallback: records of the known types, ending in one result object.
 const plain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const KNOWN_EVENTS = new Set(['init', 'step_update', 'result']);
 const events = [];
@@ -388,6 +386,48 @@ if (results.length > 1 || (results.length && events.at(-1) !== results[0])) {
 const result = results[0]?.result;
 if (results.length && !plain(result)) {
   emitError(`agy's result event carries no result object; no review was accepted. Transcript: ${logFile}`, 1);
+}
+
+// Any record besides the result means a session ran, and it is checked whole
+// before unavailability may be read: only a startup failure is a lone result.
+// argv states what was requested; every init event states what answered, and
+// the session opens with one.
+const session = events.filter((event) => event.event !== 'result');
+const reported = session.filter((event) => event.event === 'init')
+  .map((event) => (plain(event.init) && typeof event.init.model === 'string' ? event.init.model.trim() : ''));
+const observed = [...new Set(reported.filter(Boolean))];
+const verified = session[0]?.event === 'init' && reported.every((name) => name.toLowerCase() === model.toLowerCase());
+const other = observed.find((name) => name.toLowerCase() !== model.toLowerCase());
+const verifyIdentity = () => {
+  receipt.capture({ model: {
+    observed: observed.length ? observed : null,
+    verification: verified ? 'verified' : other ? 'mismatch' : 'unavailable',
+    reason: verified ? null : 'session model is not verified',
+  } });
+  if (verified) return;
+  const detail = other ? `an init event reports "${other}" instead`
+    : !reported.length ? 'the stream carries no init event naming the session model'
+      : reported.includes('') ? 'an init event names no model'
+        : 'the stream does not open with the session\'s init event';
+  emitError(`reviewer identity unverified — requested "${model}" but ${detail}. This review is discarded rather than attributed to a model that may not have run. Transcript: ${logFile}`, 1);
+};
+// A step that does not say what ran cannot be told apart from delegation.
+const verifySteps = () => {
+  for (const event of session) {
+    if (event.event !== 'step_update') continue;
+    const step = plain(event.step_update) ? event.step_update : {};
+    const tool = typeof step.tool_name === 'string' ? step.tool_name.trim() : '';
+    if (step.step_type === 'tool' && !tool) {
+      emitError(`the reviewer ran a tool step that names no tool, so it cannot be told apart from delegation; the review is discarded. Transcript: ${logFile}`, 1);
+    }
+    if (!ALLOWED_STEPS.has(step.step_type) || (step.step_type === 'tool' && DELEGATING_TOOL.test(tool))) {
+      emitError(`the reviewer delegated work (step ${JSON.stringify(step.step_type ?? null)}${tool ? `, tool ${JSON.stringify(tool)}` : ''}); a delegated worker's model is not verified, so the review is discarded. Transcript: ${logFile}`, 1);
+    }
+  }
+};
+if (session.length) {
+  verifyIdentity();
+  verifySteps();
 }
 
 // (b) agy's own report of unavailability, read before the exit code (sign-in
@@ -418,8 +458,10 @@ if (!result) {
 if (result.status !== 'SUCCESS') {
   emitError(`Gemini review failed (status ${JSON.stringify(result.status ?? null)}): ${String(result.error || '').slice(0, 300)} Transcript: ${logFile}`, 1);
 }
-if (result.finished_reason) {
-  emitError(`Gemini ended the turn early (finished_reason ${JSON.stringify(String(result.finished_reason))}); the verdict was discarded. Transcript: ${logFile}`, 1);
+// A clean finish carries no finished_reason at all; any value, even null or
+// empty, means the turn ended early.
+if (Object.hasOwn(result, 'finished_reason')) {
+  emitError(`Gemini ended the turn early (finished_reason ${String(JSON.stringify(result.finished_reason)).slice(0, 80)}); the verdict was discarded. Transcript: ${logFile}`, 1);
 }
 if (outcome) {
   emitError(`${describeChildOutcome('agy', outcome)} after a successful result; no review was accepted. Transcript: ${logFile}`, 1);
@@ -427,34 +469,8 @@ if (outcome) {
 if (typeof result.response !== 'string') {
   emitError(`Gemini's successful result carries no text response; no review was accepted. Transcript: ${logFile}`, 1);
 }
-
-// argv states what was requested; every init event states what answered, and
-// the session opens with one.
-const reported = events.filter((event) => event.event === 'init')
-  .map((event) => (typeof event.init?.model === 'string' ? event.init.model.trim() : ''));
-const observed = [...new Set(reported.filter(Boolean))];
-const verified = events[0].event === 'init' && reported.every((name) => name.toLowerCase() === model.toLowerCase());
-const other = observed.find((name) => name.toLowerCase() !== model.toLowerCase());
-receipt.capture({ model: {
-  observed: observed.length ? observed : null,
-  verification: verified ? 'verified' : other ? 'mismatch' : 'unavailable',
-  reason: verified ? null : 'session model is not verified',
-} });
-if (!verified) {
-  const detail = other ? `an init event reports "${other}" instead`
-    : !reported.length ? 'the stream carries no init event naming the session model'
-      : reported.includes('') ? 'an init event names no model'
-        : 'the stream does not open with the session\'s init event';
-  emitError(`reviewer identity unverified — requested "${model}" but ${detail}. This review is discarded rather than attributed to a model that may not have run. Transcript: ${logFile}`, 1);
-}
-
-for (const event of events) {
-  if (event.event !== 'step_update') continue;
-  const step = event.step_update || {};
-  if (!ALLOWED_STEPS.has(step.step_type) || (step.step_type === 'tool' && DELEGATING_TOOL.test(String(step.tool_name || '')))) {
-    emitError(`the reviewer delegated work (step ${JSON.stringify(step.step_type ?? null)}${step.tool_name ? `, tool ${JSON.stringify(String(step.tool_name))}` : ''}); a delegated worker's model is not verified, so the review is discarded. Transcript: ${logFile}`, 1);
-  }
-}
+// A lone successful result names no model.
+if (!session.length) verifyIdentity();
 
 emitVerifiedReview(result.response, {
   requireVerdict: true,

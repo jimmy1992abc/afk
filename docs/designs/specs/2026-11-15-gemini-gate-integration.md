@@ -28,10 +28,15 @@
   - The stream must open with an `init` event, hold only `init`,
     `step_update` and `result` objects, and end with its one `result`. Every
     `init` event must name the requested model, not only the first. These are
-    checked before any skip, and only an explicit `ERROR` result with an error
-    text can report unavailability.
-  - A receipt verifies a Gemini identity only when every observed ID is the
-    requested one, matching the live gate.
+    checked before any skip. A session that ran (any record besides the
+    result) is checked whole, identity and steps, before unavailability is
+    read; only a lone result, a startup failure, can skip. Only an explicit
+    `ERROR` result with an error text can report unavailability.
+  - Every tool step must name its tool, and a successful result must carry a
+    text response and no `finished_reason` field at all.
+  - A receipt verifies a Gemini identity only when the requested ID is a
+    versioned `gemini-*` ID, through the validator the live gate uses, and
+    every observed ID is that ID.
   - The drift caution also covers a commit review over a dirty tree, in both
     CLI gates that use it.
 
@@ -39,10 +44,12 @@
 
 | Invariant | Enforcing code or doctrine | Pinning check |
 | --- | --- | --- |
-| Only a versioned `gemini-*` model is requested | `MODEL_PATTERN` in the Gemini gate | Gemini gate model suite |
+| Only a versioned `gemini-*` model is requested | `isGeminiModelId`, shared by the gate and the receipt checker | Gemini gate model suite; Gemini receipt regression |
 | A verdict requires every `init` event to name the requested model | Gemini gate identity check | Identity and receipt suites |
 | A stream record the gate does not recognise discards the verdict | Gemini gate record parser | Unrecognised-record suite |
 | The stream opens with `init` and ends with its one well-formed `result`, checked before any skip | Gemini gate stream structure checks | Stream-structure and identity suites |
+| A session that ran is checked whole before unavailability can skip it | Gemini gate session check | Session-before-skip suite |
+| Every tool step names its tool | Gemini gate step check | Delegation suite |
 | Content that is not valid UTF-8 never reaches the reviewer | Gemini gate strict decoding | Non-UTF-8 suite |
 | A Gemini receipt's every observed ID is the requested one | Receipt checker identity rule | Gemini receipt regression |
 | A binary change or unshowable new file never reaches the reviewer | Gemini gate diff and new-file checks | Binary-change and new-file suites |
