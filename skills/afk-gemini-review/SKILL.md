@@ -22,12 +22,15 @@ between standalone invocation and driver-managed AFK sequencing.
 
 An optional independent review by Gemini 4 Argon (`gemini-4-argon-high`)
 through the operator's signed-in Antigravity CLI (`agy`). No API key is used.
-Run it only when an explicit `.afk/config.md` `gates:` or `priority:` profile
-selects Gemini, or when the operator invokes this skill directly. Never use it
-when Gemini wrote the change or already occupies another ordered role.
+Run it only when the resolved role profile selects Gemini — an explicit
+`.afk/config.md` `gates:` or `priority:` profile, or a handoff role flag
+(`-gemini`) under [external review](../afk/references/external-review.md) — or
+when the operator invokes this skill directly. Never use it when Gemini wrote
+the change or already occupies another ordered role.
 
-Gemini receives the diff (or design document) as its one prompt turn on stdin
-and may read files in the working tree by path. Read-only is **not enforced by
+Gemini receives the diff (or design document), and the content of every new
+file, as its one prompt turn on stdin, and may read files in the working tree
+by path from the worktree root. Read-only is **not enforced by
 construction**: `--mode plan` and `--sandbox` restrict the agent (verified: no
 workspace writes), and the prompt forbids changes, plans, subagents and swarms,
 but `agy` still loads its full toolset. Prefer a by-construction gate (Claude,
@@ -104,12 +107,13 @@ Config knobs:
 - `GEMINI_REVIEW_MODEL` (default `gemini-4-argon-high`; the effort is part of
   the ID — `-low`, `-medium`, `-high`. Only a versioned `gemini-*` ID is
   accepted, because `agy` also serves Claude and GPT models.)
-- `GEMINI_REVIEW_MAX_CTX_BYTES` (default `400000`; a larger diff is an `ERROR`)
+- `GEMINI_REVIEW_MAX_CTX_BYTES` (default `400000`; a larger diff with its new
+  files is an `ERROR`, and so is a binary or unreadable new file)
 - `GEMINI_REVIEW_TIMEOUT_MS` (default `900000`; shared fallback
   `AFK_REVIEW_TIMEOUT_MS`), passed to `agy` as `--print-timeout`
 
 Data handling: unlike the snapshot-backed API gates, nothing is excluded or
-redacted — Gemini receives the raw diff, as Claude and Kimi do. `agy` keeps the
+redacted — Gemini receives the raw diff and new files, as Claude and Kimi see them. `agy` keeps the
 conversation, and may write plan artifacts, under `~/.gemini/antigravity-cli/`.
 It may also load the repository's `GEMINI.md` and `.agents/` content and the
 user's global `~/.gemini/GEMINI.md`.

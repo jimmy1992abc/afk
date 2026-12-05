@@ -43,6 +43,8 @@ import { workingTreeNotes } from '../../lib/gate/diff-context.mjs';
 import {
   isGateDisabled, isSpawnTimeout, positiveIntEnv, reviewTimeoutMs,
 } from '../../lib/gate/env.mjs';
+import { readConfinedUtf8File } from '../../lib/gate/file-boundary.mjs';
+import { gitTry } from '../../lib/gate/git.mjs';
 import { guardFor } from '../../lib/gate/implementer.mjs';
 import { buildDesignReviewPrompt, buildReviewPrompt } from '../../lib/gate/prompt.mjs';
 import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
@@ -145,29 +147,58 @@ if (isDesign) {
 } else {
   const { diff, stat, changedFiles: cf, untracked = [], worktreeRoot, error: diffError } = collectDiff(target);
   if (diffError) emitError(`cannot review — ${diffError}`, 1);
-  reviewCwd = worktreeRoot;
+  // Diff paths are root-relative for every target, so the reviewer reads from the root.
+  if (worktreeRoot) reviewCwd = worktreeRoot;
+  else {
+    const top = gitTry(['rev-parse', '--show-toplevel']);
+    if (!top.ok || !top.out.trim()) emitError(`cannot review — the worktree root could not be resolved: ${top.err || 'empty answer'}`, 1);
+    reviewCwd = top.out.trim();
+  }
   changedFiles = cf;
   hasChanges = Boolean(diff.trim() || changedFiles.length);
 
   // Bytes, not String#length: a CJK diff is ~3 bytes per UTF-16 unit. A
   // truncated diff would let part of a change be approved unseen.
   const maxCtx = positiveIntEnv('GEMINI_REVIEW_MAX_CTX_BYTES', 400000);
-  const diffBytes = Buffer.byteLength(diff, 'utf8');
-  if (diffBytes > maxCtx) {
-    emitError(
-      `diff is ${diffBytes} bytes, over the ${maxCtx}-byte budget. A truncated diff cannot be reviewed honestly — the old side of a modification and any deletion would simply be missing. Scope the review (--commit <sha>) or raise GEMINI_REVIEW_MAX_CTX_BYTES.`,
-      1,
-    );
+  const overBudget = (what, bytes) => emitError(
+    `${what} is ${bytes} bytes, over the ${maxCtx}-byte budget. A truncated diff cannot be reviewed honestly — the old side of a modification and any deletion would simply be missing. Scope the review (--commit <sha>) or raise GEMINI_REVIEW_MAX_CTX_BYTES.`,
+    1,
+  );
+  let contextBytes = Buffer.byteLength(diff, 'utf8');
+  if (contextBytes > maxCtx) overBudget('diff', contextBytes);
+
+  // New files are in no diff; a read the reviewer skipped or was denied would
+  // let one be approved unseen, so their contents travel in the prompt.
+  const newFiles = [];
+  for (const path of untracked) {
+    let size = 0n;
+    const read = readConfinedUtf8File(path, {
+      root: reviewCwd,
+      approve: ({ stat: fileStat }) => {
+        size = fileStat.size;
+        return size > BigInt(maxCtx) ? { ok: false, code: 'too_large' } : { ok: true };
+      },
+    });
+    if (read.code === 'too_large') overBudget(`new file ${JSON.stringify(path)}`, size);
+    if (!read.ok) emitError(`cannot review — new file ${JSON.stringify(path)} could not be read (${read.code}), so its content cannot be shown.`, 1);
+    if (read.content.includes('\u0000')) emitError(`cannot review — new file ${JSON.stringify(path)} is binary, so its content cannot be shown.`, 1);
+    const fence = '`'.repeat(Math.max(3, ...[...read.content.matchAll(/`+/g)].map((m) => m[0].length + 1)));
+    const block = `### ${JSON.stringify(path)}\n${fence}\n${read.content}${read.content.endsWith('\n') ? '' : '\n'}${fence}`;
+    contextBytes += Buffer.byteLength(block, 'utf8');
+    if (contextBytes > maxCtx) overBudget('diff with its new files', contextBytes);
+    newFiles.push(block);
   }
   prompt = buildReviewPrompt({
     scope: target.label,
     context: [
       `The diff is included below (${target.command}). ${TOOLS} The diff and any file list below are authoritative for what changed. ${BOUNDARY}`,
       ...workingTreeNotes({ target, untracked }),
+      newFiles.length ? 'The full content of each new file is included below under "New files"; it is authoritative.' : '',
       '',
       `## Diff stat\n${stat}`,
       '',
       `## Full diff\n${diff}`,
+      ...(newFiles.length ? ['', '## New files', ...newFiles] : []),
     ].filter(Boolean).join('\n'),
   });
 }
@@ -267,7 +298,9 @@ if (res.error && res.error.code === UNSAFE_SHELL_ARG) {
   emitError('cannot review this target: an argument cannot be represented safely by the required shell. Rename the ref or path, or install agy as a native binary.', 1);
 }
 if (res.error && res.error.code === 'ENOENT') emitSkip(NOT_INSTALLED);
-if (!out.trim() && /is not recognized as|command not found|no such file/i.test(errOut)) emitSkip(NOT_INSTALLED);
+// Only a shell's own "no such command" means agy is absent; any other startup
+// error, such as a missing settings file, is a failure to surface.
+if (!out.trim() && /is not recognized as an internal or external command|command not found/i.test(errOut)) emitSkip(NOT_INSTALLED);
 
 // (a) The process did not end on its own terms. EPIPE is the one exception: agy
 // exited before reading a large prompt, and only its own result may say why.

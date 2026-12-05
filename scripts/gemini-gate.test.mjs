@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, test } from 'node:test';
@@ -43,12 +43,14 @@ const step = (step_type, extra = {}) => emit({ event: 'step_update', step_update
 const result = (fields) => emit({ event: 'result', result: { conversation_id: 'c1', usage: {}, ...fields } });
 const finish = (code = 0) => process.stdout.write('', () => process.exit(code));
 if (scenario.startsWith('early-')) {
+  if (scenario === 'early-notfound') { process.stderr.write("'agy' is not recognized as an internal or external command,\\n"); process.exit(1); }
+  if (scenario === 'early-settings') { process.stderr.write("Error: ENOENT: no such file or directory, open 'settings.json'\\n"); process.exit(1); }
   if (scenario === 'early-auth') result({ status: 'ERROR', response: '', error: 'authentication failed or timed out', finished_reason: 'error' });
   else result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE' });
   finish(scenario === 'early-auth' ? 1 : 0);
 } else {
   const stdin = fs.readFileSync(0, 'utf8');
-  fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ args, stdin }));
+  fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ args, stdin, cwd: process.cwd() }));
   if (scenario === 'auth') { result({ status: 'ERROR', response: '', error: 'authentication failed or timed out', finished_reason: 'error' }); finish(1); }
   else if (scenario === 'unknown-model') { result({ status: 'ERROR', response: '', error: 'invalid model selection: model ' + model + ' is not recognized as a known model or custom model in settings', finished_reason: 'error' }); finish(1); }
   else if (scenario === 'rate-limit') { result({ status: 'ERROR', response: '', error: 'RESOURCE_EXHAUSTED: quota exceeded (429)', finished_reason: 'error' }); finish(1); }
@@ -212,4 +214,45 @@ test('availability and independence skips', () => {
 
 test('an oversized diff is an error, never truncated', () => {
   assertError(run({ args: ['--commit', large], env: { GEMINI_REVIEW_MAX_CTX_BYTES: '1000' } }), /over the 1000-byte budget/);
+});
+
+test('new files travel in the prompt; a binary or oversized one is an error', () => {
+  const fresh = join(cwd, 'fresh.txt');
+  const blob = join(cwd, 'blob.bin');
+  try {
+    writeFileSync(fresh, 'brand new content with ``` a fence\n');
+    const result = run({ args: ['--uncommitted'] });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const content = JSON.parse(sent().stdin.trim()).message.content;
+    assert.match(content, /## New files\n### "fresh\.txt"\n````\nbrand new content with ``` a fence\n````/);
+    assert.match(content, /The full content of each new file is included below under "New files"; it is authoritative\./);
+    rmSync(capture, { force: true });
+    assertError(run({ args: ['--uncommitted'], env: { GEMINI_REVIEW_MAX_CTX_BYTES: '20' } }), /new file "fresh\.txt" is \d+ bytes, over the 20-byte budget/);
+    writeFileSync(blob, Buffer.from([0x00, 0x01, 0x02]));
+    assertError(run({ args: ['--uncommitted'] }), /new file "blob\.bin" is binary/);
+    assert.equal(existsSync(capture), false, 'an unshowable new file never reaches agy');
+  } finally {
+    rmSync(fresh, { force: true });
+    rmSync(blob, { force: true });
+  }
+});
+
+test('every diff target is reviewed from the worktree root', () => {
+  const sub = join(cwd, 'sub');
+  mkdirSync(sub, { recursive: true });
+  try {
+    rmSync(capture, { force: true });
+    const result = spawnGate([GATE, '--commit', small, '--implementer', 'claude'], {
+      cwd: sub, encoding: 'utf8', env: gateTestEnv({ GEMINI_GATE_BIN: stubBin, AGY_STUB: 'success' }),
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(realpathSync(sent().cwd), realpathSync(cwd));
+  } finally {
+    rmSync(sub, { recursive: true, force: true });
+  }
+});
+
+test('only a shell\'s own no-such-command means agy is absent', () => {
+  assertSkip(run({ scenario: 'early-notfound' }), /Antigravity CLI \(agy\) not found/);
+  assertError(run({ scenario: 'early-settings' }), /without a result event|exited before reading the review prompt/);
 });
