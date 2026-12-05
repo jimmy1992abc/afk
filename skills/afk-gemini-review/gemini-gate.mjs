@@ -336,12 +336,12 @@ if (res.error && res.error.code === UNSAFE_SHELL_ARG) {
   emitError('cannot review this target: an argument cannot be represented safely by the required shell. Rename the ref or path, or install agy as a native binary.', 1);
 }
 if (res.error && res.error.code === 'ENOENT') emitSkip(NOT_INSTALLED);
-// Only a shell's own "no such command" naming the launcher itself means agy is
-// absent; the same message for anything else, such as a missing dependency, is
-// a failure to surface.
+// Only a shell's own "no such command" naming the launcher itself, extension
+// included, means agy is absent; the same message for anything else, such as a
+// shim's missing agy.exe, is a failure to surface.
 const commandName = (name) => {
-  const bare = basename(name.trim()).replace(/\.(?:cmd|bat|exe|ps1|sh)$/i, '');
-  return process.platform === 'win32' ? bare.toLowerCase() : bare;
+  const file = basename(name.trim());
+  return process.platform === 'win32' ? file.toLowerCase() : file;
 };
 const missingCommands = [
   ...errOut.matchAll(/^'([^'\r\n]+)' is not recognized as an internal or external command/gm),
@@ -430,10 +430,13 @@ if (session.length) {
   verifySteps();
 }
 
+if (result?.finished_reason === 'print_timeout' || res.status === 3) timedOut();
+
 // (b) agy's own report of unavailability, read before the exit code (sign-in
-// and unknown-model failures exit 1 with a result). Only an explicit ERROR
-// status with an error text qualifies.
-if (result?.status === 'ERROR' && typeof result.error === 'string') {
+// and unknown-model failures exit 1 with a result). Only a startup failure, a
+// lone explicit ERROR result with an error text, qualifies: a session that ran
+// and then failed is an error, never a reason to hand the review elsewhere.
+if (!session.length && result?.status === 'ERROR' && typeof result.error === 'string') {
   const detail = result.error.replace(/\s+/g, ' ').trim().slice(0, 300);
   if (/authenticat|not signed in|sign in|log in/i.test(detail)) {
     emitSkip(`agy is not signed in — run \`agy\` once to sign in, or set GEMINI_REVIEW_GATE=off. ${detail}`);
@@ -450,7 +453,6 @@ if (result?.status === 'ERROR' && typeof result.error === 'string') {
 if (epipe) {
   emitError(`agy exited before reading the review prompt; no review was accepted. Transcript: ${logFile}`, 1);
 }
-if (result?.finished_reason === 'print_timeout' || res.status === 3) timedOut();
 if (!result) {
   const why = outcome ? describeChildOutcome('agy', outcome) : 'agy ended';
   emitError(`${why} without a result event; no review was accepted. Transcript: ${logFile}`, 1);

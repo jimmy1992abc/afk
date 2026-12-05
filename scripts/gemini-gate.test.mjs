@@ -43,9 +43,11 @@ const step = (step_type, extra = {}) => emit({ event: 'step_update', step_update
 const result = (fields) => emit({ event: 'result', result: { conversation_id: 'c1', usage: {}, ...fields } });
 const finish = (code = 0) => process.stdout.write('', () => process.exit(code));
 const launcher = require('node:path').basename(__filename, '.cjs');
+const launcherFile = launcher + (process.platform === 'win32' ? '.cmd' : '.sh');
 if (scenario.startsWith('early-')) {
-  if (scenario === 'early-notfound') { process.stderr.write("'" + launcher + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
-  if (scenario === 'early-notfound-sh') { process.stderr.write('sh: 1: /opt/bin/' + launcher + ': not found\\n'); process.exit(127); }
+  if (scenario === 'early-notfound') { process.stderr.write("'" + require('node:path').join(__dirname, launcherFile) + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
+  if (scenario === 'early-notfound-sh') { process.stderr.write('sh: 1: /opt/bin/' + launcherFile + ': not found\\n'); process.exit(127); }
+  if (scenario === 'early-exe') { process.stderr.write("'" + launcher + ".exe' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-dependency') { process.stderr.write("'node' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-vendor') { process.stderr.write("'vendor-" + launcher + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-vendor-sh') { process.stderr.write('bash: vendor-' + launcher + ': command not found\\n'); process.exit(127); }
@@ -58,11 +60,13 @@ if (scenario.startsWith('early-')) {
   fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ args, stdin, cwd: process.cwd() }));
   if (scenario === 'auth') { result({ status: 'ERROR', response: '', error: 'authentication failed or timed out', finished_reason: 'error' }); finish(1); }
   else if (scenario === 'unknown-model') { result({ status: 'ERROR', response: '', error: 'invalid model selection: model ' + model + ' is not recognized as a known model or custom model in settings', finished_reason: 'error' }); finish(1); }
+  else if (scenario === 'timeout-quota') { result({ status: 'ERROR', response: '', error: 'quota exceeded', finished_reason: 'print_timeout' }); finish(3); }
   else if (scenario === 'rate-limit') { result({ status: 'ERROR', response: '', error: 'RESOURCE_EXHAUSTED: quota exceeded (429)', finished_reason: 'error' }); finish(1); }
   else if (scenario === 'failed') { result({ status: 'ERROR', response: '', error: 'backend exploded', finished_reason: 'error' }); finish(1); }
   else {
     if (scenario === 'step-first') step('user_input');
     if (scenario === 'mismatch-quota') { emit({ event: 'init', init: { model: 'claude-opus-5-5-high' } }); result({ status: 'ERROR', response: '', error: 'RESOURCE_EXHAUSTED: quota exceeded (429)', finished_reason: 'error' }); finish(1); return; }
+    if (scenario === 'session-quota') { emit({ event: 'init', init: { model } }); step('user_input'); result({ status: 'ERROR', response: '', error: 'RESOURCE_EXHAUSTED: quota exceeded (429)', finished_reason: 'error' }); finish(1); return; }
     if (scenario === 'bad-step-quota') { emit({ event: 'init', init: { model } }); emit({ event: 'step_update', step_update: 'checkpoint' }); result({ status: 'ERROR', response: '', error: 'quota exceeded', finished_reason: 'error' }); finish(1); return; }
     if (scenario !== 'no-init') emit({ event: 'init', init: { model: scenario === 'mismatch' ? 'claude-opus-5-5-high' : model, permission_mode: 'request-review', tools: ['read_file'] } });
     if (scenario === 'second-init') emit({ event: 'init', init: { model: 'claude-opus-5-5-high', permission_mode: 'request-review', tools: ['read_file'] } });
@@ -218,9 +222,11 @@ test('unavailability reported by agy skips, even with a nonzero exit', () => {
   assertSkip(run({ scenario: 'rate-limit' }), /rate-limited or out of quota/);
 });
 
-test('a session that ran is checked whole before unavailability may skip it', () => {
+test('only a startup failure can skip; a session that ran and failed is an error', () => {
   assertError(run({ scenario: 'mismatch-quota' }), /an init event reports "claude-opus-5-5-high" instead/);
   assertError(run({ scenario: 'bad-step-quota' }), /delegated work \(step null/);
+  assertError(run({ scenario: 'session-quota' }), /Gemini review failed \(status "ERROR"\): RESOURCE_EXHAUSTED/);
+  assertError(run({ scenario: 'timeout-quota' }), /timed out after 900s/);
 });
 
 test('incomplete or failed turns are errors, never verdicts', () => {
@@ -339,7 +345,7 @@ test('a new file\'s fence outgrows every backtick run in it', () => {
 test('only a shell\'s own no-such-command for the launcher means agy is absent', () => {
   assertSkip(run({ scenario: 'early-notfound' }), /Antigravity CLI \(agy\) not found/);
   assertSkip(run({ scenario: 'early-notfound-sh' }), /Antigravity CLI \(agy\) not found/);
-  for (const scenario of ['early-dependency', 'early-vendor', 'early-vendor-sh', 'early-settings']) {
+  for (const scenario of ['early-dependency', 'early-exe', 'early-vendor', 'early-vendor-sh', 'early-settings']) {
     assertError(run({ scenario }), /without a result event|exited before reading the review prompt/);
   }
 });

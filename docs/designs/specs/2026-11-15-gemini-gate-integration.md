@@ -23,15 +23,18 @@
   - The diff, new files and a design are decoded strictly: content that is
     not valid UTF-8 is an error, never an altered copy.
   - Every target, a design included, is reviewed from the worktree root.
-  - Only a shell's own no-such-command naming exactly the launcher is a skip;
-    a missing dependency is an error.
+  - Only a shell's own no-such-command naming exactly the launcher file,
+    extension included, is a skip; a missing dependency, such as a shim's
+    `agy.exe`, is an error.
   - The stream must open with an `init` event, hold only `init`,
     `step_update` and `result` objects, and end with its one `result`. Every
     `init` event must name the requested model, not only the first. These are
     checked before any skip. A session that ran (any record besides the
     result) is checked whole, identity and steps, before unavailability is
-    read; only a lone result, a startup failure, can skip. Only an explicit
-    `ERROR` result with an error text can report unavailability.
+    read; only a lone result, a startup failure, can skip, and a session that
+    ran and then failed is an error. A timeout is reported before any error
+    text is matched. Only an explicit `ERROR` result with an error text can
+    report unavailability.
   - Every tool step must name its tool, and a successful result must carry a
     text response and no `finished_reason` field at all.
   - A receipt verifies a Gemini identity only when the requested ID is a
@@ -48,7 +51,7 @@
 | A verdict requires every `init` event to name the requested model | Gemini gate identity check | Identity and receipt suites |
 | A stream record the gate does not recognise discards the verdict | Gemini gate record parser | Unrecognised-record suite |
 | The stream opens with `init` and ends with its one well-formed `result`, checked before any skip | Gemini gate stream structure checks | Stream-structure and identity suites |
-| A session that ran is checked whole before unavailability can skip it | Gemini gate session check | Session-before-skip suite |
+| Only a startup failure can skip; a session that ran and failed, or a timeout, is an error | Gemini gate session check and skip rules | Startup-only-skip suite |
 | Every tool step names its tool | Gemini gate step check | Delegation suite |
 | Content that is not valid UTF-8 never reaches the reviewer | Gemini gate strict decoding | Non-UTF-8 suite |
 | A Gemini receipt's every observed ID is the requested one | Receipt checker identity rule | Gemini receipt regression |

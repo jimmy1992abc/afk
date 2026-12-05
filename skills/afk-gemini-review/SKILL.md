@@ -77,9 +77,9 @@ skip, a truncation or an altered copy.
 `agy` missing, not signed in, a model the account does not offer, and a rate
 limit are `SKIPPED` — the reviewer is unavailable and the next family takes its
 place, per the shared skip-vs-error table. Only the shell's own report that the
-launcher is missing, or a well-formed `ERROR` result, can say so. A malformed
-stream is an `ERROR` first, and so is a session that ran (any `init` or step)
-with a wrong identity or an unattributable step. Headless plan mode auto-denies search and listing
+launcher file itself is missing, or a lone well-formed `ERROR` result from a
+session that never started, can say so. A malformed stream, a timeout, and a
+session that ran (any `init` or step) and then failed are `ERROR`s. Headless plan mode auto-denies search and listing
 tools; a review that then answers nothing is an `ERROR`.
 
 Read the verdict between the
