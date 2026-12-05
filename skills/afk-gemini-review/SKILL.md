@@ -61,20 +61,24 @@ for the prompt without a model call. Do not poll in a sleep loop.
 Read [authorship declaration](../afk/references/external-review.md#authorship-declaration)
 before choosing `--implementer`; design mode names the design author.
 
-The gate accepts a verdict only from a complete turn: `agy` exits 0, its
-stream-json `result` reports `SUCCESS` with no `finished_reason`, every
-stream record is an `init`, `step_update` or `result` event, every `init`
-event names exactly the requested model, and no step shows delegation (a
-`subagent` step, an unobserved step type, or an agent/swarm tool). Anything
-else — a timeout (`--print-timeout`, exit 3), a failed or partial turn, an
-unrecognised record, a missing or different identity, delegation, an empty or
-verdict-less answer — is a non-zero `ERROR` with no partial verdict. A missing
-or invalid `--design` target, an oversized diff and a binary change are
-`ERROR`s too, never a skip or a truncation.
+The gate accepts a verdict only from a complete turn: `agy` exits 0; its
+stream-json output opens with an `init` event, holds only `init`,
+`step_update` and `result` events, and ends with its one `result`; that
+`result` reports `SUCCESS` with a text response and no `finished_reason`;
+every `init` event names exactly the requested model; and no step shows
+delegation (a `subagent` step, an unobserved step type, or an agent/swarm
+tool). Anything else — a timeout (`--print-timeout`, exit 3), a failed or
+partial turn, a malformed stream, a missing or different identity,
+delegation, an empty or verdict-less answer — is a non-zero `ERROR` with no
+partial verdict. A missing or invalid `--design` target, an oversized diff, a
+binary change and content that is not valid UTF-8 are `ERROR`s too, never a
+skip, a truncation or an altered copy.
 `agy` missing, not signed in, a model the account does not offer, and a rate
 limit are `SKIPPED` — the reviewer is unavailable and the next family takes its
-place, per the shared skip-vs-error table. Headless plan mode auto-denies
-search and listing tools; a review that then answers nothing is an `ERROR`.
+place, per the shared skip-vs-error table. Only the shell's own report that the
+launcher is missing, or a well-formed `ERROR` result, can say so; a malformed
+stream is an `ERROR` first. Headless plan mode auto-denies search and listing
+tools; a review that then answers nothing is an `ERROR`.
 
 Read the verdict between the
 `===== GEMINI REVIEW (final message) =====` markers. Treat only column-0

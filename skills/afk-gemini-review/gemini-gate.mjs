@@ -35,7 +35,8 @@
 // missing or signed out, the model is not offered, the account is rate
 // limited, or the implementer is Gemini.
 
-import { closeSync, openSync, writeSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { closeSync, openSync, readFileSync, writeSync } from 'node:fs';
 import { basename, isAbsolute, join, resolve } from 'node:path';
 
 import { classifyChildOutcome, describeChildOutcome } from '../../lib/gate/child-outcome.mjs';
@@ -141,10 +142,28 @@ const longestRun = (text) => {
   for (const match of text.matchAll(/`+/g)) longest = Math.max(longest, match[0].length);
   return longest;
 };
+// Everything shown as authoritative must be the exact text: a lenient decode
+// replaces undecodable bytes, and the reviewer then judges content that does not exist.
+const strictUtf8 = (bytes) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+const NOT_UTF8 = 'is not valid UTF-8, so it cannot be shown without altering it';
+const strictGit = (command, args, options) => {
+  const res = spawnSync(command, args, { ...options, encoding: 'buffer' });
+  const stderr = res.stderr ? res.stderr.toString('utf8') : '';
+  try {
+    return { ...res, stdout: res.stdout ? strictUtf8(res.stdout) : '', stderr };
+  } catch {
+    return { ...res, stdout: '', stderr: `git output ${NOT_UTF8}`, status: res.status === 0 ? 1 : res.status };
+  }
+};
 
 if (isDesign) {
   const doc = readDesign(target);
   if (doc.error) emitError(`cannot review — ${doc.error}`, 1);
+  try {
+    doc.text = strictUtf8(readFileSync(doc.path));
+  } catch (e) {
+    emitError(`cannot review — --design "${target.path}" ${e instanceof TypeError ? NOT_UTF8 : `could not be read (${e.code || e.message})`}.`, 1);
+  }
   reviewCwd = worktreeTop().root;
   prompt = buildDesignReviewPrompt({
     scope: target.label,
@@ -156,7 +175,7 @@ if (isDesign) {
     ].join('\n'),
   });
 } else {
-  const { diff, stat, changedFiles: cf, untracked = [], worktreeRoot, error: diffError } = collectDiff(target);
+  const { diff, stat, changedFiles: cf, untracked = [], worktreeRoot, error: diffError } = collectDiff(target, { spawnImpl: strictGit });
   if (diffError) emitError(`cannot review — ${diffError}`, 1);
   if (worktreeRoot) reviewCwd = worktreeRoot;
   else {
@@ -192,12 +211,19 @@ if (isDesign) {
         size = fileStat.size;
         return size > BigInt(maxCtx) ? { ok: false, code: 'too_large' } : { ok: true };
       },
+      readImpl: (fd) => readFileSync(fd),
     });
     if (read.code === 'too_large') overBudget(`new file ${JSON.stringify(path)}`, size);
     if (!read.ok) emitError(`cannot review — new file ${JSON.stringify(path)} could not be read (${read.code}), so its content cannot be shown.`, 1);
-    if (read.content.includes('\u0000')) emitError(`cannot review — new file ${JSON.stringify(path)} is binary, so its content cannot be shown.`, 1);
-    const fence = '`'.repeat(Math.max(3, longestRun(read.content) + 1));
-    const block = `### ${JSON.stringify(path)}\n${fence}\n${read.content}${read.content.endsWith('\n') ? '' : '\n'}${fence}`;
+    if (read.content.includes(0)) emitError(`cannot review — new file ${JSON.stringify(path)} is binary, so its content cannot be shown.`, 1);
+    let content;
+    try {
+      content = strictUtf8(read.content);
+    } catch {
+      emitError(`cannot review — new file ${JSON.stringify(path)} ${NOT_UTF8}.`, 1);
+    }
+    const fence = '`'.repeat(Math.max(3, longestRun(content) + 1));
+    const block = `### ${JSON.stringify(path)}\n${fence}\n${content}${content.endsWith('\n') ? '' : '\n'}${fence}`;
     contextBytes += Buffer.byteLength(block, 'utf8');
     if (contextBytes > maxCtx) overBudget('diff with its new files', contextBytes);
     newFiles.push(block);
@@ -312,11 +338,18 @@ if (res.error && res.error.code === UNSAFE_SHELL_ARG) {
   emitError('cannot review this target: an argument cannot be represented safely by the required shell. Rename the ref or path, or install agy as a native binary.', 1);
 }
 if (res.error && res.error.code === 'ENOENT') emitSkip(NOT_INSTALLED);
-// Only a shell's own "no such command" naming the launcher means agy is absent;
-// any other startup error, such as a broken dependency, is a failure to surface.
-const launcher = basename(bin).replace(/\.(?:cmd|bat|exe|ps1|sh)$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const launcherMissing = new RegExp(`'(?:[^'\\n]*[\\\\/])?${launcher}(?:\\.\\w+)?' is not recognized as an internal or external command|\\b${launcher}: (?:command )?not found`, 'i');
-if (!out.trim() && launcherMissing.test(errOut)) emitSkip(NOT_INSTALLED);
+// Only a shell's own "no such command" naming the launcher itself means agy is
+// absent; the same message for anything else, such as a missing dependency, is
+// a failure to surface.
+const commandName = (name) => {
+  const bare = basename(name.trim()).replace(/\.(?:cmd|bat|exe|ps1|sh)$/i, '');
+  return process.platform === 'win32' ? bare.toLowerCase() : bare;
+};
+const missingCommands = [
+  ...errOut.matchAll(/^'([^'\r\n]+)' is not recognized as an internal or external command/gm),
+  ...errOut.matchAll(/^(?:[^:\r\n]+: )?(?:\d+: )?([^:\r\n]+): (?:command )?not found\r?$/gm),
+].map((match) => commandName(match[1]));
+if (!out.trim() && missingCommands.includes(commandName(bin))) emitSkip(NOT_INSTALLED);
 
 // (a) The process did not end on its own terms. EPIPE is the one exception: agy
 // exited before reading a large prompt, and only its own result may say why.
@@ -327,8 +360,10 @@ if (outcome && !epipe && outcome.kind !== 'nonzero') {
   emitError(`${describeChildOutcome('agy', outcome)}; no review was accepted. Transcript: ${logFile}`, 1);
 }
 
-// Only the observed record types are understood; any other line is kept, and
-// refuses a verdict once unavailability has been read from the result.
+// Only the observed stream is understood: records of the known types, ending in
+// one result. Anything else is unverifiable and stops the role before any skip,
+// so a malformed stream can neither pass nor hand the review to a fallback.
+const plain = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const KNOWN_EVENTS = new Set(['init', 'step_update', 'result']);
 const events = [];
 const unrecognized = [];
@@ -340,15 +375,26 @@ for (const line of out.split('\n')) {
   } catch {
     // Not JSON; kept as unrecognized below.
   }
-  if (event && typeof event === 'object' && !Array.isArray(event) && KNOWN_EVENTS.has(event.event)) events.push(event);
+  if (plain(event) && KNOWN_EVENTS.has(event.event)) events.push(event);
   else unrecognized.push(line.trim().slice(0, 120));
 }
-const result = events.filter((event) => event.event === 'result').pop()?.result;
+if (unrecognized.length) {
+  emitError(`agy's stream carried ${unrecognized.length} record(s) this gate does not recognise (first: ${JSON.stringify(unrecognized[0])}); what ran cannot be verified, so the review is discarded. Transcript: ${logFile}`, 1);
+}
+const results = events.filter((event) => event.event === 'result');
+if (results.length > 1 || (results.length && events.at(-1) !== results[0])) {
+  emitError(`agy's stream does not end with its one result event (${results.length} result event(s), ${events.length - 1 - events.indexOf(results[0])} record(s) after the first); what ran cannot be verified, so the review is discarded. Transcript: ${logFile}`, 1);
+}
+const result = results[0]?.result;
+if (results.length && !plain(result)) {
+  emitError(`agy's result event carries no result object; no review was accepted. Transcript: ${logFile}`, 1);
+}
 
 // (b) agy's own report of unavailability, read before the exit code (sign-in
-// and unknown-model failures exit 1 with a result).
-if (result && typeof result === 'object' && result.status !== 'SUCCESS') {
-  const detail = String(result.error || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+// and unknown-model failures exit 1 with a result). Only an explicit ERROR
+// status with an error text qualifies.
+if (result?.status === 'ERROR' && typeof result.error === 'string') {
+  const detail = result.error.replace(/\s+/g, ' ').trim().slice(0, 300);
   if (/authenticat|not signed in|sign in|log in/i.test(detail)) {
     emitSkip(`agy is not signed in — run \`agy\` once to sign in, or set GEMINI_REVIEW_GATE=off. ${detail}`);
   }
@@ -365,7 +411,7 @@ if (epipe) {
   emitError(`agy exited before reading the review prompt; no review was accepted. Transcript: ${logFile}`, 1);
 }
 if (result?.finished_reason === 'print_timeout' || res.status === 3) timedOut();
-if (!result || typeof result !== 'object') {
+if (!result) {
   const why = outcome ? describeChildOutcome('agy', outcome) : 'agy ended';
   emitError(`${why} without a result event; no review was accepted. Transcript: ${logFile}`, 1);
 }
@@ -378,16 +424,16 @@ if (result.finished_reason) {
 if (outcome) {
   emitError(`${describeChildOutcome('agy', outcome)} after a successful result; no review was accepted. Transcript: ${logFile}`, 1);
 }
-
-if (unrecognized.length) {
-  emitError(`agy's stream carried ${unrecognized.length} record(s) this gate does not recognise (first: ${JSON.stringify(unrecognized[0])}); what ran cannot be verified, so the review is discarded. Transcript: ${logFile}`, 1);
+if (typeof result.response !== 'string') {
+  emitError(`Gemini's successful result carries no text response; no review was accepted. Transcript: ${logFile}`, 1);
 }
 
-// argv states what was requested; every init event states what answered.
+// argv states what was requested; every init event states what answered, and
+// the session opens with one.
 const reported = events.filter((event) => event.event === 'init')
   .map((event) => (typeof event.init?.model === 'string' ? event.init.model.trim() : ''));
 const observed = [...new Set(reported.filter(Boolean))];
-const verified = reported.length > 0 && reported.every((name) => name.toLowerCase() === model.toLowerCase());
+const verified = events[0].event === 'init' && reported.every((name) => name.toLowerCase() === model.toLowerCase());
 const other = observed.find((name) => name.toLowerCase() !== model.toLowerCase());
 receipt.capture({ model: {
   observed: observed.length ? observed : null,
@@ -395,11 +441,10 @@ receipt.capture({ model: {
   reason: verified ? null : 'session model is not verified',
 } });
 if (!verified) {
-  const detail = other
-    ? `an init event reports "${other}" instead`
-    : reported.length
-      ? 'an init event names no model'
-      : 'the stream carries no init event naming the session model';
+  const detail = other ? `an init event reports "${other}" instead`
+    : !reported.length ? 'the stream carries no init event naming the session model'
+      : reported.includes('') ? 'an init event names no model'
+        : 'the stream does not open with the session\'s init event';
   emitError(`reviewer identity unverified — requested "${model}" but ${detail}. This review is discarded rather than attributed to a model that may not have run. Transcript: ${logFile}`, 1);
 }
 
@@ -411,7 +456,7 @@ for (const event of events) {
   }
 }
 
-emitVerifiedReview(String(result.response || ''), {
+emitVerifiedReview(result.response, {
   requireVerdict: true,
   mode: isDesign ? 'design' : 'diff',
   emptyMessage: `Gemini returned an empty review (a tool it needed may have been denied in headless mode). Transcript: ${logFile}`,

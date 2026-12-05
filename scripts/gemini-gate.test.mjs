@@ -47,6 +47,8 @@ if (scenario.startsWith('early-')) {
   if (scenario === 'early-notfound') { process.stderr.write("'" + launcher + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-notfound-sh') { process.stderr.write('sh: 1: /opt/bin/' + launcher + ': not found\\n'); process.exit(127); }
   if (scenario === 'early-dependency') { process.stderr.write("'node' is not recognized as an internal or external command,\\n"); process.exit(1); }
+  if (scenario === 'early-vendor') { process.stderr.write("'vendor-" + launcher + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
+  if (scenario === 'early-vendor-sh') { process.stderr.write('bash: vendor-' + launcher + ': command not found\\n'); process.exit(127); }
   if (scenario === 'early-settings') { process.stderr.write("Error: ENOENT: no such file or directory, open 'settings.json'\\n"); process.exit(1); }
   if (scenario === 'early-auth') result({ status: 'ERROR', response: '', error: 'authentication failed or timed out', finished_reason: 'error' });
   else result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE' });
@@ -59,6 +61,7 @@ if (scenario.startsWith('early-')) {
   else if (scenario === 'rate-limit') { result({ status: 'ERROR', response: '', error: 'RESOURCE_EXHAUSTED: quota exceeded (429)', finished_reason: 'error' }); finish(1); }
   else if (scenario === 'failed') { result({ status: 'ERROR', response: '', error: 'backend exploded', finished_reason: 'error' }); finish(1); }
   else {
+    if (scenario === 'step-first') step('user_input');
     if (scenario !== 'no-init') emit({ event: 'init', init: { model: scenario === 'mismatch' ? 'claude-opus-5-5-high' : model, permission_mode: 'request-review', tools: ['read_file'] } });
     if (scenario === 'second-init') emit({ event: 'init', init: { model: 'claude-opus-5-5-high', permission_mode: 'request-review', tools: ['read_file'] } });
     if (scenario === 'blank-init') emit({ event: 'init', init: { permission_mode: 'request-review', tools: ['read_file'] } });
@@ -78,6 +81,11 @@ if (scenario.startsWith('early-')) {
     else if (scenario === 'no-verdict') { result({ status: 'SUCCESS', response: 'I looked at it.' }); finish(0); }
     else if (scenario === 'empty') { result({ status: 'SUCCESS', response: '' }); finish(0); }
     else if (scenario === 'design') { result({ status: 'SUCCESS', response: 'Reasoning holds.\\nSOUND' }); finish(0); }
+    else if (scenario === 'trailing-step') { result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE' }); step('agent_response', { text_delta: 'More.' }); finish(0); }
+    else if (scenario === 'two-results') { result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE' }); result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE' }); finish(0); }
+    else if (scenario === 'statusless-quota') { result({ response: '', error: 'quota exceeded' }); finish(1); }
+    else if (scenario === 'array-response') { result({ status: 'SUCCESS', response: ['APPROVE'] }); finish(0); }
+    else if (scenario === 'result-string') { emit({ event: 'result', result: 'SUCCESS' }); finish(0); }
     else { result({ status: 'SUCCESS', response: 'Looks fine.\\n\\nVerdict: APPROVE' }); finish(0); }
   }
 }
@@ -167,6 +175,16 @@ test('identity is verified from every init event', () => {
   assertError(run({ scenario: 'second-init' }), /requested "gemini-4-argon-high" but an init event reports "claude-opus-5-5-high"/);
   assertError(run({ scenario: 'blank-init' }), /an init event names no model/);
   assertError(run({ scenario: 'no-init' }), /no init event naming the session model/);
+  assertError(run({ scenario: 'step-first' }), /the stream does not open with the session's init event/);
+});
+
+test('the stream must end with its one result, and that result must be well formed', () => {
+  assertError(run({ scenario: 'trailing-step' }), /does not end with its one result event \(1 result event\(s\), 1 record\(s\) after the first\)/);
+  assertError(run({ scenario: 'two-results' }), /does not end with its one result event \(2 result event\(s\)/);
+  assertError(run({ scenario: 'result-string' }), /carries no result object/);
+  assertError(run({ scenario: 'array-response' }), /carries no text response/);
+  // Unavailability is read only from an explicit ERROR status, never inferred.
+  assertError(run({ scenario: 'statusless-quota' }), /Gemini review failed \(status null\)/);
 });
 
 test('a record the gate does not recognise discards the review', () => {
@@ -306,6 +324,34 @@ test('a new file\'s fence outgrows every backtick run in it', () => {
 test('only a shell\'s own no-such-command for the launcher means agy is absent', () => {
   assertSkip(run({ scenario: 'early-notfound' }), /Antigravity CLI \(agy\) not found/);
   assertSkip(run({ scenario: 'early-notfound-sh' }), /Antigravity CLI \(agy\) not found/);
-  assertError(run({ scenario: 'early-dependency' }), /without a result event|exited before reading the review prompt/);
-  assertError(run({ scenario: 'early-settings' }), /without a result event|exited before reading the review prompt/);
+  for (const scenario of ['early-dependency', 'early-vendor', 'early-vendor-sh', 'early-settings']) {
+    assertError(run({ scenario }), /without a result event|exited before reading the review prompt/);
+  }
+});
+
+test('content that is not valid UTF-8 is an error, never shown altered', () => {
+  const latin1 = Buffer.from('café\n', 'latin1');
+  const before = git('rev-parse', 'HEAD');
+  try {
+    writeFileSync(join(cwd, 'fresh-utf8.txt'), '﻿café 中文\n');
+    const ok = run({ args: ['--uncommitted'] });
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.match(JSON.parse(sent().stdin.trim()).message.content, /\n﻿café 中文\n/);
+    rmSync(join(cwd, 'fresh-utf8.txt'));
+    writeFileSync(join(cwd, 'fresh-latin1.txt'), latin1);
+    assertError(run({ args: ['--uncommitted'] }), /new file "fresh-latin1\.txt" is not valid UTF-8/);
+    rmSync(join(cwd, 'fresh-latin1.txt'));
+    writeFileSync(join(cwd, 'safe.txt'), latin1);
+    assertError(run({ args: ['--uncommitted'] }), /git output is not valid UTF-8/);
+    git('commit', '-qam', 'latin-1 change');
+    assertError(run({ args: ['--commit', git('rev-parse', 'HEAD')] }), /git output is not valid UTF-8/);
+    writeFileSync(join(cwd, 'design-latin1.md'), latin1);
+    assertError(run({ args: ['--design', 'design-latin1.md'], scenario: 'design' }), /--design "design-latin1\.md" is not valid UTF-8/);
+    assert.equal(existsSync(capture), false, 'altered content never reaches agy');
+  } finally {
+    rmSync(join(cwd, 'fresh-utf8.txt'), { force: true });
+    rmSync(join(cwd, 'fresh-latin1.txt'), { force: true });
+    rmSync(join(cwd, 'design-latin1.md'), { force: true });
+    git('reset', '-q', '--hard', before);
+  }
 });

@@ -20,11 +20,18 @@
 - Review hardening, which supersedes the imported design where they differ:
   - New files travel in the prompt with the diff, within the byte budget. A
     binary change, or a binary or unreadable new file, is an error.
+  - The diff, new files and a design are decoded strictly: content that is
+    not valid UTF-8 is an error, never an altered copy.
   - Every target, a design included, is reviewed from the worktree root.
-  - Only a shell's own no-such-command naming the launcher is a skip; a
-    missing dependency is an error.
-  - Every stream record must be an `init`, `step_update` or `result` object,
-    and every `init` event must name the requested model, not only the first.
+  - Only a shell's own no-such-command naming exactly the launcher is a skip;
+    a missing dependency is an error.
+  - The stream must open with an `init` event, hold only `init`,
+    `step_update` and `result` objects, and end with its one `result`. Every
+    `init` event must name the requested model, not only the first. These are
+    checked before any skip, and only an explicit `ERROR` result with an error
+    text can report unavailability.
+  - A receipt verifies a Gemini identity only when every observed ID is the
+    requested one, matching the live gate.
   - The drift caution also covers a commit review over a dirty tree, in both
     CLI gates that use it.
 
@@ -35,6 +42,9 @@
 | Only a versioned `gemini-*` model is requested | `MODEL_PATTERN` in the Gemini gate | Gemini gate model suite |
 | A verdict requires every `init` event to name the requested model | Gemini gate identity check | Identity and receipt suites |
 | A stream record the gate does not recognise discards the verdict | Gemini gate record parser | Unrecognised-record suite |
+| The stream opens with `init` and ends with its one well-formed `result`, checked before any skip | Gemini gate stream structure checks | Stream-structure and identity suites |
+| Content that is not valid UTF-8 never reaches the reviewer | Gemini gate strict decoding | Non-UTF-8 suite |
+| A Gemini receipt's every observed ID is the requested one | Receipt checker identity rule | Gemini receipt regression |
 | A binary change or unshowable new file never reaches the reviewer | Gemini gate diff and new-file checks | Binary-change and new-file suites |
 | Only a missing launcher is a skip | Gemini gate launcher check | Launcher suite |
 | Every target is reviewed from the worktree root | Gemini gate review directory | Worktree-root suite |
