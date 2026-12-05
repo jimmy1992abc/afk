@@ -109,9 +109,15 @@ A verdict stands for the revision it names. A row in `review`, or holding a
 again, and the `go` it held is spent.
 
 A session that holds several items is told it may close only once every item
-it holds is accepted, or held at a checkpoint the operator chose; then tell the
-operator its window can be closed when it shows the closing line. It then no
-longer counts toward the session limit.
+it holds is accepted, or held at a checkpoint the operator chose. When it
+shows its close-window block, tell the operator in plain text, naming that
+window by session id and address: `S<n>'s window (<address>) can be closed.`
+Never show the bare block for it: in your window it reads as an instruction to
+close yours, and your window shows the block only at
+[wrap-up](board.md#ending-the-epic), never while a worker session is live, a
+suite holds the host, or a change you must verify or merge is open. The
+session then no longer counts toward the session limit, and that turn's post
+is the full list.
 
 Once a change is confirmed landed, tell every live session that shares files
 with it, targets the same branch and has not landed its own change: the
@@ -124,7 +130,11 @@ it, and move those rows to `ready` then; until then a row stays `blocked`, its
 note naming what it still waits on. A session that closes, stops or is lost
 frees a place under the [session limit](planning.md#session-limit), but the
 next waiting session is offered only while the live sessions are below it,
-measured then, and its prompt is posted only on request. An accepted item
+measured then, and its prompt is posted only on request. Once this master is
+at its [size](planning.md#intake) or has been compacted, the next phase point
+gives the new-master recommendation instead of an offer, and when its last
+live session closes it starts the [wrap-up](board.md#ending-the-epic). An
+accepted item
 whose change has not landed leaves its dependents `blocked`;
 list what would land it under `## Needs operator`. Record follow-ups a report
 names under [handover](handover.md).

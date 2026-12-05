@@ -5,6 +5,8 @@ epic. Read [board](board.md) before recording the result.
 
 ## Intake
 
+Run the [kickoff](../SKILL.md#kickoff) checks first.
+
 1. **Require the item set and its horizon.** The operator names the items and
    whether they are for the day or the whole cycle. Record the item set in the
    operator's words and the horizon as `day` or `cycle`; anything longer than
@@ -17,9 +19,9 @@ epic. Read [board](board.md) before recording the result.
    `.afk/epics/` holds, in a status other than `done` or `handover`, → stop and
    ask the operator: two masters would issue two plans for one item.
 4. **Retain the operator's policy with its source:** merge policy, who gives
-   the merge word, CI mode, constraints, model preferences, how many sessions
-   may run at once, and a standing approval to open every follow-up as an
-   Issue. An unset value stays unset here; each worker resolves its
+   the merge word, CI mode, constraints, model preferences, a stall interval,
+   how many sessions may run at once, and a standing approval to open every
+   follow-up as an Issue. An unset value stays unset here; each worker resolves its
    own defaults at kickoff. A handover prompt's `Policy last stated` is what
    the operator told another master: confirm each line with the operator
    before recording it, and never record a merge word from it.
@@ -29,6 +31,17 @@ epic. Read [board](board.md) before recording the result.
    [starter prompt](sessions.md#starter-prompt) carries them, the worker runs
    them before it reports or merges, and [acceptance](acceptance.md) runs them
    again; a gate nobody listed is a gate nobody ran.
+6. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
+   A PBI is one `## Items` row with its own delivery; small items bundled into
+   one change count as one. With more than 6 items, propose a split: the first
+   4 to 6 here, the rest held as `handover` rows for the next master. A PBI is
+   taken once a session starts it or is assigned it. Once 6 PBIs are taken,
+   this master is at its size: offer no session for a new item. A 7th or 8th
+   joins only when the operator asks to add it to this master; at 8, decline
+   any further item. Record the size under `## Policy`.
+7. **Stop at the first compaction.** Once this session has been compacted
+   after filling its context, it takes no new PBI, whatever the count. Items
+   already in flight finish here. Record the compaction under `## Policy`.
 
 ## Session plan
 
@@ -85,6 +98,10 @@ preference wins over this placement and over the tier. The label names that
 session's implementer, so its reviewer independence is resolved by the
 worker's own kickoff, not here.
 
+Recommend each worker the host's standard context window, not its largest: the
+largest is for the master, and a worker spends fewer tokens on the standard
+one.
+
 Use each host the operator named where the work suits it. A session whose host
 cannot message this one needs the operator to carry every message both ways,
 so give it self-contained items and say so in the plan.
@@ -120,8 +137,9 @@ planning and again before offering any new session.
 Present one table — session id, subject, items, model and reason, and whether
 it starts now or after a named item — followed by anything held for handover and
 any item needing a split. State the [session limit](#session-limit) and the
-readings it rests on. Wait for the operator's confirmation once; the plan
-decides how the operator's sessions and models are spent. After confirmation,
+readings it rests on, and the PBIs taken against this master's size. Wait for
+the operator's confirmation once; the plan decides how the operator's sessions
+and models are spent. After confirmation,
 check the other boards again as at intake, write the [board](board.md), and
 record the [starter prompts](sessions.md#starter-prompt) of every session that
 can start and offer them.

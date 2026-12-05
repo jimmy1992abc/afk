@@ -17,8 +17,8 @@ An item is held instead of joining the current plan when:
   [wrapped up](board.md#ending-the-epic).
 
 Each held item is a board row with status `handover` and a note saying why it
-is held. The rows are the list: every board post shows them, so nothing held is
-mistaken for forgotten. Read a new item far enough to size it; the next master
+is held. The rows are the list: every full-list post shows them, so nothing
+held is mistaken for forgotten. Read a new item far enough to size it; the next master
 plans from that.
 
 A worker's follow-up is a proposal, and creating a tracker item is
@@ -38,16 +38,19 @@ keeping it silently: an `untracked` row the operator has not been asked about
 is a defect of the board.
 
 A held item is started in this epic only when the operator pulls it in, and
-then only after [planning](planning.md) it. A row given to a next master is
-never pulled back: it has a master.
+then only after [planning](planning.md) it and within this master's
+[size](planning.md#intake). A follow-up opened past that size stays a held row
+for the next master. A row given to a next master is never pulled back: it has
+a master.
 
 ## The handover prompt
 
 When the epic ends and any row is `handover` or anything is under
-`## Due later`, write the prompt that starts the next master. Show it in one
-fenced block and save it as `handover.md` in the epic directory. Leave out a
-row already given to a next master started early: listing it again would plan
-it twice.
+`## Due later`, write the prompt that starts the next master. Run the
+[cleanup](board.md#cleanup) before writing the prompt, so the prompt carries
+its result. Show it in one fenced block and save it as `handover.md` in the
+epic directory. Leave out a row already given to a next master started early:
+listing it again would plan it twice.
 
 ```text
 /afk-master
@@ -58,6 +61,7 @@ Sizing: <what planning already learned about each>
 Open decisions: <unanswered decisions with their ids, or none>
 Due later: <what accepted items still owe, each with when and its source; or none>
 Policy last stated: <the board's policy section, with its sources; a delegated merge word written as not carried>
+Cleanup: <what the cleanup removed, and what it kept with the reason for each>
 History: <absolute path of this epic's board>
 ```
 

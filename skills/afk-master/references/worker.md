@@ -21,8 +21,9 @@ run under the driver's kickoff, then:
 - **Check in with the master**: session id, subject, this session's address,
   the model actually running, the run-id, the worktree and the branch.
 
-If the prompt carries a label the session does not yet answer to, ask the
-operator once to apply it.
+The prompt's label is the operator's suggestion for naming this window; ask
+nothing about it. The master pairs this session by the address it reports.
+Where you cannot read your own window's name, say so once in the check-in.
 
 ## Authority
 
@@ -101,6 +102,8 @@ led by `[S<n> <subject>]`. Tell the master:
   line;
 - a question, under [asking](#asking);
 - an item it cannot move on, with what blocks it and what would clear it;
+- before you go idle with work unfinished, what you wait on and who owes the
+  next step, in one line;
 - what the operator decided in this window that the board tracks, including
   the answer to a choice put to the operator here;
 - a follow-up worth tracking;
@@ -149,6 +152,14 @@ tick, checkpoint the ledger as a yield under
 the operator's word, and report the checkpoint: the revision, the open change
 and the next step.
 
+## After a pause
+
+A usage limit can pause this session inside an open window, and nothing in the
+plugin resumes it: `auto-resume` acts only when a window is opened. The
+operator's message, or the master's resume line, starts the next turn. Then
+re-read the ledger, send the master one line — where the session stands and
+what it waits on — and continue from the ledger; nothing done is redone.
+
 ## Finishing
 
 Run the waterfall to the endpoint the resolved policy sets. Report each item on
@@ -192,14 +203,17 @@ the merge as an unresolved check reading does.
 
 A session that holds several items closes only when the master says every one
 is accepted, or held at a checkpoint the operator chose. Then, and only then,
-post the closing line as the last thing in this window, in English:
+end this window's last message, in English, with the closing line
+`S<n> <subject> is finalised.` and, below it, the close-window block, with
+nothing after it:
 
 ```text
-S<n> <subject> is finalised. You can close this window now.
+You can close this window now.
 ```
 
 A session closed with an item held at a checkpoint writes
-`is stopped at its checkpoint` in place of `is finalised`.
+`is stopped at its checkpoint.` on the closing line in place of
+`is finalised.`; the block is the same in every window.
 
 These are level 3 workflow instructions. The master's acceptance does not
 replace this run's own reviews, and leave to close is not merge authority.

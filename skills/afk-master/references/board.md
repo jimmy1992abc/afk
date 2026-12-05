@@ -31,6 +31,7 @@ The header carries single-line `key: value` fields:
 | `horizon` | `day` or `cycle`. |
 | `state` | `active` until the epic ends, then `complete`. |
 | `master` | The current master session's name or address. |
+| `paused` | The latest usage-limit pause: the reset time the host reported, and when the resume lines went out; `none` before the first. |
 | `updated` | UTC timestamp of the last write. |
 
 A `day` epic ends at the operator's wrap-up. A `cycle` epic stays `active`
@@ -40,9 +41,9 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue; the session limit chosen, with the readings and their time; and the project's own gates. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, and whether it has been compacted; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
-| `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions. |
+| `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, and `last heard`, the UTC time of its latest message to the master. |
 | `## Needs operator` | What only the operator can do. |
 | `## Decisions` | Each decision: id, session, question, outcome, source, time. |
 | `## Due later` | What an accepted item still owes: the check, when or on what event it can be read, its source. |
@@ -65,8 +66,9 @@ make, a change to review or merge, a choice waiting in a session's window, a
 message to carry, a missing prerequisite. Each names its session by id and
 subject. An entry never asks the operator to type words in another window: a
 confirmation only a worker's window can give reaches the operator there as a
-[choice](sessions.md#asking-in-a-workers-window). Remove an entry when
-evidence shows it resolved, not when it was asked.
+[choice](sessions.md#asking-in-a-workers-window). Never a label or a rename:
+a session is paired by the address it reports. Remove an entry when evidence
+shows it resolved, not when it was asked.
 
 ## Status
 
@@ -105,10 +107,24 @@ ends.
 
 ## Posting the board
 
-A post is the operator's view of the board. It holds the task list and the
-operator's section, and nothing else: no status count and no other section.
+A post is the operator's view of the board. It holds the size line, the task
+list and the operator's section, and nothing else: no status count and no
+other section. The size line reads `PBIs <N> of 6 (ceiling 8)`, adding
+`; compacted: no new PBI` once this master has been compacted.
 
-The task list has one row per `## Items` row:
+A post takes one of two forms:
+
+- **Live-work post**, the routine one: the task list holds only the rows of
+  live sessions — their `working`, `checking`, `decision`, `rework` and
+  `review` rows and the rows still queued in those sessions.
+- **Full-list post**: the task list holds every `## Items` row not fully done;
+  a `done` row whose session has closed is left out. Post it when a session
+  finishes — you told it every item it holds is accepted and it showed its
+  close-window block — when the plan is confirmed, at wrap-up, and when the
+  operator asks.
+
+The board file keeps every row; only the post is shorter. The task list has
+one row per row shown:
 
 | Column | Shows |
 | --- | --- |
@@ -138,17 +154,17 @@ in the final post and the handover prompt.
 
 Post it:
 
-- when the plan is confirmed;
-- at the end of any turn in which a row was added, a status changed or
-  `## Needs operator` changed — once, however many reports that turn handled;
-- when the operator asks.
+- the full list at the four points above;
+- otherwise the live-work post at the end of any turn in which a row was
+  added, a status changed or `## Needs operator` changed — once, however many
+  reports that turn handled.
 
 Post it in the operator's language: translate the briefs and entries, and keep
 ids, titles, models and the shown statuses as written, because the operator
 matches them against the tracker and the workers' windows. Put it last in the
-message so nothing follows it. In a turn that only explains something, with
-none of those changes, do not post it: a board repeated without news trains
-the operator to skip it.
+message so nothing follows it but, in the final post, the close-window block.
+In a turn that only explains something, with none of those changes, do not
+post it: a board repeated without news trains the operator to skip it.
 
 ## Taking over
 
@@ -178,6 +194,9 @@ check falls due, so list each under `## Needs operator` with its date or event,
 and once only those keep the epic `active`, ask the operator to wrap up and
 hand them on.
 
+A master at its [size](planning.md#intake), or compacted, starts the wrap-up
+itself once its last live session closes, and hands the rest to a new master.
+
 When the operator wraps up with rows short of that:
 
 - A `blocked` or `ready` row never started becomes `handover`; tell the
@@ -189,7 +208,49 @@ When the operator wraps up with rows short of that:
 - A `lost` row becomes `handover` on the operator's word, its note naming what
   was last known.
 
-Then follow [handover](handover.md). Whatever is under `## Due later` travels
-in the handover prompt, because nobody else will read it when it falls due.
-The final post is the handover prompt, anything still needing the operator,
-and the final board. Set `state: complete` in the same write as the last row.
+Once the last of this master's sessions has closed, run the
+[cleanup](#cleanup), then follow [handover](handover.md). Whatever is under
+`## Due later` travels in the handover prompt, because nobody else will read
+it when it falls due. The final post is the handover prompt, anything still
+needing the operator, the final board as a full-list post, and a `Cleanup`
+line: what was removed and what was kept, with the reason for each kept item.
+Set `state: complete` in the same write as the last row.
+
+The final post ends with the closing line `<epic-id>: this master is finished.`
+and, below it, the close-window block, with nothing after it:
+
+```text
+You can close this window now.
+```
+
+Show the block in this window only here, after the last worker session has
+closed and nothing is pending.
+
+### Cleanup
+
+Once per master, after the last of its sessions has closed and before its
+final post, whether the epic is complete or hands rows on. Clean up directly
+what is clean and pushed or merged; stop and ask where anything is dirty or
+unpushed.
+
+1. **Git sync.** Run `git fetch --prune`. Fast-forward the primary checkout's
+   default branch only when its tree is clean, nothing in it is unpushed and
+   no session still uses it. Never reset, rebase or stash anyone's work: a
+   checkout that cannot fast-forward is reported, not forced.
+2. **Branches, local and remote.** Delete a branch only when its PR is merged
+   or closed, read from the forge because a squash merge leaves the branch
+   looking unmerged to git; it carries no commit that is neither on the remote
+   nor in the landed change; no worktree has it checked out; and no live
+   session or open PR uses it. A remote-tracking ref fetched by hand for a PR
+   goes once that PR is merged or closed. Every other branch is kept and
+   listed with its reason and its author, so the operator knows whom to ask.
+3. **Worktrees.** Run `git worktree prune`. Remove a finished run's worktree
+   only when it is clean, with `git worktree remove`, never `rm -rf`.
+4. **Test leftovers.** Remove what the project's test runner left, locally or
+   on a remote test host — temp directories, locks, pushed refs — matched by
+   the prefixes that runner uses, never a broad glob, and only where no
+   running process holds it, it is not the current lock holder and it is
+   older than the longest live run. Stop stray test processes from this
+   master's runs. Keep `verify/`: it is the record.
+5. **Report** what was removed and what was kept, with the reason for each
+   kept item, in the final post's `Cleanup` line and the handover prompt.

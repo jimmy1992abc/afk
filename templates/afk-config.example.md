@@ -62,5 +62,6 @@ policy: leave-open       # leave-open · merge-to-unblock · merge-when-green
 
 ## resume
 auto-resume: notify      # off: silent · notify (default): surface a paused run · auto: resume one
+                         # acts when a window opens; a pause inside an open window is not resumed
 
 ## invariants

@@ -13,12 +13,14 @@ work. Three names keep it legible:
 | --- | --- | --- |
 | Session id | `S<n>`, assigned at planning, never reused in the epic. | Master. |
 | Subject | A few words covering every item the session holds. | Master. |
-| Label | `S<n>-<subject-slug>`. | Operator applies it as the session's name. |
+| Label | `S<n>-<subject-slug>`. | Operator, as a suggestion for naming the window. |
 
-Only the operator can name a session, so the starter prompt asks for the label.
-The worker reports its actual address when it checks in, and the board pairs it
-with the session id. To the operator, always say `S<n>` with its subject, never
-a bare address.
+Only the operator can name a session, so the label is a suggestion the starter
+prompt gives for naming the window, and no session asks the operator to apply
+it. The worker reports its actual address when it checks in, and the board
+pairs it with the session id: the address, never the label, is how you reach
+it. Never list a label or a rename under `## Needs operator`. To the operator,
+always say `S<n>` with its subject, never a bare address.
 
 ## Starter prompt
 
@@ -34,7 +36,11 @@ record it, offer it, and post it only on request:
 - **Offer.** At the next phase point — a session closes, a blocker lands, the
   operator returns — and only while the live sessions are below the session
   limit, measured then, say in one line which sessions can be opened now, by
-  id and subject, and ask whether the operator wants their prompts.
+  id and subject, and ask whether the operator wants their prompts. Once this
+  master is at its [size](planning.md#intake) or has been compacted, offer no
+  session for an item not yet assigned to one: say in one line that the
+  master is at its size, recommend opening a new master when the live
+  sessions finish, and name the rows that would go to it.
 - **Post on request.** Only when the operator says yes, or asks for a
   session's prompt by id, post each requested prompt in its own fenced block
   in that message. Regenerate it from the board first and update the saved
@@ -52,7 +58,7 @@ Session: S<n> — <subject>
 Label: S<n>-<subject-slug>
 Epic: <epic-id>, board at <absolute path>
 Master: <this session's name or address>
-Model: <label from the plan>
+Model: <label from the plan>, on the host's standard context window
 Scope: <item ids and titles, verbatim; for a stage of a split item, the stage's deliverable, criteria and exclusions as the operator confirmed them>. Nothing else.
 Depends on: <landed items with their revisions, or none>
 Shares files with: <sessions and the files, or none>
@@ -108,7 +114,11 @@ line. What a worker hears from you:
 - an approval the operator gave you, under
   [relaying an approval](#relaying-an-approval);
 - a confirmation only its own window can give, under
-  [asking in a worker's window](#asking-in-a-workers-window).
+  [asking in a worker's window](#asking-in-a-workers-window);
+- after a silence, what you owe it or one question, under
+  [a silent session](#a-silent-session);
+- after a usage-limit pause, one line to resume, under
+  [after a usage-limit pause](#after-a-usage-limit-pause).
 
 Send no acknowledgements. Where a session cannot be reached — its host has no
 messaging, or the host reports a send refused or expired — list under
@@ -150,6 +160,41 @@ its entry under `## Needs operator` say the choice is waiting in that session.
 A prompt the host shows there itself — a permission prompt, or a message it
 holds for approval — is the host's choice: list it the same way, and never
 resend a held message, since the host delivers it once approved.
+
+## A silent session
+
+Nothing wakes you when a session goes quiet, so check for a stall at the start
+of each of your turns, reading each session's `last heard` on the board. Where
+the host offers a one-shot scheduled wakeup, also set one for the earliest
+`last heard` plus the stall interval, so the check runs when no message
+arrives, and move it when that time moves.
+
+A live session is checked when it is neither ready to close nor accepted with
+leave to close, and has sent you nothing for the stall interval: 50 minutes, below
+the host's prompt-cache lifetime (about an hour on Claude Code), so the session
+resumes with its context still cached. The operator's number under
+`## Policy` wins. For each such session, once:
+
+1. If you owe it the next message — a landing, an answer, a `go`, an approval
+   to relay — send that now, and record the lapse as yours in its row's note.
+2. Otherwise send one message, led by `[S<n> <subject>]`, asking where it
+   stands.
+
+That is one message, not a watch loop. A second silent interval makes it
+[lost](#a-lost-session).
+
+## After a usage-limit pause
+
+A usage limit pauses every session on one account together, and nothing in
+the plugin starts a turn after it resets: `auto-resume` acts only when a window
+is opened. When your turn starts again after such a pause — the operator's
+message, or a worker's resume line — record the pause in the board's `paused`
+field, then send each live session that has not reported since the reset one
+line, led by `[S<n> <subject>]`, telling it to resume from its ledger. A
+message starts a turn in an idle session, so the operator needs to wake only
+one window. Send them once per pause: a `paused` field that already records
+them for that reset says they went out. Silence during the pause is not a
+stall: the stall interval restarts when the resume lines go out.
 
 ## A lost session
 

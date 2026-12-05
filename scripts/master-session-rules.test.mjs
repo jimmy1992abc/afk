@@ -8,7 +8,9 @@ const prose = (text) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ');
 const part = (name, heading) => prose(section(read(name === 'skill' ? `${root}/SKILL.md` : ref(name)), heading));
 const references = ['planning', 'board', 'sessions', 'decisions', 'acceptance', 'handover', 'worker'];
 const STATUSES = ['blocked', 'ready', 'working', 'decision', 'review', 'checking', 'rework', 'done', 'lost', 'handover'];
-const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'updated'];
+const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused', 'updated'];
+const CLOSE_BLOCK = '```text\nYou can close this window now.\n```';
+const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
@@ -116,7 +118,7 @@ test('#30: a board post is the task list and the operator\'s decisions, nothing 
   for (const status of STATUSES.filter((s) => s !== 'handover')) {
     assert.equal(mapped.filter((s) => s === status).length, 1, `${status} maps to one shown status`);
   }
-  all(prose(posting), [/It holds the task list and the operator's section, and nothing else: no status count and no other section/,
+  all(prose(posting), [/It holds the size line, the task list and the operator's section, and nothing else: no status count and no other section/,
     /The session id and a brief of where its work stands, from the row's note; for an item not started, why/,
     /each entry under `## Needs operator` on one line/]);
   const shape = section(read(ref('board')), 'File shape');
@@ -182,6 +184,114 @@ test('#35: a standing approval opens each follow-up as an Issue, and an untracke
   assert.match(part('board', 'Posting the board'), /when follow-ups were opened as Issues since the last post, one line naming how many and their ids/);
 });
 
+test('#37: the label is a suggestion; no session asks the operator to apply it, and the master pairs by address', () => {
+  all(part('worker', 'Check in'), [/The prompt's label is the operator's suggestion for naming this window; ask nothing about it/,
+    /The master pairs this session by the address it reports/,
+    /Where you cannot read your own window's name, say so once in the check-in/]);
+  all(part('sessions', 'Identity'), [/Only the operator can name a session, so the label is a suggestion the starter prompt gives for naming the window, and no session asks the operator to apply it/,
+    /the address, never the label, is how you reach it/,
+    /Never list a label or a rename under `## Needs operator`/]);
+  assert.match(part('board', 'Needs operator'), /Never a label or a rename: a session is paired by the address it reports/);
+  assert.ok(!skillText().includes('ask the operator once to apply'), 'no worker asks for its label');
+});
+
+test('#38: a session silent for the stall interval gets one message, and a second silence makes it lost', () => {
+  all(part('sessions', 'A silent session'), [/check for a stall at the start of each of your turns, reading each session's `last heard` on the board/,
+    /Where the host offers a one-shot scheduled wakeup, also set one for the earliest `last heard` plus the stall interval/,
+    /neither ready to close nor accepted with leave to close, and has sent you nothing for the stall interval: 50 minutes, below the host's prompt-cache lifetime/,
+    /The operator's number under `## Policy` wins/,
+    /If you owe it the next message — a landing, an answer, a `go`, an approval to relay — send that now, and record the lapse as yours/,
+    /Otherwise send one message, led by `\[S<n> <subject>\]`, asking where it stands/,
+    /That is one message, not a watch loop\. A second silent interval makes it \[lost\]\(#a-lost-session\)/]);
+  assert.match(part('skill', 'Quiet transcript'), /Never poll the peer listing, run a watch loop, or ask a session whether it is done, save the one \[stall check\]\(references\/sessions\.md#a-silent-session\) a silent session gets/);
+  assert.match(part('worker', 'Reporting'), /before you go idle with work unfinished, what you wait on and who owes the next step, in one line/);
+  all(part('board', 'File shape'), [/`last heard`, the UTC time of its latest message to the master/, /the stall interval/]);
+});
+
+test('#39: a routine post shows the live work, the full list waits for a session to finish, and the close block is fixed', () => {
+  all(part('board', 'Posting the board'), [/Live-work post, the routine one: the task list holds only the rows of live sessions — their `working`, `checking`, `decision`, `rework` and `review` rows and the rows still queued in those sessions/,
+    /Full-list post: the task list holds every `## Items` row not fully done; a `done` row whose session has closed is left out/,
+    /Post it when a session finishes — you told it every item it holds is accepted and it showed its close-window block — when the plan is confirmed, at wrap-up, and when the operator asks/,
+    /The board file keeps every row; only the post is shorter/,
+    /otherwise the live-work post at the end of any turn/]);
+  const finishing = section(read(ref('worker')), 'Finishing');
+  const ending = section(read(ref('board')), 'Ending the epic');
+  assert.equal(count(finishing, CLOSE_BLOCK), 1, 'the worker closing carries the block');
+  assert.equal(count(ending, CLOSE_BLOCK), 1, 'the master wrap-up carries the same block');
+  assert.match(prose(finishing), /`is stopped at its checkpoint\.` on the closing line in place of `is finalised\.`; the block is the same in every window/);
+  assert.ok(!skillText().includes('is finalised. You can close this window now.'), 'the session id stays out of the block');
+});
+
+test('#40: a usage-limit pause in an open window is not resumed by auto-resume; the master sends one resume line a pause', () => {
+  all(prose(section(read('README.md'), 'Resuming a paused run')), [/`auto-resume` acts only when a window is opened/,
+    /A run paused by a usage limit inside a window that stays open is not resumed: nothing in the plugin starts a turn after the limit resets/,
+    /send a message in that window/, /In a master epic, a message in the master's window is enough/]);
+  assert.ok(read('templates/afk-config.example.md').includes('acts when a window opens; a pause inside an open window is not resumed'));
+  all(part('sessions', 'After a usage-limit pause'), [/nothing in the plugin starts a turn after it resets: `auto-resume` acts only when a window is opened/,
+    /send each live session that has not reported since the reset one line, led by `\[S<n> <subject>\]`, telling it to resume from its ledger/,
+    /Send them once per pause: a `paused` field that already records them for that reset says they went out/,
+    /the stall interval restarts when the resume lines go out/]);
+  all(part('worker', 'After a pause'), [/nothing in the plugin resumes it/,
+    /re-read the ledger, send the master one line — where the session stands and what it waits on — and continue from the ledger; nothing done is redone/]);
+  assert.match(part('board', 'File shape'), /`paused` \| The latest usage-limit pause: the reset time the host reported, and when the resume lines went out; `none` before the first/);
+});
+
+test('#41: the master\'s window shows the close block only at wrap-up and names a worker\'s window in plain text', () => {
+  all(part('skill', 'Conduct'), [/Your window shows the close-window block only at \[wrap-up\]\(references\/board\.md#ending-the-epic\), once the last worker session has closed and nothing is pending/,
+    /While a worker session is live, a suite holds the host, or a change you must verify or merge is open, no reply ends with it/]);
+  all(part('acceptance', 'Outcome'), [/naming that window by session id and address: `S<n>'s window \(<address>\) can be closed\.`/,
+    /Never show the bare block for it/,
+    /your window shows the block only at \[wrap-up\]\(board\.md#ending-the-epic\), never while a worker session is live, a suite holds the host, or a change you must verify or merge is open/]);
+  const text = skillText();
+  assert.equal(count(text, CLOSE_BLOCK), 2, 'the bare block appears only in the worker closing and the master wrap-up');
+  assert.match(part('board', 'Ending the epic'), /Show the block in this window only here, after the last worker session has closed and nothing is pending/);
+});
+
+test('#42: one master takes 4 to 6 PBIs, ceiling 8, none after its first compaction, on the largest context', () => {
+  all(part('planning', 'Intake'), [/One master takes 4 to 6 PBIs, and 8 is the ceiling/,
+    /A PBI is one `## Items` row with its own delivery; small items bundled into one change count as one/,
+    /With more than 6 items, propose a split: the first 4 to 6 here, the rest held as `handover` rows for the next master/,
+    /Once 6 PBIs are taken, this master is at its size: offer no session for a new item/,
+    /A 7th or 8th joins only when the operator asks to add it to this master; at 8, decline any further item/,
+    /Stop at the first compaction\. Once this session has been compacted after filling its context, it takes no new PBI, whatever the count/,
+    /Items already in flight finish here/]);
+  all(part('skill', 'Kickoff'), [/These checks are for the master only/,
+    /Confirm this session runs on the host's largest context option/,
+    /say so first and ask the operator to switch before planning anything/]);
+  assert.match(part('planning', 'Model labels'), /Recommend each worker the host's standard context window, not its largest/);
+  assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Model: <label from the plan>, on the host\'s standard context window'), 'the worker window size');
+  assert.match(part('sessions', 'Starter prompt'), /Once this master is at its \[size\]\(planning\.md#intake\) or has been compacted, offer no session for an item not yet assigned to one: say in one line that the master is at its size, recommend opening a new master when the live sessions finish, and name the rows that would go to it/);
+  assert.match(part('acceptance', 'Outcome'), /Once this master is at its \[size\]\(planning\.md#intake\) or has been compacted, the next phase point gives the new-master recommendation instead of an offer/);
+  all(part('board', 'Posting the board'), [/`PBIs <N> of 6 \(ceiling 8\)`/, /`; compacted: no new PBI`/]);
+  assert.match(part('board', 'File shape'), /this master's size \(4–6 PBIs, ceiling 8\), its context window and compact view as checked at kickoff, and whether it has been compacted/);
+  assert.match(part('board', 'Ending the epic'), /A master at its \[size\]\(planning\.md#intake\), or compacted, starts the wrap-up itself once its last live session closes/);
+});
+
+test('#43: the master checks its own window runs in the host\'s compact view, and only the operator switches it', () => {
+  all(part('skill', 'Kickoff'), [/Compact view\. Confirm this window runs in the host's compact view \(Claude Code: Focus view\)/,
+    /tell the operator how to turn it on before planning/,
+    /Only the operator switches it: never edit a setting yourself/,
+    /On a host without a compact view, skip this check and say so once/]);
+  assert.match(part('skill', 'Quiet transcript'), /Write for the compact view: only your text messages stay visible there\. Keep each text between tool calls short and able to stand alone, and let the final message carry the result and what needs the operator/);
+});
+
+test('#44: each master ends with a git sync and a cleanup that deletes only what is merged, pushed and unused', () => {
+  const cleanup = prose(section(read(ref('board')), 'Cleanup'));
+  all(cleanup, [/Once per master, after the last of its sessions has closed and before its final post/,
+    /Run `git fetch --prune`/,
+    /Fast-forward the primary checkout's default branch only when its tree is clean, nothing in it is unpushed and no session still uses it/,
+    /Never reset, rebase or stash anyone's work: a checkout that cannot fast-forward is reported, not forced/,
+    /Delete a branch only when its PR is merged or closed, read from the forge/,
+    /it carries no commit that is neither on the remote nor in the landed change; no worktree has it checked out; and no live session or open PR uses it/,
+    /listed with its reason and its author/,
+    /Remove a finished run's worktree only when it is clean, with `git worktree remove`, never `rm -rf`/,
+    /never a broad glob/, /Keep `verify\/`/,
+    /stop and ask where anything is dirty or unpushed/]);
+  assert.match(part('board', 'Ending the epic'), /the final board as a full-list post, and a `Cleanup` line: what was removed and what was kept, with the reason for each kept item/);
+  assert.match(part('handover', 'The handover prompt'), /Run the \[cleanup\]\(board\.md#cleanup\) before writing the prompt/);
+  assert.match(part('skill', 'Authority'), /never touch a worker's branch or worktree; the \[cleanup\]\(references\/board\.md#cleanup\) at wrap-up, once every session has closed, is the one exception/);
+});
+
 test('R1: an unstarted item always shows whether it is blocked or has no session', () => {
   const board = read(ref('board'));
   assert.deepEqual(tableKeys(section(board, 'Status')), STATUSES);
@@ -205,8 +315,9 @@ test('R3: a window is closed only after the master verified the completion', () 
     /every decision recorded for it/, /Housekeeping/]);
   all(part('acceptance', 'Outcome'), [/Pass on done.*set `done` and tell the session `accepted`, naming the revision/,
     /Fail.*tell the session `rework`.*Never repair it here/, /Cannot verify.*never accept on the report alone/]);
-  all(part('worker', 'Finishing'), [/closes only when the master says every one is accepted, or held at a checkpoint the operator chose\. Then, and only then, post the closing line as the last thing in this window/,
-    /is finalised\. You can close this window now\./, /only what this session created/, /leave to close is not merge authority/]);
+  all(part('worker', 'Finishing'), [/closes only when the master says every one is accepted, or held at a checkpoint the operator chose\. Then, and only then, end this window's last message/,
+    /with the closing line `S<n> <subject> is finalised\.` and, below it, the close-window block, with nothing after it/,
+    /only what this session created/, /leave to close is not merge authority/]);
 });
 
 test('R4: every session is named by id and subject, paired with its address', () => {
@@ -220,10 +331,10 @@ test('R4: every session is named by id and subject, paired with its address', ()
 test('R5: late and oversized items are held, shown, and passed on by prompt', () => {
   const text = read(ref('handover'));
   all(prose(section(text, 'The holding list')), [/created or reported after the plan was confirmed/, /too large/, /status `handover`/,
-    /every board post shows them/, /outward-facing/, /`untracked` row/, /only when the operator pulls it in/]);
+    /every full-list post shows them/, /outward-facing/, /`untracked` row/, /only when the operator pulls it in/]);
   assertRoute(section(text, 'The holding list'), 'board.md#ending-the-epic');
   const prompt = section(text, 'The handover prompt');
-  for (const field of ['/afk-master', 'Items:', 'Order:', 'Sizing:', 'Open decisions:', 'Due later:', 'Policy last stated:', 'History:']) {
+  for (const field of ['/afk-master', 'Items:', 'Order:', 'Sizing:', 'Open decisions:', 'Due later:', 'Policy last stated:', 'Cleanup:', 'History:']) {
     assert.ok(prompt.includes(field), `handover prompt field ${field}`);
   }
   all(prose(prompt), [/Authority does not travel through the prompt/, /confirms its own session plan/,
@@ -372,7 +483,7 @@ test('R19: the master speaks the operator\'s language, workers use English, and 
   all(part('worker', 'Language'), [/English only.*closing line.*whatever summary language the configuration or the prompt's policy sets/,
     /still the operator's word.*answer in English.*verbatim beside your English reading/,
     /the operator's words decide.*goes back as a question/]);
-  assert.match(part('worker', 'Finishing'), /post the closing line as the last thing in this window, in English/);
+  assert.match(part('worker', 'Finishing'), /end this window's last message, in English, with the closing line/);
   assert.match(part('decisions', 'The brief'), /In the operator's language/);
   assert.match(part('decisions', 'Relaying the answer'), /the operator's words verbatim, marked as the operator's decision; the chosen option in full as the operator was shown it, never the letter alone; and your English rendering beside them, labelled as yours/);
   assert.match(part('board', 'Keeping it current'), /write the board in English/);
