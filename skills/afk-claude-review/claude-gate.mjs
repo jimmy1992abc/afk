@@ -43,7 +43,7 @@ import { gateWorkDir } from '../../lib/gate/workdir.mjs';
 import {
   absolutePathEnv, missingInterpreter, resolveCliBin, shellReportsMissing, spawnViaShell, UNSAFE_SHELL_ARG,
 } from '../../lib/gate/spawn.mjs';
-import { NOT_UTF8, readNewFile, strictGit, strictUtf8 } from '../../lib/gate/strict-text.mjs';
+import { checkNewFile, NOT_UTF8, strictGit } from '../../lib/gate/strict-text.mjs';
 import { collectDiff, parseTarget, readDesign, validateTarget } from '../../lib/gate/target.mjs';
 
 const isWin = process.platform === 'win32';
@@ -164,13 +164,9 @@ if (isDesign) {
 
   // The reviewer reads new files itself, so each must decode exactly.
   for (const path of untracked) {
-    const read = readNewFile(path, { root: worktreeRoot });
+    const read = checkNewFile(path, { root: worktreeRoot });
     if (!read.ok) emitError(`cannot review — new file ${JSON.stringify(path)} could not be read (${read.code}), so its content cannot be verified.`, 1);
-    try {
-      strictUtf8(read.content);
-    } catch {
-      emitError(`cannot review — new file ${JSON.stringify(path)} ${NOT_UTF8}.`, 1);
-    }
+    if (!read.content) emitError(`cannot review — new file ${JSON.stringify(path)} ${NOT_UTF8}.`, 1);
   }
 
   // ── Prompt ──────────────────────────────────────────────────────────────────

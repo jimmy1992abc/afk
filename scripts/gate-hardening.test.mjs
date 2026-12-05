@@ -4,13 +4,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
-  chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+  chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
+import { absolutePathEnv, resolveCliBin } from '../lib/gate/spawn.mjs';
 import { collectDiff } from '../lib/gate/target.mjs';
 import {
   createReviewFixture, gateTestEnv, removeStubDir, spawnGate, TEST_TEMP,
@@ -116,6 +117,24 @@ test('a bare name resolves from an absolute PATH entry and an explicit relative 
   assert.equal(existsSync(marker), true);
 });
 
+test('the reviewer gets an explicit absolute PATH when none survives', () => {
+  for (const env of [{}, { PATH: '' }, { PATH: '.:tools' }]) {
+    assert.equal(absolutePathEnv(env, { isWin: false }).PATH, '/usr/bin:/bin', JSON.stringify(env));
+  }
+});
+
+test('lookup keeps a PATH entry as written, so a symlink before .. resolves as the OS would', posixOnly, (t) => {
+  const fx = repo(t);
+  const configured = script(join(fx.scratch, 'real', 'bin', 'claude'), '#!/bin/sh\n');
+  script(join(fx.scratch, 'bin', 'claude'), '#!/bin/sh\n');
+  mkdirSync(join(fx.scratch, 'real', 'child'));
+  symlinkSync(join(fx.scratch, 'real', 'child'), join(fx.scratch, 'link'));
+  const entry = `${fx.scratch}/link/../bin`;
+  const found = resolveCliBin('claude', { env: { PATH: entry } });
+  assert.equal(found, `${entry}/claude`);
+  assert.equal(realpathSync.native(found), realpathSync.native(configured));
+});
+
 // ── missing interpreter ─────────────────────────────────────────────────────
 
 for (const entry of GATES) {
@@ -168,6 +187,11 @@ const HIDDEN = {
     writeFileSync(join(fx.cwd, 'safe.txt'), 'staged\n');
     fx.git('add', 'safe.txt');
     rmSync(join(fx.cwd, 'safe.txt'));
+  },
+  'an edit staged then edited again': (fx) => {
+    writeFileSync(join(fx.cwd, 'safe.txt'), 'staged\n');
+    fx.git('add', 'safe.txt');
+    writeFileSync(join(fx.cwd, 'safe.txt'), 'unstaged\n');
   },
   'an edit staged then reverted': (fx) => {
     writeFileSync(join(fx.cwd, 'safe.txt'), 'staged\n');
@@ -227,6 +251,28 @@ test('claude refuses a new file that is not valid UTF-8', (t) => {
   const fx = repo(t);
   writeFileSync(join(fx.cwd, 'latin1.txt'), LATIN1);
   errored(run(fx, GATES[0], { args: ['--uncommitted', '--print-prompt'] }), /latin1\.txt.*not valid UTF-8/);
+});
+
+test('claude validates a new file larger than one read chunk', (t) => {
+  const fx = repo(t);
+  const big = join(fx.cwd, 'big.txt');
+  const args = ['--uncommitted', '--print-prompt'];
+  // A three-byte character straddles every chunk boundary.
+  writeFileSync(big, '€'.repeat(100000));
+  assert.equal(run(fx, GATES[0], { args }).status, 0);
+  writeFileSync(big, Buffer.concat([Buffer.from('€'.repeat(100000)), LATIN1]));
+  errored(run(fx, GATES[0], { args }), /big.txt.*not valid UTF-8/);
+  writeFileSync(big, Buffer.from('€').subarray(0, 2));
+  errored(run(fx, GATES[0], { args }), /big.txt.*not valid UTF-8/);
+});
+
+test('claude validates a new file too large to hold as one string', (t) => {
+  const fx = repo(t);
+  const huge = join(fx.cwd, 'huge.txt');
+  writeFileSync(huge, '');
+  truncateSync(huge, 540 * 1024 * 1024);
+  const result = run(fx, GATES[0], { args: ['--uncommitted', '--print-args'] });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
 test('claude skips only on a shell message naming the launcher itself', (t) => {
