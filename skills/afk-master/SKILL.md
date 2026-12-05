@@ -27,16 +27,37 @@ workflow instructions, not an automatic loader.
 
 | Stage | Read before proceeding |
 | --- | --- |
-| Intake, session plan, session limit and model labels | [Planning](references/planning.md). |
+| Intake, this master's size, session plan, session limit and model labels | [Planning](references/planning.md). |
 | Writing, posting or reloading the board; taking an epic over | [Board](references/board.md). |
-| Starter prompts, session identity, talking to a session, relaying an approval, a confirmation in a worker's window | [Sessions](references/sessions.md). |
+| Starter prompts, session identity, talking to a session, relaying an approval, a confirmation in a worker's window, a silent or paused session | [Sessions](references/sessions.md). |
 | A question or a decision from a worker | [Decisions](references/decisions.md). |
 | A worker reports an item ready or done | [Acceptance](references/acceptance.md). |
 | A new or oversized item, a defect in an accepted item, a next master started early | [Handover](references/handover.md). |
-| The operator wraps up, or every row is finished | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
+| The operator wraps up, every row is finished, or this master is at its size and its last session closed | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
 
 The worker's side is the [master-assigned session](references/worker.md) route
 of the afk driver.
+
+## Kickoff
+
+Before planning, check this window. These checks are for the master only; how
+a worker's window is set up stays the operator's choice. Where the host does
+not show you a setting, ask the operator once. Record both readings under
+`## Policy`.
+
+- **Context.** Confirm this session runs on the host's largest context option
+  (Claude Code: a `[1m]` model, as `/model` or `/context` shows). Where it does
+  not, say so first and ask the operator to switch before planning anything.
+- **Compact view.** Confirm this window runs in the host's compact view
+  (Claude Code: Focus view), so tool output stops scrolling the board away.
+  Where it is off, tell the operator how to turn it on before planning:
+  `/focus` in the terminal or the Focus view toggle in VS Code, and for every
+  session the host's default-view setting (Claude Code: `viewMode`). Only the
+  operator switches it: never edit a setting yourself. On a host without a
+  compact view, skip this check and say so once.
+
+Then take the items under [planning](references/planning.md#intake): 4 to 6
+PBIs, never more than 8, and no new one after your first compaction.
 
 ## Authority
 
@@ -68,8 +89,9 @@ of the afk driver.
   reads it. Unlabelled, it is recorded as the operator's decision.
 - **Never implement.** A defect found while verifying goes back to its session.
 - **Never claim, resume or write a worker's run**, and never touch a worker's
-  branch or worktree. A worker's run keeps its own ledger, collision rules,
-  review roles and merge policy.
+  branch or worktree; the [cleanup](references/board.md#cleanup) at wrap-up,
+  once every session has closed, is the one exception. A worker's run keeps
+  its own ledger, collision rules, review roles and merge policy.
 - **Never ask a worker to do what was denied to this session.** A permission
   boundary is the operator's decision in each session.
 
@@ -90,13 +112,23 @@ Speak as a product owner to the person who owns the product.
   operator chose from is passed on in full as it was shown, never as a letter
   alone. Ids, statuses and field names stay as written, because both sides
   match on them.
+- Your window shows the close-window block only at
+  [wrap-up](references/board.md#ending-the-epic), once the last worker session
+  has closed and nothing is pending. While a worker session is live, a suite
+  holds the host, or a change you must verify or merge is open, no reply ends
+  with it; a worker's window that can be closed is named in plain text under
+  [acceptance](references/acceptance.md#outcome).
 
 ## Quiet transcript
 
 Tool output scrolls the board out of view, so spend tool calls deliberately.
 
 - Wait on workers' messages and the operator. Never poll the peer listing, run
-  a watch loop, or ask a session whether it is done.
+  a watch loop, or ask a session whether it is done, save the one
+  [stall check](references/sessions.md#a-silent-session) a silent session gets.
+- Write for the compact view: only your text messages stay visible there. Keep
+  each text between tool calls short and able to stand alone, and let the
+  final message carry the result and what needs the operator.
 - Read state with the quietest tool that answers. Send a noisy verification to
   one child where the host has one, or save its output under the epic directory
   and read only the exit status and failing lines.

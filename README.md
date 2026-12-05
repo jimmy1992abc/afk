@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.3.3
+
+- **Master session, sized to its context:** one master takes 4 to 6 items (never more than 8) and none after its first compaction, then recommends a new master. Before planning it checks that its window runs on the largest context option and in the host's compact view. Routine board posts list only the live work, and one fixed close-window block ends a finished worker's window, never the master's while work is live. A worker silent for 50 minutes gets one message, a usage-limit pause is resumed from the master's window, and each master ends by syncing git and cleaning up what it may remove. No session asks you to apply its label. See the [release notes](docs/releases/1.3.3.md).
+
 ## What's new in 1.3.2
 
 - **Master session, sized and quieter:** on a Claude host the session tiers are Fable, Opus and Sonnet. The master saves a new session's starter prompt and posts it only when you ask, after telling you which sessions can be opened now. It sizes how many sessions run at once to the machine's memory and load, and recommends deferring sessions when there are too many. If you say once that every follow-up is to be opened as an Issue, it opens them itself. See the [release notes](docs/releases/1.3.2.md).
@@ -428,7 +432,7 @@ priority: codex > claude > kimi > glm
 policy: leave-open
 
 ## resume
-auto-resume: notify   # off · notify (default) · auto
+auto-resume: notify   # off · notify (default) · auto — on window open only
 
 ## invariants
 ```
@@ -575,6 +579,13 @@ The `auto-resume` knob in `.afk/config.md` sets the behaviour:
 
 The hook is not a scheduler — it cannot start a turn on its own, so it does not
 replace a durable external scheduler.
+
+`auto-resume` acts only when a window is opened. A run paused by a usage limit
+inside a window that stays open is not resumed: nothing in the plugin starts a
+turn after the limit resets. To resume it, send a message in that window. In a
+master epic, a message in the master's window is enough: the master sends each
+paused worker one line to resume, and a worker you wake first reports to the
+master, which resumes the rest.
 
 ## Staying up to date
 

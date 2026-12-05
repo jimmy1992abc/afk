@@ -37,16 +37,22 @@ window, and a worker prints the message for you to carry back.
    /afk-master issues 101 102 103 for today
    ```
 
+   Before it plans, the master checks its own window: it should run on the
+   host's largest context option and in the host's compact view. If either is
+   off, it tells you how to switch and waits.
 2. The master reads them and proposes a session plan: how many sessions, which
    items each takes, which model suits each, what starts now and what waits.
    It sizes how many run at once to this machine's memory and load, and
-   recommends holding sessions back when there are too many. Confirm it once.
+   recommends holding sessions back when there are too many. One master takes
+   4 to 6 items, never more than 8; with more, it proposes a split and keeps
+   the rest for the next master. Confirm it once.
 3. For every session that can start, the master saves a starter prompt and
    tells you in one line which sessions can be opened now. Say yes, or ask for
-   a session's prompt by its id, and the master prints it. Open a new session,
-   name it with the label the prompt gives, select the model, and paste. Each
-   worker creates its own worktree, so sessions run side by side in one
-   repository.
+   a session's prompt by its id, and the master prints it. Open a new session
+   with the model and the standard context window the master names, and
+   paste. The label is a suggested window name: no session asks you to apply
+   it. Each worker creates its own worktree, so sessions run side by side in
+   one repository.
 4. Workers report their progress and their questions to the master. The
    master briefs you on each decision with its impact and options, and passes
    your answer on with your own words beside its translation.
@@ -56,13 +62,28 @@ window, and a worker prints the message for you to carry back.
    the merged revision. If you delegated the merge word to the master instead,
    it gives each verified change its go and the worker merges that revision.
    On a pass the master tells the worker, and once every item it holds is
-   accepted the worker posts that its window can be closed.
+   accepted the worker ends its window with the close-window block. The master
+   names that window for you; its own window shows the block only at its end.
 6. Items that arrive mid-cycle, or that are too large, are held. If you tell
    the master once to open every follow-up as an Issue, it opens each one
-   itself; otherwise it asks you about each. At the end the
-   master prints a prompt that starts the next master with them and with
-   whatever finished items still owe. You may start that next master earlier
-   and give it rows no session has started.
+   itself; otherwise it asks you about each. Once the master holds 6 items, or
+   after its first compaction, it starts no new item and recommends a new
+   master instead. At the end it syncs git, removes the merged branches,
+   finished worktrees and test leftovers it may remove, and lists what it
+   kept and why. It then prints a prompt that starts the next master with the
+   held items and with whatever finished items still owe. You may start that
+   next master earlier and give it rows no session has started.
+
+## When a session goes quiet
+
+A worker that has sent the master nothing for 50 minutes, and is not ready to
+close, gets one message: what the master owes it, or a question where it
+stands. A second silence marks it lost.
+
+A usage limit pauses every session on the account, and nothing resumes a
+window that stayed open; `auto-resume` acts only when a window is opened. When
+the limit resets, send a message in the master's window: the master sends each
+paused worker one line to resume.
 
 ## When a worker merges by itself
 
@@ -102,7 +123,10 @@ the new master once you agree to that in its window.
 The board is a file, `.afk/epics/<epic-id>/board.md`. Keep it open beside the
 conversation: it updates as the master writes it, whatever the transcript is
 doing. The master also re-posts it at the end of any turn in which a status
-changed. A post holds two things and nothing else:
+changed. A routine post lists only the live sessions' items; the full list
+comes when a session finishes, at the plan, at the end, and when you ask. A
+post opens with the master's size line, `PBIs <N> of 6 (ceiling 8)`, and holds
+two things besides:
 
 - **The task list.** Each item has its issue or PR number, its title, the
   suggested model, a status and a brief of its session. The status is ✅ once
@@ -117,7 +141,8 @@ changed. A post holds two things and nothing else:
 Established by running it:
 
 - A session's address is its working-directory name plus a short generated
-  suffix. It says nothing about the session's work.
+  suffix. It says nothing about the session's work, and the name you give the
+  window does not change it.
 - `claude --name <label> --model <model>` starts a session with a name and a
   model.
 - A message starts a turn in an idle session and waits for the next tool round
@@ -127,14 +152,17 @@ Established by running it:
 
 Stated by the host's documentation and not exercised by this repository:
 
-- `/rename <label>` renames a running session, and a named session answers to
-  its name.
+- `/rename <label>` renames a running session.
 - Peer messaging needs a recent host version on every session involved.
 - Sessions in different permission modes hold each other's messages for
   approval. A host surface that cannot show the approval dialog holds them
   until they expire unless inbound messages are set to be accepted. Run the
   master and its workers in the same permission mode, or set that explicitly.
-- A focus view collapses tool calls into summary rows.
+- Focus view collapses tool calls into summary rows. `/focus` toggles it in
+  the terminal, the Focus view toggle does in VS Code, and the `viewMode`
+  setting sets the default.
+- A `[1m]` model selects the 1M context window; `/model` and `/context` show
+  which window a session runs on.
 
 See the host's
 [cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging)
