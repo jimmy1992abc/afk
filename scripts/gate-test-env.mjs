@@ -2,10 +2,40 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { normalizePathEntry } from '../lib/gate/spawn.mjs';
+
+// Gates keep their work directories, so everything a test file creates lands
+// under one root that goes with the process.
+export const TEST_TEMP = realpathSync(mkdtempSync(join(tmpdir(), 'afk-test-')));
+Object.assign(process.env, tempEnv(TEST_TEMP));
+process.on('exit', () => {
+  try {
+    rmSync(TEST_TEMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  } catch (error) {
+    process.stderr.write(`could not remove ${TEST_TEMP}: ${error.message}
+`);
+  }
+});
+
+/**
+ * Remove a stub's directory, first ending any process tree still running from
+ * it: on Windows, killing a shim leaves its child alive and holding the directory.
+ */
+export function removeStubDir(dir) {
+  if (process.platform === 'win32') {
+    const script = 'Get-CimInstance Win32_Process | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine '
+      + '-and $_.CommandLine.Contains($env:AFK_STUB_DIR) } | ForEach-Object { taskkill /PID $_.ProcessId /T /F }';
+    const res = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      encoding: 'utf8', timeout: 60000, env: { ...process.env, AFK_STUB_DIR: basename(dir) },
+    });
+    if (res.error || res.status !== 0) process.stderr.write(`stub cleanup failed: ${res.error?.message || res.stderr}
+`);
+  }
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+}
 
 export async function copyDirectionTestRuntime(t, { qualification }) {
   const { RUNTIME_FILES, profileFingerprint, validateQualification } = await import('../lib/direction/audit.mjs');

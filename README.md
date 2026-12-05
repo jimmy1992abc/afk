@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.3.5
+
+- **Gate hardening:** safer reviewer lookup off Windows, submodule and staged changes no longer slip past review, and the Claude gate decodes input strictly. See the [release notes](docs/releases/1.3.5.md).
+
 ## What's new in 1.3.4
 
 - **Gemini review gate (opt-in):** `afk-gemini-review` runs Gemini 4 Argon through your signed-in Antigravity CLI (`agy`), with no API key. Name `gemini` in `gates:` / `priority:` or pass `-gemini` to use it; built-in defaults and the fallback pool are unchanged. See the [release notes](docs/releases/1.3.4.md).

@@ -1,0 +1,274 @@
+// Regression tests for the shared gate modules, against real git and real child
+// processes. Every reviewer is a stub: a review is a metered call.
+
+import assert from 'node:assert/strict';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import {
+  chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, delimiter, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+import { collectDiff } from '../lib/gate/target.mjs';
+import {
+  createReviewFixture, gateTestEnv, removeStubDir, spawnGate, TEST_TEMP,
+} from './gate-test-env.mjs';
+
+const isWin = process.platform === 'win32';
+const posixOnly = { skip: isWin ? 'POSIX executable lookup' : false };
+const gate = (skill, file) => fileURLToPath(new URL(`../skills/${skill}/${file}`, import.meta.url));
+const CLAUDE = gate('afk-claude-review', 'claude-gate.mjs');
+const GEMINI = gate('afk-gemini-review', 'gemini-gate.mjs');
+const CODEX = gate('afk-codex-review', 'codex-gate.mjs');
+const KIMI = gate('afk-kimi-review', 'kimi-gate.mjs');
+const GATES = [
+  { name: 'claude', path: CLAUDE, binEnv: 'CLAUDE_GATE_BIN', command: 'claude', implementer: 'codex' },
+  { name: 'gemini', path: GEMINI, binEnv: 'GEMINI_GATE_BIN', command: 'agy', implementer: 'claude' },
+  { name: 'codex', path: CODEX, binEnv: 'CODEX_GATE_BIN', command: 'codex', implementer: 'claude' },
+  { name: 'kimi', path: KIMI, binEnv: 'KIMI_GATE_BIN', command: 'kimi', implementer: 'claude' },
+];
+
+function repo(t) {
+  const fixture = createReviewFixture();
+  const scratch = mkdtempSync(join(tmpdir(), 'afk-hardening-'));
+  t.after(() => {
+    fixture.cleanup();
+    rmSync(scratch, { recursive: true, force: true });
+  });
+  const git = (...args) => execFileSync('git', args, { cwd: fixture.cwd, encoding: 'utf8' }).trim();
+  return { ...fixture, scratch, git };
+}
+
+function run(fx, entry, { args = ['--commit', 'HEAD'], env = {}, cwd = fx.cwd } = {}) {
+  return spawnGate([entry.path, ...args, '--implementer', entry.implementer], {
+    cwd, encoding: 'utf8', env: gateTestEnv(env),
+  });
+}
+
+function script(path, body) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, body);
+  chmodSync(path, 0o755);
+  return path;
+}
+
+// A reviewer stub that answers on stderr and exits, in the host's launcher form.
+function failingStub(dir, name, message) {
+  const js = join(dir, `${name}.cjs`);
+  writeFileSync(js, `require('node:fs').readFileSync(0);\nprocess.stderr.write(${JSON.stringify(message)}, () => process.exit(1));\n`);
+  return script(join(dir, `${name}${isWin ? '.cmd' : '.sh'}`), isWin
+    ? `@echo off\r\n"${process.execPath}" "${js}"\r\n`
+    : `#!/bin/sh\nexec "${process.execPath}" "${js}"\n`);
+}
+
+const errored = (result, pattern) => {
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^ERROR: /m);
+  if (pattern) assert.match(result.stdout, pattern);
+};
+
+// ── executable lookup ───────────────────────────────────────────────────────
+
+// The real PATH, minus anything holding the reviewer, so only the checkout could supply it.
+const hostPath = (name) => process.env.PATH.split(delimiter)
+  .filter((dir) => dir.startsWith('/') && !existsSync(join(dir, name)));
+
+for (const entry of GATES) {
+  test(`${entry.name}: empty and relative PATH entries never supply the reviewer`, posixOnly, (t) => {
+    const fx = repo(t);
+    const marker = join(fx.scratch, 'ran');
+    for (const dir of [fx.cwd, join(fx.cwd, 'tools')]) {
+      script(join(dir, entry.command), `#!/bin/sh\necho ran >> '${marker}'\necho Logged in\n`);
+    }
+    const env = { PATH: ['', '.', 'tools', ...hostPath(entry.command)].join(':') };
+    const result = run(fx, entry, { env });
+
+    assert.equal(existsSync(marker), false, `checkout ${entry.command} ran: ${result.stderr}`);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /^SKIPPED: /m);
+  });
+}
+
+test('the reviewer\'s own PATH carries no entry that resolves into the checkout', posixOnly, (t) => {
+  const fx = repo(t);
+  const seen = join(fx.scratch, 'path');
+  const stub = script(join(fx.scratch, 'stub.sh'), `#!/bin/sh\nprintf %s "$PATH" > '${seen}'\nexit 1\n`);
+  for (const entry of GATES.slice(0, 2)) {
+    rmSync(seen, { force: true });
+    run(fx, entry, { env: { [entry.binEnv]: stub, PATH: ['', '.', 'tools', ...hostPath(entry.command)].join(':') } });
+    const dirs = readFileSync(seen, 'utf8').split(':');
+    assert.deepEqual(dirs.filter((dir) => !dir.startsWith('/') || dir.startsWith(fx.cwd)), [], entry.name);
+  }
+});
+
+test('a bare name resolves from an absolute PATH entry and an explicit relative path still runs', posixOnly, (t) => {
+  const fx = repo(t);
+  const trusted = script(join(fx.scratch, 'bin', 'claude'), '#!/bin/sh\nexit 0\n');
+  const args = ['--commit', 'HEAD', '--print-args'];
+  const bare = run(fx, GATES[0], { args, env: { PATH: [dirname(trusted), ...hostPath('claude')].join(':') } });
+  assert.equal(JSON.parse(bare.stdout).bin, trusted);
+
+  const marker = join(fx.scratch, 'ran');
+  script(join(fx.cwd, 'tools', 'mine'), `#!/bin/sh\necho ran > '${marker}'\nexit 1\n`);
+  run(fx, GATES[0], { env: { CLAUDE_GATE_BIN: './tools/mine' } });
+  assert.equal(existsSync(marker), true);
+});
+
+// ── missing interpreter ─────────────────────────────────────────────────────
+
+for (const entry of GATES) {
+  test(`${entry.name}: a launcher whose interpreter is missing is an error, not "not installed"`, posixOnly, (t) => {
+    const fx = repo(t);
+    const bin = script(join(fx.scratch, entry.command), '#!/no/such/interpreter\n');
+    errored(run(fx, entry, { env: { [entry.binEnv]: bin } }), /ENOEXEC/);
+
+    const absent = run(fx, entry, { env: { [entry.binEnv]: join(fx.scratch, 'absent') } });
+    assert.equal(absent.status, 0, absent.stdout + absent.stderr);
+    assert.match(absent.stdout, /^SKIPPED: /m);
+  });
+}
+
+// ── submodules ──────────────────────────────────────────────────────────────
+
+test('a submodule pointer change is reviewed despite diff.ignoreSubmodules', (t) => {
+  const fx = repo(t);
+  const [first, second] = [fx.git('rev-parse', 'HEAD~1'), fx.git('rev-parse', 'HEAD')];
+  const point = (sha) => fx.git('update-index', '--add', '--cacheinfo', `160000,${sha},sub`);
+  mkdirSync(join(fx.cwd, 'sub'));
+  point(first);
+  fx.git('commit', '-qm', 'add pointer');
+  fx.git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  fx.git('config', 'diff.ignoreSubmodules', 'all');
+  point(second);
+
+  const check = (target) => {
+    const got = collectDiff(target, { cwd: fx.cwd });
+    assert.equal(got.error, null);
+    assert.match(got.diff, new RegExp(`\\+Subproject commit ${second}`), target.kind);
+    assert.deepEqual(got.changedFiles, ['sub'], target.kind);
+    assert.deepEqual(got.entries.map((e) => e.path), ['sub'], target.kind);
+  };
+  check({ kind: 'uncommitted' });
+  fx.git('-c', 'diff.ignoreSubmodules=none', 'commit', '-qm', 'move pointer');
+  check({ kind: 'commit', commit: fx.git('rev-parse', 'HEAD') });
+  check({ kind: 'branch', base: 'origin/main' });
+});
+
+// ── staged state hidden from `git diff HEAD` ────────────────────────────────
+
+const HIDDEN = {
+  'a new file staged then deleted': (fx) => {
+    writeFileSync(join(fx.cwd, 'new.txt'), 'staged\n');
+    fx.git('add', 'new.txt');
+    rmSync(join(fx.cwd, 'new.txt'));
+  },
+  'an edit staged then deleted': (fx) => {
+    writeFileSync(join(fx.cwd, 'safe.txt'), 'staged\n');
+    fx.git('add', 'safe.txt');
+    rmSync(join(fx.cwd, 'safe.txt'));
+  },
+  'an edit staged then reverted': (fx) => {
+    writeFileSync(join(fx.cwd, 'safe.txt'), 'staged\n');
+    fx.git('add', 'safe.txt');
+    writeFileSync(join(fx.cwd, 'safe.txt'), 'Review fixture\n');
+  },
+};
+
+for (const [name, arrange] of Object.entries(HIDDEN)) {
+  test(`--uncommitted refuses ${name}`, (t) => {
+    const fx = repo(t);
+    arrange(fx);
+    for (const entry of GATES.slice(0, 2)) {
+      errored(run(fx, entry, { args: ['--uncommitted'], env: { [entry.binEnv]: join(fx.scratch, 'absent') } }), /staged/);
+    }
+  });
+}
+
+test('--uncommitted accepts staged additions, deletions and renames that are visible', (t) => {
+  const fx = repo(t);
+  writeFileSync(join(fx.cwd, 'new.txt'), 'new\n');
+  fx.git('add', 'new.txt');
+  fx.git('mv', 'safe.txt', 'moved.txt');
+  assert.equal(collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd }).error, null);
+  fx.git('rm', '-qf', 'moved.txt');
+  assert.equal(collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd }).error, null);
+});
+
+// ── preview on a pipe ───────────────────────────────────────────────────────
+
+test('a large preview survives a slow pipe reader', posixOnly, (t) => {
+  const fx = repo(t);
+  writeFileSync(join(fx.cwd, 'big.txt'), `${'preview line\n'.repeat(25000)}last preview line\n`);
+  fx.git('add', 'big.txt');
+  fx.git('commit', '-qm', 'big');
+  for (const [entry, flag] of [[GATES[0], '--print-prompt'], [GATES[1], '--print-prompt']]) {
+    const result = spawnSync('sh', ['-c', `"$0" "$@" | { sleep 2; cat; }`, process.execPath,
+      entry.path, '--commit', 'HEAD', '--implementer', entry.implementer, flag], {
+      cwd: fx.cwd, encoding: 'utf8', env: gateTestEnv({}), timeout: 60000, maxBuffer: 16 * 1024 * 1024,
+    });
+    assert.match(result.stdout, /\+last preview line/, `${entry.name}: ${result.stdout.length} bytes arrived`);
+  }
+});
+
+// ── claude gate alignment ───────────────────────────────────────────────────
+
+const LATIN1 = Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a]);
+
+test('claude refuses a diff that is not valid UTF-8', (t) => {
+  const fx = repo(t);
+  writeFileSync(join(fx.cwd, 'safe.txt'), LATIN1);
+  fx.git('commit', '-qam', 'latin1');
+  errored(run(fx, GATES[0], { args: ['--commit', 'HEAD', '--print-prompt'] }), /not valid UTF-8/);
+});
+
+test('claude refuses a new file that is not valid UTF-8', (t) => {
+  const fx = repo(t);
+  writeFileSync(join(fx.cwd, 'latin1.txt'), LATIN1);
+  errored(run(fx, GATES[0], { args: ['--uncommitted', '--print-prompt'] }), /latin1\.txt.*not valid UTF-8/);
+});
+
+test('claude skips only on a shell message naming the launcher itself', (t) => {
+  const fx = repo(t);
+  const name = `stub${isWin ? '.cmd' : '.sh'}`;
+  const notFound = (what) => (isWin
+    ? `'${what}' is not recognized as an internal or external command,\n`
+    : `sh: 1: ${what}: not found\n`);
+  const attempt = (message) => run(fx, GATES[0], { env: { CLAUDE_GATE_BIN: failingStub(fx.scratch, 'stub', message) } });
+
+  for (const message of [notFound('node'), notFound(`vendor-${name}`), "ENOENT: no such file or directory, open 'x'\n"]) {
+    errored(attempt(message));
+  }
+  const own = attempt(notFound(basename(name)));
+  assert.equal(own.status, 0, own.stdout + own.stderr);
+  assert.match(own.stdout, /^SKIPPED: /m);
+});
+
+// ── test teardown ───────────────────────────────────────────────────────────
+
+test('a gate work directory lands under the root this test process removes', (t) => {
+  const fx = repo(t);
+  const result = run(fx, GATES[0], { env: { CLAUDE_GATE_BIN: failingStub(fx.scratch, 'stub', 'boom\n') } });
+  const log = /transcript -> (.*)/.exec(result.stderr)[1];
+  assert.ok(log.startsWith(TEST_TEMP), log);
+});
+
+test('stub teardown ends the whole process tree and removes the directory', {
+  skip: isWin ? false : 'only a Windows shim leaves its child behind',
+}, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'afk-tree-'));
+  const pidFile = join(dir, 'pid');
+  const js = join(dir, 'hang.cjs');
+  writeFileSync(js, `require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+setInterval(() => {}, 1000);
+`);
+  spawn(process.execPath, [js], { cwd: dir, detached: true, stdio: 'ignore' }).unref();
+  for (let i = 0; i < 200 && !existsSync(pidFile); i += 1) await new Promise((done) => setTimeout(done, 50));
+  const pid = Number(readFileSync(pidFile, 'utf8'));
+
+  removeStubDir(dir);
+
+  assert.equal(existsSync(dir), false);
+  assert.throws(() => process.kill(pid, 0), /ESRCH/);
+});

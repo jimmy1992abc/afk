@@ -17,7 +17,7 @@ import { after, before, test } from 'node:test';
 
 import { verifyReviewerIdentity } from '../lib/gate/model-identity.mjs';
 import {
-  gateTestEnv, spawnGate, stubPath, tempEnv,
+  gateTestEnv, removeStubDir, spawnGate, stubPath, tempEnv,
 } from './gate-test-env.mjs';
 
 const TEST_COMMIT = 'HEAD';
@@ -109,7 +109,7 @@ function withSleepingStub(fn) {
     if (process.platform !== 'win32') chmodSync(sh, 0o755);
     return fn(sh);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeStubDir(dir);
   }
 }
 

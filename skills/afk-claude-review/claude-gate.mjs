@@ -40,7 +40,10 @@ import { buildDesignReviewPrompt, buildReviewPrompt } from '../../lib/gate/promp
 import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
 import { loadReviewContext } from '../../lib/gate/review-context.mjs';
 import { gateWorkDir } from '../../lib/gate/workdir.mjs';
-import { resolveCliBin, spawnViaShell, UNSAFE_SHELL_ARG } from '../../lib/gate/spawn.mjs';
+import {
+  absolutePathEnv, missingInterpreter, resolveCliBin, shellReportsMissing, spawnViaShell, UNSAFE_SHELL_ARG,
+} from '../../lib/gate/spawn.mjs';
+import { NOT_UTF8, readNewFile, strictGit, strictUtf8 } from '../../lib/gate/strict-text.mjs';
 import { collectDiff, parseTarget, readDesign, validateTarget } from '../../lib/gate/target.mjs';
 
 const isWin = process.platform === 'win32';
@@ -150,7 +153,7 @@ if (isDesign) {
   ].join('\n');
   prompt = buildDesignReviewPrompt({ scope: target.label, context });
 } else {
-  const { diff, stat, changedFiles: cf, untracked = [], worktreeRoot, error: diffError } = collectDiff(target);
+  const { diff, stat, changedFiles: cf, untracked = [], worktreeRoot, error: diffError } = collectDiff(target, { spawnImpl: strictGit });
   if (diffError) {
     // Never a skip: a target git cannot read is unreviewable, not unchanged.
     emitError(`cannot review — ${diffError}`, 1);
@@ -158,6 +161,17 @@ if (isDesign) {
   reviewCwd = worktreeRoot;
   changedFiles = cf;
   hasChanges = Boolean(diff.trim() || changedFiles.length);
+
+  // The reviewer reads new files itself, so each must decode exactly.
+  for (const path of untracked) {
+    const read = readNewFile(path, { root: worktreeRoot });
+    if (!read.ok) emitError(`cannot review — new file ${JSON.stringify(path)} could not be read (${read.code}), so its content cannot be verified.`, 1);
+    try {
+      strictUtf8(read.content);
+    } catch {
+      emitError(`cannot review — new file ${JSON.stringify(path)} ${NOT_UTF8}.`, 1);
+    }
+  }
 
   // ── Prompt ──────────────────────────────────────────────────────────────────
   const maxCtx = Number.parseInt(process.env.CLAUDE_REVIEW_MAX_CTX_BYTES || '400000', 10) || 400000;
@@ -295,15 +309,9 @@ function dropEmptyValued(argv, flag) {
   return i >= 0 && argv[i + 1] === '' ? [...argv.slice(0, i), ...argv.slice(i + 2)] : argv;
 }
 
-// POSIX resolves relative and empty PATH entries after chdir; retain the caller's
-// executable search identity when repository-wide review changes that directory.
-const reviewEnv = reviewCwd && !isWin && process.env.PATH !== undefined
-  ? { ...process.env, PATH: process.env.PATH.split(':').map(entry => resolve(entry || '.')).join(':') }
-  : process.env;
-
 const spawnOpts = {
   cwd: reviewCwd,
-  env: reviewEnv,
+  env: absolutePathEnv(),
   input: prompt,
   encoding: 'utf8',
   maxBuffer: 64 * 1024 * 1024,
@@ -313,7 +321,7 @@ const spawnOpts = {
 
 // No shell: it mangles empty args and imposes the command-line limit. A native
 // install (winget/installer/homebrew) launches directly.
-let res = spawnSync(bin, args, spawnOpts);
+let res = missingInterpreter(spawnSync(bin, args, spawnOpts), bin, reviewCwd);
 
 // Windows npm installs a `claude.cmd` shim, which cannot be launched without a
 // shell (EINVAL). Retry there, minus the flag that cannot survive a shell.
@@ -364,7 +372,7 @@ if (res.error && res.error.code === 'ENOENT') {
 
 // Windows launches via a shell, where a missing binary is exit 1 + a shell
 // message rather than ENOENT. Match on that before trying to parse JSON.
-if (!out.trim() && /is not recognized as|command not found|no such file/i.test(errOut)) {
+if (!out.trim() && shellReportsMissing(errOut, bin)) {
   emitSkip('Claude CLI not installed (see https://claude.com/claude-code), or set CLAUDE_REVIEW_GATE=off to disable this gate.');
 }
 

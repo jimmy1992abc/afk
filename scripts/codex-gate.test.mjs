@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { after, test } from 'node:test';
 
 import {
-  createReviewFixture, gateTestEnv, spawnGate, stubPath, tempEnv,
+  createReviewFixture, gateTestEnv, removeStubDir, spawnGate, stubPath, tempEnv,
 } from './gate-test-env.mjs';
 
 const fixture = createReviewFixture();
@@ -73,7 +73,7 @@ if (process.argv.includes('status')) {
     if (process.platform !== 'win32') chmodSync(sh, 0o755);
     return fn(sh);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeStubDir(dir);
   }
 }
 
@@ -111,7 +111,7 @@ if (preflight) {
     if (process.platform !== 'win32') chmodSync(sh, 0o755);
     return fn({ bin: sh, calls });
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    removeStubDir(dir);
   }
 }
 

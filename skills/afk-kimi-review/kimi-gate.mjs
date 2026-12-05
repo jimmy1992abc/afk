@@ -72,7 +72,7 @@ import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
 import { loadReviewContext } from '../../lib/gate/review-context.mjs';
 import { gateWorkDir } from '../../lib/gate/workdir.mjs';
 import {
-  resolveCliBin, spawnCli, spawnViaShell, UNSAFE_SHELL_ARG,
+  absolutePathEnv, missingInterpreter, resolveCliBin, spawnCli, spawnViaShell, UNSAFE_SHELL_ARG,
 } from '../../lib/gate/spawn.mjs';
 import { parseTarget, validateTarget } from '../../lib/gate/target.mjs';
 
@@ -256,6 +256,7 @@ if (isSpawnTimeout(ver)) {
 } else if (ver.error && ver.error.code === 'ENOENT') {
   unavailable = NOT_INSTALLED;
 }
+if (ver.error?.code === 'ENOEXEC') emitError(`${ver.error.message} (ENOEXEC).`, 1);
 // Kept for the drift diagnosis below: a helper and a CLI that disagree about a
 // flag are only diagnosable if the error names which CLI answered.
 const cliVersion = (ver.stdout || '').trim().split('\n')[0] || '';
@@ -278,7 +279,7 @@ if (!dialectOverride && !unavailable) {
     // to COLUMNS (commander ignores it), and a narrower wrap produces exactly
     // the description lines that begin with a flag.
     env: {
-      ...process.env, COLUMNS: '200', NO_COLOR: '1', TERM: 'dumb',
+      ...absolutePathEnv(), COLUMNS: '200', NO_COLOR: '1', TERM: 'dumb',
     },
   });
   if (isSpawnTimeout(help)) {
@@ -384,6 +385,7 @@ process.stderr.write(`[kimi-gate] transcript -> ${logFile}\n`);
 const maxBufferBytes = positiveIntEnv('KIMI_REVIEW_MAX_BUFFER_BYTES', 64 * 1024 * 1024);
 const spawnOpts = {
   encoding: 'utf8',
+  env: absolutePathEnv(),
   maxBuffer: maxBufferBytes, // reviews can be long
   timeout: timeoutMs,
   killSignal: 'SIGKILL',
@@ -418,7 +420,7 @@ let res;
 try {
   res = forceShim
     ? { error: { code: 'EINVAL' } }
-    : spawnSync(kimi, sentArgs, { ...spawnOpts, shell: false });
+    : missingInterpreter(spawnSync(kimi, sentArgs, { ...spawnOpts, shell: false }), kimi);
   if (forceShim || (isWin && res.error && res.error.code === 'EINVAL')) {
     sentArgs = shimArgs(prepareBrief());
     process.stderr.write(`[kimi-gate] ${forceShim ? 'shim transport forced (KIMI_GATE_FORCE_SHIM)' : 'script shim detected'}; brief on disk -> ${briefPath}\n`);

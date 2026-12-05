@@ -72,7 +72,8 @@ test('Claude nested preview includes root and nested new paths and the repositor
 });
 
 for (const [kind, entry] of [['explicit', './tools'], ['PATH', './tools'], ['PATH', '']]) {
-  test(`Claude retains caller executable identity for ${kind} ${entry || 'empty entry'}`, {
+  const selects = kind === 'explicit';
+  test(`Claude ${selects ? 'retains caller executable identity for' : 'ignores a reviewer found only through'} ${kind} ${entry || 'empty entry'}`, {
     skip: process.platform === 'win32' ? 'fixture executables use POSIX shebangs' : false,
   }, (t) => {
     const { root, nested } = fixture(t);
@@ -88,6 +89,11 @@ for (const [kind, entry] of [['explicit', './tools'], ['PATH', './tools'], ['PAT
         CLAUDE_REVIEW_MODEL: 'claude-opus-5', PATH: `${entry}:${process.env.PATH}` }),
     });
     assert.equal(result.status, 0, result.stderr);
+    if (!selects) {
+      assert.match(result.stdout, /^SKIPPED: /m);
+      assert.doesNotMatch(result.stdout, /SELECTED=/);
+      return;
+    }
     assert.ok(result.stdout.includes('SELECTED=caller-selected'), result.stdout);
     assert.ok(result.stdout.includes(`REVIEW_CWD=${root}\n`), result.stdout);
   });
