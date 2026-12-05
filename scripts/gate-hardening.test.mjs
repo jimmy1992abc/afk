@@ -318,3 +318,67 @@ setInterval(() => {}, 1000);
   assert.equal(existsSync(dir), false);
   assert.throws(() => process.kill(pid, 0), /ESRCH/);
 });
+
+// ── submodule contents, dirtiness, and lookup permissions ───────────────────
+
+function withSubmodule(t) {
+  const fx = repo(t);
+  const sub = join(fx.cwd, 'sub');
+  const inner = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.com',
+    '-c', 'commit.gpgsign=false', ...args], { cwd: sub, encoding: 'utf8' }).trim();
+  mkdirSync(sub);
+  inner('init', '-q', '--template=');
+  const commit = (text) => {
+    writeFileSync(join(sub, 'nested.txt'), text);
+    inner('add', 'nested.txt');
+    inner('commit', '-qm', 'nested');
+    return inner('rev-parse', 'HEAD');
+  };
+  const point = (sha) => fx.git('update-index', '--add', '--cacheinfo', `160000,${sha},sub`);
+  point(commit('first nested content\n'));
+  fx.git('commit', '-qm', 'add submodule');
+  return { ...fx, sub, commit, point };
+}
+
+test('diff.submodule=diff never puts nested file contents in the review', (t) => {
+  const fx = withSubmodule(t);
+  const sha = fx.commit('second nested content\n');
+  fx.point(sha);
+  fx.git('config', 'diff.submodule', 'diff');
+  const check = (target) => {
+    const { diff, error } = collectDiff(target, { cwd: fx.cwd });
+    assert.equal(error, null);
+    assert.match(diff, new RegExp(`[+]Subproject commit ${sha}`), target.kind);
+    assert.doesNotMatch(diff, /nested content/, target.kind);
+  };
+  check({ kind: 'uncommitted' });
+  fx.git('commit', '-qm', 'move pointer');
+  check({ kind: 'commit', commit: fx.git('rev-parse', 'HEAD') });
+  check({ kind: 'branch', base: 'HEAD~1' });
+});
+
+test('a dirty submodule does not hide a staged pointer that matches its checkout', (t) => {
+  const fx = withSubmodule(t);
+  fx.point(fx.commit('second nested content\n'));
+  writeFileSync(join(fx.sub, 'nested.txt'), 'uncommitted nested content\n');
+  const { diff, error } = collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd });
+  assert.equal(error, null);
+  assert.match(diff, /-dirty$/m);
+});
+
+test('a PATH directory that cannot be searched is a launch failure, not an absent CLI', {
+  skip: isWin || process.getuid() === 0 ? 'needs POSIX permissions as a non-root user' : false,
+}, (t) => {
+  const fx = repo(t);
+  const locked = join(fx.scratch, 'locked');
+  script(join(locked, 'claude'), '#!/bin/sh\n');
+  chmodSync(locked, 0o000);
+  t.after(() => existsSync(locked) && chmodSync(locked, 0o755));
+  try {
+    errored(run(fx, GATES[0], { env: { PATH: [locked, ...hostPath('claude')].join(':') } }), /EACCES/);
+    const later = script(join(fx.scratch, 'bin', 'claude'), '#!/bin/sh\n');
+    assert.equal(resolveCliBin('claude', { env: { PATH: `${locked}:${dirname(later)}` } }), later);
+  } finally {
+    chmodSync(locked, 0o755);
+  }
+});
