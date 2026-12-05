@@ -42,8 +42,11 @@ const emit = (event) => process.stdout.write(JSON.stringify(event) + '\\n');
 const step = (step_type, extra = {}) => emit({ event: 'step_update', step_update: { conversation_id: 'c1', state: 'DONE', step_type, ...extra } });
 const result = (fields) => emit({ event: 'result', result: { conversation_id: 'c1', usage: {}, ...fields } });
 const finish = (code = 0) => process.stdout.write('', () => process.exit(code));
+const launcher = require('node:path').basename(__filename, '.cjs');
 if (scenario.startsWith('early-')) {
-  if (scenario === 'early-notfound') { process.stderr.write("'agy' is not recognized as an internal or external command,\\n"); process.exit(1); }
+  if (scenario === 'early-notfound') { process.stderr.write("'" + launcher + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
+  if (scenario === 'early-notfound-sh') { process.stderr.write('sh: 1: /opt/bin/' + launcher + ': not found\\n'); process.exit(127); }
+  if (scenario === 'early-dependency') { process.stderr.write("'node' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-settings') { process.stderr.write("Error: ENOENT: no such file or directory, open 'settings.json'\\n"); process.exit(1); }
   if (scenario === 'early-auth') result({ status: 'ERROR', response: '', error: 'authentication failed or timed out', finished_reason: 'error' });
   else result({ status: 'SUCCESS', response: 'Looks fine.\\nAPPROVE' });
@@ -57,6 +60,11 @@ if (scenario.startsWith('early-')) {
   else if (scenario === 'failed') { result({ status: 'ERROR', response: '', error: 'backend exploded', finished_reason: 'error' }); finish(1); }
   else {
     if (scenario !== 'no-init') emit({ event: 'init', init: { model: scenario === 'mismatch' ? 'claude-opus-5-5-high' : model, permission_mode: 'request-review', tools: ['read_file'] } });
+    if (scenario === 'second-init') emit({ event: 'init', init: { model: 'claude-opus-5-5-high', permission_mode: 'request-review', tools: ['read_file'] } });
+    if (scenario === 'blank-init') emit({ event: 'init', init: { permission_mode: 'request-review', tools: ['read_file'] } });
+    if (scenario === 'stray-text') process.stdout.write('warning: something odd\\n');
+    if (scenario === 'unknown-event') emit({ event: 'telemetry', telemetry: {} });
+    if (scenario === 'array-record') process.stdout.write('[{"event":"init"}]\\n');
     step('user_input');
     step('tool', { tool_name: 'read_file', tool_info: { name: 'read_file', parameters: { Path: 'safe.txt' } } });
     if (scenario === 'denied-read') step('tool', { state: 'ERROR', tool_name: 'grep_search' });
@@ -154,9 +162,17 @@ test('only a versioned gemini-* model is accepted, before any spawn', () => {
   assert.equal(sent().args[sent().args.indexOf('--model') + 1], 'gemini-4-argon-medium');
 });
 
-test('identity is verified from the init event', () => {
-  assertError(run({ scenario: 'mismatch' }), /requested "gemini-4-argon-high" but the init event reports "claude-opus-5-5-high"/);
+test('identity is verified from every init event', () => {
+  assertError(run({ scenario: 'mismatch' }), /requested "gemini-4-argon-high" but an init event reports "claude-opus-5-5-high"/);
+  assertError(run({ scenario: 'second-init' }), /requested "gemini-4-argon-high" but an init event reports "claude-opus-5-5-high"/);
+  assertError(run({ scenario: 'blank-init' }), /an init event names no model/);
   assertError(run({ scenario: 'no-init' }), /no init event naming the session model/);
+});
+
+test('a record the gate does not recognise discards the review', () => {
+  assertError(run({ scenario: 'stray-text' }), /1 record\(s\) this gate does not recognise \(first: "warning: something odd"\)/);
+  assertError(run({ scenario: 'unknown-event' }), /does not recognise \(first: "\{\\"event\\":\\"telemetry\\"/);
+  assertError(run({ scenario: 'array-record' }), /does not recognise/);
 });
 
 test('delegation is refused; denied read tools are not', () => {
@@ -237,22 +253,59 @@ test('new files travel in the prompt; a binary or oversized one is an error', ()
   }
 });
 
-test('every diff target is reviewed from the worktree root', () => {
+test('every target is reviewed from the worktree root', () => {
   const sub = join(cwd, 'sub');
   mkdirSync(sub, { recursive: true });
-  try {
+  writeFileSync(join(cwd, 'design.md'), '# Design\nThe gate refuses delegation.\n');
+  const fromSub = (args, scenario) => {
     rmSync(capture, { force: true });
-    const result = spawnGate([GATE, '--commit', small, '--implementer', 'claude'], {
-      cwd: sub, encoding: 'utf8', env: gateTestEnv({ GEMINI_GATE_BIN: stubBin, AGY_STUB: 'success' }),
+    return spawnGate([GATE, ...args, '--implementer', 'claude'], {
+      cwd: sub, encoding: 'utf8', env: gateTestEnv({ GEMINI_GATE_BIN: stubBin, AGY_STUB: scenario }),
     });
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(realpathSync(sent().cwd), realpathSync(cwd));
+  };
+  try {
+    for (const [args, scenario] of [[['--commit', small], 'success'], [['--design', join('..', 'design.md')], 'design']]) {
+      const result = fromSub(args, scenario);
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.equal(realpathSync(sent().cwd), realpathSync(cwd), args[0]);
+    }
   } finally {
     rmSync(sub, { recursive: true, force: true });
+    rmSync(join(cwd, 'design.md'), { force: true });
   }
 });
 
-test('only a shell\'s own no-such-command means agy is absent', () => {
+test('a binary change is an error, never approved unseen', () => {
+  const before = git('rev-parse', 'HEAD');
+  try {
+    writeFileSync(join(cwd, 'tracked.bin'), Buffer.from([0x00, 0x01, 0x02]));
+    git('add', 'tracked.bin');
+    git('commit', '-qm', 'binary change');
+    assertError(run({ args: ['--commit', git('rev-parse', 'HEAD')] }), /the change includes a binary file/);
+    writeFileSync(join(cwd, 'tracked.bin'), Buffer.from([0x00, 0x03, 0x04]));
+    assertError(run({ args: ['--uncommitted'] }), /the change includes a binary file/);
+    assert.equal(existsSync(capture), false, 'a binary change never reaches agy');
+  } finally {
+    git('reset', '-q', '--hard', before);
+  }
+});
+
+test('a new file\'s fence outgrows every backtick run in it', () => {
+  const fresh = join(cwd, 'ticks.md');
+  try {
+    // More runs than a spread call can take as arguments.
+    writeFileSync(fresh, `${'`'.repeat(7)}\n${'a`'.repeat(300000)}\n`);
+    const result = run({ args: ['--uncommitted'], env: { GEMINI_REVIEW_MAX_CTX_BYTES: '2000000' } });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(JSON.parse(sent().stdin.trim()).message.content, /### "ticks\.md"\n`{8}\n`{7}\n/);
+  } finally {
+    rmSync(fresh, { force: true });
+  }
+});
+
+test('only a shell\'s own no-such-command for the launcher means agy is absent', () => {
   assertSkip(run({ scenario: 'early-notfound' }), /Antigravity CLI \(agy\) not found/);
+  assertSkip(run({ scenario: 'early-notfound-sh' }), /Antigravity CLI \(agy\) not found/);
+  assertError(run({ scenario: 'early-dependency' }), /without a result event|exited before reading the review prompt/);
   assertError(run({ scenario: 'early-settings' }), /without a result event|exited before reading the review prompt/);
 });

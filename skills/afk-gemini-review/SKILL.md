@@ -62,13 +62,15 @@ Read [authorship declaration](../afk/references/external-review.md#authorship-de
 before choosing `--implementer`; design mode names the design author.
 
 The gate accepts a verdict only from a complete turn: `agy` exits 0, its
-stream-json `result` reports `SUCCESS` with no `finished_reason`, the `init`
+stream-json `result` reports `SUCCESS` with no `finished_reason`, every
+stream record is an `init`, `step_update` or `result` event, every `init`
 event names exactly the requested model, and no step shows delegation (a
 `subagent` step, an unobserved step type, or an agent/swarm tool). Anything
-else — a timeout (`--print-timeout`, exit 3), a failed or partial turn, a
-missing or different identity, delegation, an empty or verdict-less answer —
-is a non-zero `ERROR` with no partial verdict. A missing or invalid `--design`
-target and an oversized diff are `ERROR`s too, never a skip or a truncation.
+else — a timeout (`--print-timeout`, exit 3), a failed or partial turn, an
+unrecognised record, a missing or different identity, delegation, an empty or
+verdict-less answer — is a non-zero `ERROR` with no partial verdict. A missing
+or invalid `--design` target, an oversized diff and a binary change are
+`ERROR`s too, never a skip or a truncation.
 `agy` missing, not signed in, a model the account does not offer, and a rate
 limit are `SKIPPED` — the reviewer is unavailable and the next family takes its
 place, per the shared skip-vs-error table. Headless plan mode auto-denies

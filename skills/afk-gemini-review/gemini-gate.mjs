@@ -36,7 +36,7 @@
 // limited, or the implementer is Gemini.
 
 import { closeSync, openSync, writeSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, resolve } from 'node:path';
 
 import { classifyChildOutcome, describeChildOutcome } from '../../lib/gate/child-outcome.mjs';
 import { workingTreeNotes } from '../../lib/gate/diff-context.mjs';
@@ -131,10 +131,21 @@ let prompt;
 let changedFiles = [];
 let hasChanges = true;
 let reviewCwd;
+// Paths in a diff, and the ones a design cites, are root-relative, so the reviewer reads from the root.
+const worktreeTop = () => {
+  const top = gitTry(['rev-parse', '--show-toplevel']);
+  return top.ok && top.out.trim() ? { root: top.out.trim() } : { error: top.err || 'empty answer' };
+};
+const longestRun = (text) => {
+  let longest = 0;
+  for (const match of text.matchAll(/`+/g)) longest = Math.max(longest, match[0].length);
+  return longest;
+};
 
 if (isDesign) {
   const doc = readDesign(target);
   if (doc.error) emitError(`cannot review — ${doc.error}`, 1);
+  reviewCwd = worktreeTop().root;
   prompt = buildDesignReviewPrompt({
     scope: target.label,
     context: [
@@ -147,15 +158,18 @@ if (isDesign) {
 } else {
   const { diff, stat, changedFiles: cf, untracked = [], worktreeRoot, error: diffError } = collectDiff(target);
   if (diffError) emitError(`cannot review — ${diffError}`, 1);
-  // Diff paths are root-relative for every target, so the reviewer reads from the root.
   if (worktreeRoot) reviewCwd = worktreeRoot;
   else {
-    const top = gitTry(['rev-parse', '--show-toplevel']);
-    if (!top.ok || !top.out.trim()) emitError(`cannot review — the worktree root could not be resolved: ${top.err || 'empty answer'}`, 1);
-    reviewCwd = top.out.trim();
+    const top = worktreeTop();
+    if (top.error) emitError(`cannot review — the worktree root could not be resolved: ${top.error}`, 1);
+    reviewCwd = top.root;
   }
   changedFiles = cf;
   hasChanges = Boolean(diff.trim() || changedFiles.length);
+  // git shows no content for a binary change, so the reviewer could only approve it unseen.
+  if (/^(?:Binary files .* differ|GIT binary patch)$/m.test(diff)) {
+    emitError('cannot review — the change includes a binary file, whose content git does not show. Review it another way, or scope the review to a target without it.', 1);
+  }
 
   // Bytes, not String#length: a CJK diff is ~3 bytes per UTF-16 unit. A
   // truncated diff would let part of a change be approved unseen.
@@ -182,7 +196,7 @@ if (isDesign) {
     if (read.code === 'too_large') overBudget(`new file ${JSON.stringify(path)}`, size);
     if (!read.ok) emitError(`cannot review — new file ${JSON.stringify(path)} could not be read (${read.code}), so its content cannot be shown.`, 1);
     if (read.content.includes('\u0000')) emitError(`cannot review — new file ${JSON.stringify(path)} is binary, so its content cannot be shown.`, 1);
-    const fence = '`'.repeat(Math.max(3, ...[...read.content.matchAll(/`+/g)].map((m) => m[0].length + 1)));
+    const fence = '`'.repeat(Math.max(3, longestRun(read.content) + 1));
     const block = `### ${JSON.stringify(path)}\n${fence}\n${read.content}${read.content.endsWith('\n') ? '' : '\n'}${fence}`;
     contextBytes += Buffer.byteLength(block, 'utf8');
     if (contextBytes > maxCtx) overBudget('diff with its new files', contextBytes);
@@ -298,9 +312,11 @@ if (res.error && res.error.code === UNSAFE_SHELL_ARG) {
   emitError('cannot review this target: an argument cannot be represented safely by the required shell. Rename the ref or path, or install agy as a native binary.', 1);
 }
 if (res.error && res.error.code === 'ENOENT') emitSkip(NOT_INSTALLED);
-// Only a shell's own "no such command" means agy is absent; any other startup
-// error, such as a missing settings file, is a failure to surface.
-if (!out.trim() && /is not recognized as an internal or external command|command not found/i.test(errOut)) emitSkip(NOT_INSTALLED);
+// Only a shell's own "no such command" naming the launcher means agy is absent;
+// any other startup error, such as a broken dependency, is a failure to surface.
+const launcher = basename(bin).replace(/\.(?:cmd|bat|exe|ps1|sh)$/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const launcherMissing = new RegExp(`'(?:[^'\\n]*[\\\\/])?${launcher}(?:\\.\\w+)?' is not recognized as an internal or external command|\\b${launcher}: (?:command )?not found`, 'i');
+if (!out.trim() && launcherMissing.test(errOut)) emitSkip(NOT_INSTALLED);
 
 // (a) The process did not end on its own terms. EPIPE is the one exception: agy
 // exited before reading a large prompt, and only its own result may say why.
@@ -311,17 +327,22 @@ if (outcome && !epipe && outcome.kind !== 'nonzero') {
   emitError(`${describeChildOutcome('agy', outcome)}; no review was accepted. Transcript: ${logFile}`, 1);
 }
 
+// Only the observed record types are understood; any other line is kept, and
+// refuses a verdict once unavailability has been read from the result.
+const KNOWN_EVENTS = new Set(['init', 'step_update', 'result']);
 const events = [];
+const unrecognized = [];
 for (const line of out.split('\n')) {
   if (!line.trim()) continue;
+  let event = null;
   try {
-    const event = JSON.parse(line);
-    if (event && typeof event === 'object') events.push(event);
+    event = JSON.parse(line);
   } catch {
-    // A non-JSON line carries no result; the result event alone decides.
+    // Not JSON; kept as unrecognized below.
   }
+  if (event && typeof event === 'object' && !Array.isArray(event) && KNOWN_EVENTS.has(event.event)) events.push(event);
+  else unrecognized.push(line.trim().slice(0, 120));
 }
-const init = events.find((event) => event.event === 'init')?.init;
 const result = events.filter((event) => event.event === 'result').pop()?.result;
 
 // (b) agy's own report of unavailability, read before the exit code (sign-in
@@ -358,18 +379,27 @@ if (outcome) {
   emitError(`${describeChildOutcome('agy', outcome)} after a successful result; no review was accepted. Transcript: ${logFile}`, 1);
 }
 
-// argv states what was requested; the init event states what answered.
-const observed = typeof init?.model === 'string' && init.model.trim() ? init.model.trim() : null;
-const verified = observed !== null && observed.toLowerCase() === model.toLowerCase();
+if (unrecognized.length) {
+  emitError(`agy's stream carried ${unrecognized.length} record(s) this gate does not recognise (first: ${JSON.stringify(unrecognized[0])}); what ran cannot be verified, so the review is discarded. Transcript: ${logFile}`, 1);
+}
+
+// argv states what was requested; every init event states what answered.
+const reported = events.filter((event) => event.event === 'init')
+  .map((event) => (typeof event.init?.model === 'string' ? event.init.model.trim() : ''));
+const observed = [...new Set(reported.filter(Boolean))];
+const verified = reported.length > 0 && reported.every((name) => name.toLowerCase() === model.toLowerCase());
+const other = observed.find((name) => name.toLowerCase() !== model.toLowerCase());
 receipt.capture({ model: {
-  observed: observed === null ? null : [observed],
-  verification: verified ? 'verified' : observed ? 'mismatch' : 'unavailable',
+  observed: observed.length ? observed : null,
+  verification: verified ? 'verified' : other ? 'mismatch' : 'unavailable',
   reason: verified ? null : 'session model is not verified',
 } });
 if (!verified) {
-  const detail = observed
-    ? `the init event reports "${observed}" instead`
-    : 'the stream carries no init event naming the session model';
+  const detail = other
+    ? `an init event reports "${other}" instead`
+    : reported.length
+      ? 'an init event names no model'
+      : 'the stream carries no init event naming the session model';
   emitError(`reviewer identity unverified — requested "${model}" but ${detail}. This review is discarded rather than attributed to a model that may not have run. Transcript: ${logFile}`, 1);
 }
 
