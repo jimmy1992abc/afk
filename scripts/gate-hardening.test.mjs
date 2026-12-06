@@ -466,6 +466,20 @@ console.log(JSON.stringify({ error: result.error, changedFiles: result.changedFi
   assert.deepEqual(JSON.parse(out), { error: null, changedFiles: ['added.txt'] });
 });
 
+test('a linked worktree collects through a copy of its own index', (t) => {
+  const fx = repo(t);
+  const linked = join(fx.scratch, 'linked');
+  fx.git('worktree', 'add', '-q', linked);
+  writeFileSync(join(linked, 'added.txt'), 'added\n');
+  execFileSync('git', ['add', 'added.txt'], { cwd: linked });
+  const index = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-path', 'index'], { cwd: linked, encoding: 'utf8' }).trim();
+  const before = readFileSync(index);
+  const result = collectDiff({ kind: 'uncommitted' }, { cwd: linked });
+  assert.equal(result.error, null);
+  assert.deepEqual(result.changedFiles, ['added.txt']);
+  assert.deepEqual(readFileSync(index), before);
+});
+
 test('an uncommitted edit that keeps the cached size and time is still collected', (t) => {
   const fx = repo(t);
   const file = join(fx.cwd, 'safe.txt');
