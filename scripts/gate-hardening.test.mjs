@@ -198,6 +198,10 @@ const HIDDEN = {
     fx.git('add', 'safe.txt');
     writeFileSync(join(fx.cwd, 'safe.txt'), 'Review fixture\n');
   },
+  'a deletion staged then recreated untracked': (fx) => {
+    fx.git('rm', '-q', 'safe.txt');
+    writeFileSync(join(fx.cwd, 'safe.txt'), 'recreated\n');
+  },
 };
 
 for (const [name, arrange] of Object.entries(HIDDEN)) {
@@ -449,6 +453,18 @@ test('collecting an uncommitted diff never rewrites the index', (t) => {
   }
 });
 
+// Collects in a child process, so the temp directory and index come from its environment.
+function collectUncommitted(cwd, { from, env = {}, tmp } = {}) {
+  const target = new URL('../lib/gate/target.mjs', import.meta.url).href;
+  const code = `const { collectDiff } = await import(${JSON.stringify(target)});
+const result = collectDiff({ kind: 'uncommitted' }, { cwd: process.argv[1] });
+console.log(JSON.stringify({ error: result.error, changedFiles: result.changedFiles }));`;
+  const temp = tmp ? { TMPDIR: tmp, TEMP: tmp, TMP: tmp } : {};
+  return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code, cwd], {
+    cwd: from, encoding: 'utf8', timeout: 20000, env: { ...process.env, ...temp, ...env },
+  }));
+}
+
 test('a relative temp directory still collects through the private index', (t) => {
   const fx = repo(t);
   const nested = join(fx.cwd, 'nested');
@@ -456,14 +472,30 @@ test('a relative temp directory still collects through the private index', (t) =
   mkdirSync(join(fx.scratch, 'tmp'));
   writeFileSync(join(fx.cwd, 'added.txt'), 'added\n');
   fx.git('add', 'added.txt');
-  const target = new URL('../lib/gate/target.mjs', import.meta.url).href;
-  const code = `const { collectDiff } = await import(${JSON.stringify(target)});
-const result = collectDiff({ kind: 'uncommitted' }, { cwd: process.argv[1] });
-console.log(JSON.stringify({ error: result.error, changedFiles: result.changedFiles }));`;
-  const out = execFileSync(process.execPath, ['--input-type=module', '-e', code, nested], {
-    cwd: fx.scratch, encoding: 'utf8', env: { ...process.env, TMPDIR: 'tmp', TEMP: 'tmp', TMP: 'tmp' },
-  });
-  assert.deepEqual(JSON.parse(out), { error: null, changedFiles: ['added.txt'] });
+  assert.deepEqual(collectUncommitted(nested, { from: fx.scratch, tmp: 'tmp' }), { error: null, changedFiles: ['added.txt'] });
+});
+
+test('a temp directory inside the worktree keeps the private index out of the inventory', (t) => {
+  const fx = repo(t);
+  const tmp = join(fx.cwd, 'tmp');
+  mkdirSync(tmp);
+  assert.deepEqual(collectUncommitted(fx.cwd, { tmp }), { error: null, changedFiles: [] });
+  writeFileSync(join(tmp, 'real.txt'), 'real\n');
+  assert.deepEqual(collectUncommitted(fx.cwd, { tmp }), { error: null, changedFiles: ['tmp/real.txt'] });
+});
+
+test('an index path that is not a regular file is a collection error', (t) => {
+  const fx = repo(t);
+  const dir = join(fx.scratch, 'index-dir');
+  mkdirSync(dir);
+  assert.match(collectUncommitted(fx.cwd, { env: { GIT_INDEX_FILE: dir } }).error, /a private copy of the index/);
+});
+
+test('an index path that is a FIFO fails without waiting for a writer', { skip: isWin ? 'needs a POSIX FIFO' : false }, (t) => {
+  const fx = repo(t);
+  const fifo = join(fx.scratch, 'index-fifo');
+  execFileSync('mkfifo', [fifo]);
+  assert.match(collectUncommitted(fx.cwd, { env: { GIT_INDEX_FILE: fifo } }).error, /a private copy of the index: .*not a regular file/);
 });
 
 test('a linked worktree collects through a copy of its own index', (t) => {
