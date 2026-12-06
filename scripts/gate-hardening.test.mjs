@@ -438,3 +438,21 @@ test('collecting an uncommitted diff never rewrites the index', (t) => {
     assert.deepEqual(readFileSync(index), before, `diff.autoRefreshIndex=${setting}`);
   }
 });
+
+test('an uncommitted edit that keeps the cached size and time is still collected', (t) => {
+  const fx = repo(t);
+  const file = join(fx.cwd, 'safe.txt');
+  const index = join(fx.cwd, '.git', 'index');
+  fx.git('config', 'core.trustctime', 'false');
+  const stamp = new Date(Math.floor(Date.now() / 1000) * 1000 - 60000);
+  writeFileSync(file, 'first\n');
+  utimesSync(file, stamp, stamp);
+  fx.git('commit', '-qam', 'base');
+  writeFileSync(file, 'other\n');
+  utimesSync(file, stamp, stamp);
+  // Only git's check of entries as new as the index file can see this edit.
+  utimesSync(index, stamp, stamp);
+  const result = collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd });
+  assert.equal(result.error, null);
+  assert.deepEqual(result.changedFiles, ['safe.txt']);
+});
