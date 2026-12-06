@@ -42,10 +42,15 @@ is a defect of the board.
 Give each follow-up one class when it is opened, and record the class at the
 start of its row's note:
 
-- **`fold`**: small and on the reporting session's own surface. By default it
-  joins that session after its current item, unless that session is at risk —
-  in `rework`, waiting on a decision, or near the end of its context — and then
-  it is `next`. Joining widens that session's scope, so it reaches the session
+- **`fold`**: small and on the reporting session's own surface. Check its
+  landing dependencies before the fold is approved, or before a standing
+  approval covers it: one that needs that session's change, or any other change
+  not yet landed, to land first is `next` and goes through
+  [planning](planning.md#session-plan), which never gives a session an item
+  that needs its own unlanded change. By default a fold joins that session
+  after its current item, unless that session is at risk — in `rework`,
+  waiting on a decision, or near the end of its context — and then it is
+  `next`. Joining widens that session's scope, so it reaches the session
   only as an [approval](sessions.md#relaying-an-approval) the operator gave; a
   standing approval to fold follow-ups, recorded under `## Policy`, covers each
   one. Without one, the row is `blocked` on the operator's approval, asked
@@ -85,7 +90,7 @@ Order: <known dependencies between them, and on changes not yet landed; or none 
 Sizing: <what planning already learned about each>
 Open decisions: <unanswered decisions with their ids, or none>
 Due later: <what accepted items still owe, each with when and its source; or none>
-Policy last stated: <the board's policy section, with its sources; a delegated merge word written as not carried, save a standing one>
+Policy last stated: <the board's policy section, with its sources; a delegated merge word written as not carried, and a standing one left to the Merge word line>
 Merge word: <standing delegation to the master (source: <the operator's words, where and when they were given>); or not carried>
 Backlog: <follow-ups opened, closed and held in this epic, and the total held>
 Cleanup: <what the cleanup removed, and what it kept with the reason for each>
@@ -98,10 +103,11 @@ scope because the operator pasted them, confirms each line of
 `Policy last stated` with the operator before recording it, and confirms its
 own session plan. A merge word the operator delegated to this master alone is
 not the next master's until the operator restates it there. A standing
-delegation is written on the `Merge word` line, and the next master records it
-under `## Policy` with its source without asking again. Where the operator
-withdrew or narrowed it, the line carries it as the operator last left it, and
-a withdrawn one is written as not carried.
+delegation is written on the `Merge word` line only, never in
+`Policy last stated`, which would ask the operator to grant it again; the next
+master records it under `## Policy` with its source without asking again.
+Where the operator withdrew or narrowed it, the line carries it as the
+operator last left it, and a withdrawn one is written as not carried.
 
 The `Backlog` line counts the follow-ups opened in this epic, how many of them
 closed and how many are still held, and the total held: every `next` row the

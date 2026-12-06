@@ -193,7 +193,7 @@ test('#53: a standing merge-word delegation passes to every next master until th
   const handover = section(read(ref('handover')), 'The handover prompt');
   assert.ok(handover.includes('Merge word: <standing delegation to the master (source: <the operator\'s words, where and when they were given>); or not carried>'), 'the handover prompt carries a standing delegation');
   all(prose(handover), [/Authority does not travel through the prompt, save a standing merge-word delegation/,
-    /A standing delegation is written on the `Merge word` line, and the next master records it under `## Policy` with its source without asking again/,
+    /A standing delegation is written on the `Merge word` line only, never in `Policy last stated`, which would ask the operator to grant it again; the next master records it under `## Policy` with its source without asking again/,
     /Where the operator withdrew or narrowed it, the line carries it as the operator last left it, and a withdrawn one is written as not carried/,
     /confirms each line of `Policy last stated` with the operator before recording it/]);
   assert.match(part('planning', 'Intake'), /never record a merge word from it\. Record a standing delegation from the prompt's `Merge word` line, with its source and time, without asking again\. Without a handover prompt, read `## Policy` on every board under `\.afk\/epics\/`: the latest standing grant recorded there is yours, as any later withdrawal or narrowing left it; record it the same way/);
@@ -208,7 +208,8 @@ test('#53: a standing merge-word delegation passes to every next master until th
 test('#54: follow-ups are triaged when opened, drained by a reserved slot, reconciled at intake and counted', () => {
   const triage = prose(section(read(ref('handover')), 'Triage'));
   all(triage, [/Give each follow-up one class when it is opened, and record the class at the start of its row's note/,
-    /`fold`: small and on the reporting session's own surface\. By default it joins that session after its current item, unless that session is at risk/,
+    /`fold`: small and on the reporting session's own surface\./,
+    /By default a fold joins that session after its current item, unless that session is at risk/,
     /Joining widens that session's scope, so it reaches the session only as an \[approval\]\(sessions\.md#relaying-an-approval\) the operator gave; a standing approval to fold follow-ups, recorded under `## Policy`, covers each one/,
     /Without one, the row is `blocked` on the operator's approval, asked under `## Needs operator` at the next \[phase point\]\(sessions\.md#starter-prompt\) at the latest, and it is `next` if the operator declines\. Once approved, it is `blocked` on that session's current item until the session starts it\. If that session ends first, the row becomes `next`/,
     /`next`: a `handover` row for the next master/,
@@ -224,6 +225,21 @@ test('#54: follow-ups are triaged when opened, drained by a reserved slot, recon
   assert.ok(section(read(ref('handover')), 'The handover prompt').includes('Backlog: <follow-ups opened, closed and held in this epic, and the total held>'), 'the handover prompt carries the backlog line');
   assert.match(part('handover', 'The handover prompt'), /A `park` row is not counted as held/);
   assert.match(part('worker', 'Reporting'), /a follow-up worth tracking, saying whether it is small and on this session's own surface, so the master can triage it/);
+});
+
+test('#57: a follow-up that needs an unlanded change is planned as next, never folded', () => {
+  const triage = prose(section(read(ref('handover')), 'Triage'));
+  assert.match(triage, /Check its landing dependencies before the fold is approved, or before a standing approval covers it: one that needs that session's change, or any other change not yet landed, to land first is `next` and goes through \[planning\]\(planning\.md#session-plan\), which never gives a session an item that needs its own unlanded change/);
+  assert.match(part('planning', 'Session plan'), /An item that needs another's landed change never shares its session/);
+});
+
+test('#58: a standing merge-word grant travels on the Merge word line alone', () => {
+  const prompt = section(read(ref('handover')), 'The handover prompt');
+  const line = (field) => prompt.split('\n').find((text) => text.startsWith(`${field}: `));
+  assert.match(line('Policy last stated'), /a standing one left to the Merge word line>$/);
+  assert.doesNotMatch(line('Policy last stated'), /save a standing one/);
+  assert.match(line('Merge word'), /^Merge word: <standing delegation to the master/);
+  assert.match(part('planning', 'Intake'), /confirm each line with the operator before recording it, and never record a merge word from it/);
 });
 
 test('#37: the label is a suggestion; no session asks the operator to apply it, and the master pairs by address', () => {
@@ -448,7 +464,7 @@ test('R11: a merge word is given only where the operator delegated it, to this m
   assert.match(part('worker', 'Finishing'), /If the head or its base moved since you reported ready, do not merge.*That `go`, or that approval, is spent/);
   assert.match(part('sessions', 'Starter prompt'), /`the master` only where the operator delegated the merge word to you, or `## Policy` records a standing delegation, `the owner` where the operator keeps it, and `unset` where the operator named nobody/);
   assert.match(part('board', 'Taking over'), /merge word delegated to the earlier master is yours only where `## Policy` records the delegation as standing\. Otherwise it is not yours: until the operator restates it to you, every change waits for the owner\. Once it is yours, standing or restated, relay it as an \[approval\]/);
-  all(part('handover', 'The handover prompt'), [/a delegated merge word written as not carried, save a standing one/,
+  all(part('handover', 'The handover prompt'), [/a delegated merge word written as not carried, and a standing one left to the Merge word line/,
     /merge word the operator delegated to this master alone is not the next master's until the operator restates it there/]);
   assert.match(part('planning', 'Intake'), /never record a merge word from it/);
 });
