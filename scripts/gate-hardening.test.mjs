@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
-  chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, truncateSync, writeFileSync,
+  chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, truncateSync, utimesSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, delimiter, dirname, join } from 'node:path';
@@ -209,6 +209,20 @@ for (const [name, arrange] of Object.entries(HIDDEN)) {
     }
   });
 }
+
+test('--uncommitted ignores a staged file whose only difference is its cached timestamp', (t) => {
+  const fx = repo(t);
+  const file = join(fx.cwd, 'safe.txt');
+  writeFileSync(file, 'staged edit\n');
+  fx.git('add', 'safe.txt');
+  const past = new Date(Date.now() - 60000);
+  utimesSync(file, past, past);
+  fx.git('config', 'diff.autoRefreshIndex', 'false');
+  const got = collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd });
+  assert.equal(got.error, null);
+  assert.match(got.diff, /^[+]staged edit$/m);
+  assert.deepEqual(got.changedFiles, ['safe.txt']);
+});
 
 test('--uncommitted accepts staged additions, deletions and renames that are visible', (t) => {
   const fx = repo(t);
