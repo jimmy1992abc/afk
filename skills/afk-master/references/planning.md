@@ -24,7 +24,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    elsewhere, merge duplicates, and list to the operator, as one question,
    every open follow-up an earlier board under `.afk/epics/` records as opened
    that the prompt does not carry. Never take one of them on your own; only
-   the operator's answer adds it.
+   the operator's answer adds it. Check each `park` row's event or date: a row
+   whose event has happened or whose date has passed becomes `next`, and the
+   rest take no slot.
 5. **Retain the operator's policy with its source:** merge policy, who gives
    the merge word and whether that delegation is standing, CI mode,
    constraints, model preferences, a stall interval, how many sessions may run
@@ -33,7 +35,7 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    kickoff. A handover prompt's `Policy last stated` is what the operator told
    another master: confirm each line with the operator before recording it,
    and never record a merge word from it. Record a standing delegation from the
-   prompt's `Merge word` line, with its source, without asking again.
+   prompt's `Merge word` line, with its source and time, without asking again.
 6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each
@@ -44,9 +46,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    A PBI is one `## Items` row with its own delivery; small items bundled into
    one change count as one, and a [`fold`](handover.md#triage) row counts with
    the session it joins. Reserve at least one PBI for held follow-ups: the
-   drain slot. It takes them oldest first, small related ones bundled into one
-   session that counts as one PBI, planned and confirmed like any other
-   session. With more items than fit beside the drain slot, propose a split:
+   drain slot. It takes held `next` rows oldest first, small related ones
+   bundled into one session that counts as one PBI, planned and confirmed like
+   any other session. With more items than fit beside the drain slot, propose a split:
    the first 3 to 5 here, the rest held as `handover` rows for the next master.
    A PBI is taken once a session starts it or is assigned it. Once 6 PBIs are
    taken, this master is at its size: offer no session for a new item. A 7th

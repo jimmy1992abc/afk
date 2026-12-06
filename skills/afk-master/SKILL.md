@@ -87,9 +87,13 @@ PBIs, never more than 8, and no new one after your first compaction.
   spent on one revision and is never yours to extend. It passes to the next
   master only where the operator made the delegation standing: said once that
   it passes to every next master. Record that under `## Policy` as standing,
-  with its source. The operator may withdraw or narrow it in any master's
-  window; a withdrawal travels the same way, and from then on the merge word
-  is asked again. See [handover](references/handover.md#the-handover-prompt).
+  with its source and UTC time. The operator may withdraw or narrow it in any
+  master's window; record that the same way. A withdrawal travels the same
+  way, and from then on the merge word is asked again. Before each `go` under
+  a standing delegation, read `## Policy` on every other board under
+  `.afk/epics/`: a withdrawal or narrowing recorded there later than your
+  grant binds you too, so record it on your board with its source. See
+  [handover](references/handover.md#the-handover-prompt).
 - **Your own judgment is labelled as yours** wherever a worker or the operator
   reads it. Unlabelled, it is recorded as the operator's decision.
 - **Never implement.** A defect found while verifying goes back to its session.

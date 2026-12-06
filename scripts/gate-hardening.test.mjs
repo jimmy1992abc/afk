@@ -11,7 +11,7 @@ import { basename, delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
-import { absolutePathEnv, resolveCliBin } from '../lib/gate/spawn.mjs';
+import { absolutePathEnv, resolveCliBin, shellReportsMissing } from '../lib/gate/spawn.mjs';
 import { collectDiff } from '../lib/gate/target.mjs';
 import {
   createReviewFixture, gateTestEnv, removeStubDir, spawnGate, TEST_TEMP,
@@ -394,5 +394,47 @@ test('a PATH directory that cannot be searched is a launch failure, not an absen
     assert.equal(resolveCliBin('claude', { env: { PATH: `${locked}:${dirname(later)}` } }), later);
   } finally {
     chmodSync(locked, 0o755);
+  }
+});
+
+// ── launcher identity, lookup cost, and a read-only index ───────────────────
+
+test('a shell message naming a same-named file elsewhere is not the launcher missing', () => {
+  const bin = join(tmpdir(), 'one', isWin ? 'claude.cmd' : 'claude');
+  const other = join(tmpdir(), 'two', basename(bin));
+  const say = (what) => (isWin
+    ? `'${what}' is not recognized as an internal or external command,\n`
+    : `sh: 1: ${what}: not found\n`);
+  assert.equal(shellReportsMissing(say(bin), bin), true);
+  assert.equal(shellReportsMissing(say(basename(bin)), bin), true);
+  assert.equal(shellReportsMissing(say(other), bin), false);
+});
+
+test('lookup stops at the first executable PATH entry', posixOnly, (t) => {
+  const fx = repo(t);
+  const first = script(join(fx.scratch, 'a', 'claude'), '#!/bin/sh\n');
+  const probed = [];
+  const exists = (candidate) => {
+    probed.push(candidate);
+    return existsSync(candidate);
+  };
+  const env = { PATH: `${dirname(first)}:/afk-unreachable/one:/afk-unreachable/two` };
+  assert.equal(resolveCliBin('claude', { env, exists }), first);
+  assert.deepEqual(probed, [first]);
+});
+
+test('collecting an uncommitted diff never rewrites the index', (t) => {
+  const fx = repo(t);
+  const file = join(fx.cwd, 'safe.txt');
+  const index = join(fx.cwd, '.git', 'index');
+  writeFileSync(file, 'staged edit\n');
+  fx.git('add', 'safe.txt');
+  for (const setting of ['false', 'true']) {
+    const past = new Date(Date.now() - 60000);
+    utimesSync(file, past, past);
+    fx.git('config', 'diff.autoRefreshIndex', setting);
+    const before = readFileSync(index);
+    assert.equal(collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd }).error, null, setting);
+    assert.deepEqual(readFileSync(index), before, `diff.autoRefreshIndex=${setting}`);
   }
 });

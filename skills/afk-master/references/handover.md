@@ -48,12 +48,17 @@ start of its row's note:
   it is `next`. Joining widens that session's scope, so it reaches the session
   only as an [approval](sessions.md#relaying-an-approval) the operator gave; a
   standing approval to fold follow-ups, recorded under `## Policy`, covers each
-  one. Until its session starts it, the row is `blocked` on that session's
-  current item. A `fold` row counts with the session it joins, not as a PBI of
-  its own.
+  one. Without one, the row is `blocked` on the operator's approval, asked
+  under `## Needs operator` at the next [phase point](sessions.md#starter-prompt)
+  at the latest, and it is `next` if the operator declines. Once approved, it
+  is `blocked` on that session's current item until the session starts it. A
+  `fold` row counts with the session it joins, not as a PBI of its own.
 - **`next`**: a `handover` row for the next master.
 - **`park`**: a `handover` row that waits on a named event or date, written in
   its note. It travels in the handover prompt but is not counted as held work.
+  Neither the first items nor the drain slot take it until its event has
+  happened or its date has passed, checked at [intake](planning.md#intake);
+  then it is `next`.
 
 A held item is started in this epic only when the operator pulls it in or the
 [drain slot](planning.md#intake) takes it, and then only after
@@ -80,7 +85,7 @@ Sizing: <what planning already learned about each>
 Open decisions: <unanswered decisions with their ids, or none>
 Due later: <what accepted items still owe, each with when and its source; or none>
 Policy last stated: <the board's policy section, with its sources; a delegated merge word written as not carried, save a standing one>
-Merge word: <standing delegation to the master (source: <the operator's words and where they were given>); or not carried>
+Merge word: <standing delegation to the master (source: <the operator's words, where and when they were given>); or not carried>
 Backlog: <follow-ups opened, closed and held in this epic, and the total held>
 Cleanup: <what the cleanup removed, and what it kept with the reason for each>
 History: <absolute path of this epic's board>
@@ -115,4 +120,6 @@ the other's board. On the operator's word, set each such row to
 `handover`, its note naming the next master, tell the operator not to paste a
 `ready` row's prompt, and emit the prompt for those rows alone. The next master
 starts an epic of its own for them and never takes over this board. The rest
-of the epic continues under this one.
+of the epic continues under this one. A standing merge word the operator later
+withdraws or narrows here binds that master too: it reads this board's
+`## Policy` before each `go`; see [Authority](../SKILL.md#authority).
