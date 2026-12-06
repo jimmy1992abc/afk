@@ -196,7 +196,8 @@ test('#53: a standing merge-word delegation passes to every next master until th
     /A standing delegation is written on the `Merge word` line, and the next master records it under `## Policy` with its source without asking again/,
     /Where the operator withdrew or narrowed it, the line carries it as the operator last left it, and a withdrawn one is written as not carried/,
     /confirms each line of `Policy last stated` with the operator before recording it/]);
-  assert.match(part('planning', 'Intake'), /never record a merge word from it\. Record a standing delegation from the prompt's `Merge word` line, with its source and time, without asking again/);
+  assert.match(part('planning', 'Intake'), /never record a merge word from it\. Record a standing delegation from the prompt's `Merge word` line, with its source and time, without asking again\. Without a handover prompt, read `## Policy` on every board under `\.afk\/epics\/`: the latest standing grant recorded there is yours, as any later withdrawal or narrowing left it; record it the same way/);
+  assert.match(part('handover', 'The handover prompt'), /there is no prompt; say so in the final post\. A standing merge-word delegation still passes: the next master reads it from the boards at \[intake\]\(planning\.md#intake\)/);
   assert.match(part('planning', 'Intake'), /who gives the merge word and whether that delegation is standing/);
   assert.match(part('board', 'File shape'), /who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing/);
   assert.match(part('acceptance', 'Which report ends a session'), /a standing delegation still stands after the \[check of the other boards\]\(\.\.\/SKILL\.md#authority\)/);
@@ -209,7 +210,7 @@ test('#54: follow-ups are triaged when opened, drained by a reserved slot, recon
   all(triage, [/Give each follow-up one class when it is opened, and record the class at the start of its row's note/,
     /`fold`: small and on the reporting session's own surface\. By default it joins that session after its current item, unless that session is at risk/,
     /Joining widens that session's scope, so it reaches the session only as an \[approval\]\(sessions\.md#relaying-an-approval\) the operator gave; a standing approval to fold follow-ups, recorded under `## Policy`, covers each one/,
-    /Without one, the row is `blocked` on the operator's approval, asked under `## Needs operator` at the next \[phase point\]\(sessions\.md#starter-prompt\) at the latest, and it is `next` if the operator declines\. Once approved, it is `blocked` on that session's current item until the session starts it/,
+    /Without one, the row is `blocked` on the operator's approval, asked under `## Needs operator` at the next \[phase point\]\(sessions\.md#starter-prompt\) at the latest, and it is `next` if the operator declines\. Once approved, it is `blocked` on that session's current item until the session starts it\. If that session ends first, the row becomes `next`/,
     /`next`: a `handover` row for the next master/,
     /`park`: a `handover` row that waits on a named event or date, written in its note\. It travels in the handover prompt but is not counted as held work/,
     /Neither the first items nor the drain slot take it until its event has happened or its date has passed, checked at \[intake\]\(planning\.md#intake\); then it is `next`/]);
@@ -217,7 +218,7 @@ test('#54: follow-ups are triaged when opened, drained by a reserved slot, recon
     /Check each `park` row's event or date: a row whose event has happened or whose date has passed becomes `next`, and the rest take no slot/,
     /a \[`fold`\]\(handover\.md#triage\) row counts with the session it joins/,
     /read the tracker's open list once — numbers, titles and labels only — and reconcile it with the prompt's held rows: drop a row whose item closed elsewhere, merge duplicates, and list to the operator, as one question, every open follow-up an earlier board under `\.afk\/epics\/` records as opened that the prompt does not carry/,
-    /Never take one of them on your own; only the operator's answer adds it/]);
+    /Never take one of them on your own; only the operator's answer adds it, and step 3 checks each item it adds/]);
   assert.match(part('skill', 'Authority'), /Never browse the tracker and choose work; the one read of its open list at \[intake\]\(references\/planning\.md#intake\) reconciles and chooses nothing/);
   assert.match(part('handover', 'The holding list'), /started in this epic only when the operator pulls it in or the \[drain slot\]\(planning\.md#intake\) takes it/);
   assert.ok(section(read(ref('handover')), 'The handover prompt').includes('Backlog: <follow-ups opened, closed and held in this epic, and the total held>'), 'the handover prompt carries the backlog line');

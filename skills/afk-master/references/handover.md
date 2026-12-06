@@ -51,8 +51,9 @@ start of its row's note:
   one. Without one, the row is `blocked` on the operator's approval, asked
   under `## Needs operator` at the next [phase point](sessions.md#starter-prompt)
   at the latest, and it is `next` if the operator declines. Once approved, it
-  is `blocked` on that session's current item until the session starts it. A
-  `fold` row counts with the session it joins, not as a PBI of its own.
+  is `blocked` on that session's current item until the session starts it.
+  If that session ends first, the row becomes `next`. A `fold` row counts
+  with the session it joins, not as a PBI of its own.
 - **`next`**: a `handover` row for the next master.
 - **`park`**: a `handover` row that waits on a named event or date, written in
   its note. It travels in the handover prompt but is not counted as held work.
@@ -107,7 +108,8 @@ closed and how many are still held, and the total held: every `next` row the
 prompt carries, whichever epic opened it. A `park` row is not counted as held.
 
 With no `handover` row left to pass on and nothing due later there is no
-prompt; say so in the final post.
+prompt; say so in the final post. A standing merge-word delegation still
+passes: the next master reads it from the boards at [intake](planning.md#intake).
 
 ## A next master before the epic ends
 

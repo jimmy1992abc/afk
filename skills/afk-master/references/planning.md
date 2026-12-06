@@ -24,9 +24,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    elsewhere, merge duplicates, and list to the operator, as one question,
    every open follow-up an earlier board under `.afk/epics/` records as opened
    that the prompt does not carry. Never take one of them on your own; only
-   the operator's answer adds it. Check each `park` row's event or date: a row
-   whose event has happened or whose date has passed becomes `next`, and the
-   rest take no slot.
+   the operator's answer adds it, and step 3 checks each item it adds. Check
+   each `park` row's event or date: a row whose event has happened or whose
+   date has passed becomes `next`, and the rest take no slot.
 5. **Retain the operator's policy with its source:** merge policy, who gives
    the merge word and whether that delegation is standing, CI mode,
    constraints, model preferences, a stall interval, how many sessions may run
@@ -36,6 +36,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    another master: confirm each line with the operator before recording it,
    and never record a merge word from it. Record a standing delegation from the
    prompt's `Merge word` line, with its source and time, without asking again.
+   Without a handover prompt, read `## Policy` on every board under
+   `.afk/epics/`: the latest standing grant recorded there is yours, as any
+   later withdrawal or narrowing left it; record it the same way.
 6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each

@@ -93,7 +93,8 @@ PBIs, never more than 8, and no new one after your first compaction.
   a standing delegation, read `## Policy` on every other board under
   `.afk/epics/`: a withdrawal or narrowing recorded there later than your
   grant binds you too, so record it on your board with its source. See
-  [handover](references/handover.md#the-handover-prompt).
+  [handover](references/handover.md#the-handover-prompt) and
+  [intake](references/planning.md#intake).
 - **Your own judgment is labelled as yours** wherever a worker or the operator
   reads it. Unlabelled, it is recorded as the operator's decision.
 - **Never implement.** A defect found while verifying goes back to its session.

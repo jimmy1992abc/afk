@@ -397,6 +397,16 @@ test('a PATH directory that cannot be searched is a launch failure, not an absen
   }
 });
 
+test('a PATH entry that is a symlink loop is a launch failure, not an absent CLI', posixOnly, (t) => {
+  const fx = repo(t);
+  const loop = join(fx.scratch, 'loop');
+  mkdirSync(loop, { recursive: true });
+  symlinkSync('claude', join(loop, 'claude'));
+  errored(run(fx, GATES[0], { env: { PATH: [loop, ...hostPath('claude')].join(':') } }), /failed to start/);
+  const later = script(join(fx.scratch, 'bin', 'claude'), '#!/bin/sh\n');
+  assert.equal(resolveCliBin('claude', { env: { PATH: `${loop}:${dirname(later)}` } }), later);
+});
+
 // ── launcher identity, lookup cost, and a read-only index ───────────────────
 
 test('a shell message naming a same-named file elsewhere is not the launcher missing', () => {
@@ -437,6 +447,23 @@ test('collecting an uncommitted diff never rewrites the index', (t) => {
     assert.equal(collectDiff({ kind: 'uncommitted' }, { cwd: fx.cwd }).error, null, setting);
     assert.deepEqual(readFileSync(index), before, `diff.autoRefreshIndex=${setting}`);
   }
+});
+
+test('a relative temp directory still collects through the private index', (t) => {
+  const fx = repo(t);
+  const nested = join(fx.cwd, 'nested');
+  mkdirSync(nested);
+  mkdirSync(join(fx.scratch, 'tmp'));
+  writeFileSync(join(fx.cwd, 'added.txt'), 'added\n');
+  fx.git('add', 'added.txt');
+  const target = new URL('../lib/gate/target.mjs', import.meta.url).href;
+  const code = `const { collectDiff } = await import(${JSON.stringify(target)});
+const result = collectDiff({ kind: 'uncommitted' }, { cwd: process.argv[1] });
+console.log(JSON.stringify({ error: result.error, changedFiles: result.changedFiles }));`;
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', code, nested], {
+    cwd: fx.scratch, encoding: 'utf8', env: { ...process.env, TMPDIR: 'tmp', TEMP: 'tmp', TMP: 'tmp' },
+  });
+  assert.deepEqual(JSON.parse(out), { error: null, changedFiles: ['added.txt'] });
 });
 
 test('an uncommitted edit that keeps the cached size and time is still collected', (t) => {
