@@ -20,7 +20,8 @@ into the plugin.
 
 ## What's new in 1.3.5
 
-- **Gate hardening:** safer reviewer lookup off Windows, submodule and staged changes no longer slip past review, and the Claude gate decodes input strictly. See the [release notes](docs/releases/1.3.5.md).
+- **Gate hardening:** safer reviewer lookup off Windows, submodule and staged changes no longer slip past review, and the Claude gate decodes input strictly.
+- **Master session, fewer repeats:** say once that the merge-word delegation is standing and every next master keeps it. Follow-ups are triaged as `fold`, `next` or `park` when opened, each master reserves a drain slot for held ones, and the next master reconciles the open list at intake. See the [release notes](docs/releases/1.3.5.md).
 
 ## What's new in 1.3.4
 

@@ -63,7 +63,7 @@ Scope: <item ids and titles, verbatim; for a stage of a split item, the stage's 
 Depends on: <landed items with their revisions, or none>
 Shares files with: <sessions and the files, or none>
 Policy: <merge policy, CI mode and constraints as the operator gave them, each with its source; or unset>
-Merge word: <the master, in the operator's words with their source; or the owner; or unset>
+Merge word: <the master, in the operator's words with their source, naming the standing delegation as that source where there is one; or the owner; or unset>
 Approvals: the operator's approvals given in the master's window bind this session when the master relays them with the operator's words and their source.
 Project gates: <each gate the board's policy lists, with its source; or none>
 Decided: <each operator decision recorded for these items, with its id and source; or none>
@@ -74,7 +74,8 @@ Protocol: this is a master-assigned session; follow that route of the afk driver
 Every line reads as the operator's, so carry the operator's policy verbatim
 with its source and never add authority the operator did not state. Write
 `Merge word` as the operator gave it: `the master` only where the operator
-delegated the merge word to you, `the owner` where the operator keeps it, and
+delegated the merge word to you, or `## Policy` records a standing delegation,
+`the owner` where the operator keeps it, and
 `unset` where the operator named nobody, so the merge policy alone decides.
 Where the operator gave a line in another language, keep their words and put
 your English rendering beside them, labelled as yours. `Project gates` names

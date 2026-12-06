@@ -41,7 +41,7 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, and whether it has been compacted; and the project's own gates. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
 | `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, and `last heard`, the UTC time of its latest message to the master. |
 | `## Needs operator` | What only the operator can do. |
@@ -175,8 +175,9 @@ to you once the operator agrees to it in that worker's window, so send each
 live session the request to put that to the operator there as a
 [choice](sessions.md#asking-in-a-workers-window), and bring its row up to date
 from the report it then sends. The merge word delegated to the earlier master
-is not yours: until the operator restates it to you, every change waits for
-the owner; once restated, relay it as an
+is yours only where `## Policy` records the delegation as standing. Otherwise
+it is not yours: until the operator restates it to you, every change waits for
+the owner. Once it is yours, standing or restated, relay it as an
 [approval](sessions.md#relaying-an-approval) to each session that agreed to
 report to you. Regenerate the saved starter prompt of every `ready` row, and
 tell the operator to discard any copy posted earlier.
@@ -212,8 +213,10 @@ Once the last of this master's sessions has closed, run the
 [cleanup](#cleanup), then follow [handover](handover.md). Whatever is under
 `## Due later` travels in the handover prompt, because nobody else will read
 it when it falls due. The final post is the handover prompt, anything still
-needing the operator, the final board as a full-list post, and a `Cleanup`
-line: what was removed and what was kept, with the reason for each kept item.
+needing the operator, the final board as a full-list post, a `Backlog` line
+as the [handover prompt](handover.md#the-handover-prompt) counts it, and a
+`Cleanup` line: what was removed and what was kept, with the reason for each
+kept item.
 Set `state: complete` in the same write as the last row.
 
 The final post ends with the closing line `<epic-id>: this master is finished.`

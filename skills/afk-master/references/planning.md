@@ -18,28 +18,42 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
 3. **Check the other boards.** An item that another `active` board under
    `.afk/epics/` holds, in a status other than `done` or `handover`, → stop and
    ask the operator: two masters would issue two plans for one item.
-4. **Retain the operator's policy with its source:** merge policy, who gives
-   the merge word, CI mode, constraints, model preferences, a stall interval,
-   how many sessions may run at once, and a standing approval to open every
-   follow-up as an Issue. An unset value stays unset here; each worker resolves its
-   own defaults at kickoff. A handover prompt's `Policy last stated` is what
-   the operator told another master: confirm each line with the operator
-   before recording it, and never record a merge word from it.
-5. **Retain the project's own gates.** From the project's instruction file,
+4. **Reconcile the open list.** When a handover prompt started this master,
+   read the tracker's open list once — numbers, titles and labels only — and
+   reconcile it with the prompt's held rows: drop a row whose item closed
+   elsewhere, merge duplicates, and list to the operator, as one question,
+   every open follow-up an earlier board under `.afk/epics/` records as opened
+   that the prompt does not carry. Never take one of them on your own; only
+   the operator's answer adds it.
+5. **Retain the operator's policy with its source:** merge policy, who gives
+   the merge word and whether that delegation is standing, CI mode,
+   constraints, model preferences, a stall interval, how many sessions may run
+   at once, and a standing approval to open every follow-up as an Issue. An
+   unset value stays unset here; each worker resolves its own defaults at
+   kickoff. A handover prompt's `Policy last stated` is what the operator told
+   another master: confirm each line with the operator before recording it,
+   and never record a merge word from it. Record a standing delegation from the
+   prompt's `Merge word` line, with its source, without asking again.
+6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each
    [starter prompt](sessions.md#starter-prompt) carries them, the worker runs
    them before it reports or merges, and [acceptance](acceptance.md) runs them
    again; a gate nobody listed is a gate nobody ran.
-6. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
+7. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
    A PBI is one `## Items` row with its own delivery; small items bundled into
-   one change count as one. With more than 6 items, propose a split: the first
-   4 to 6 here, the rest held as `handover` rows for the next master. A PBI is
-   taken once a session starts it or is assigned it. Once 6 PBIs are taken,
-   this master is at its size: offer no session for a new item. A 7th or 8th
-   joins only when the operator asks to add it to this master; at 8, decline
-   any further item. Record the size under `## Policy`.
-7. **Stop at the first compaction.** Once this session has been compacted
+   one change count as one, and a [`fold`](handover.md#triage) row counts with
+   the session it joins. Reserve at least one PBI for held follow-ups: the
+   drain slot. It takes them oldest first, small related ones bundled into one
+   session that counts as one PBI, planned and confirmed like any other
+   session. With more items than fit beside the drain slot, propose a split:
+   the first 3 to 5 here, the rest held as `handover` rows for the next master.
+   A PBI is taken once a session starts it or is assigned it. Once 6 PBIs are
+   taken, this master is at its size: offer no session for a new item. A 7th
+   or 8th joins only when the operator asks to add it to this master; at 8,
+   decline any further item. Record the size and the drain slot under
+   `## Policy`.
+8. **Stop at the first compaction.** Once this session has been compacted
    after filling its context, it takes no new PBI, whatever the count. Items
    already in flight finish here. Record the compaction under `## Policy`.
 
