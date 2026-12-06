@@ -35,16 +35,14 @@
 // missing or signed out, the model is not offered, the account is rate
 // limited, or the implementer is Gemini.
 
-import { spawnSync } from 'node:child_process';
 import { closeSync, openSync, readFileSync, writeSync } from 'node:fs';
-import { basename, isAbsolute, join, resolve } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 
 import { classifyChildOutcome, describeChildOutcome } from '../../lib/gate/child-outcome.mjs';
 import { workingTreeNotes } from '../../lib/gate/diff-context.mjs';
 import {
   isGateDisabled, isSpawnTimeout, positiveIntEnv, reviewTimeoutMs,
 } from '../../lib/gate/env.mjs';
-import { readConfinedUtf8File } from '../../lib/gate/file-boundary.mjs';
 import { gitTry } from '../../lib/gate/git.mjs';
 import { guardFor } from '../../lib/gate/implementer.mjs';
 import { isGeminiModelId } from '../../lib/gate/model-identity.mjs';
@@ -52,7 +50,10 @@ import { buildDesignReviewPrompt, buildReviewPrompt } from '../../lib/gate/promp
 import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
 import { loadReviewContext } from '../../lib/gate/review-context.mjs';
 import { gateWorkDir } from '../../lib/gate/workdir.mjs';
-import { resolveCliBin, spawnCli, UNSAFE_SHELL_ARG } from '../../lib/gate/spawn.mjs';
+import {
+  resolveCliBin, shellReportsMissing, spawnCli, UNSAFE_SHELL_ARG,
+} from '../../lib/gate/spawn.mjs';
+import { NOT_UTF8, readNewFile, strictGit, strictUtf8 } from '../../lib/gate/strict-text.mjs';
 import { collectDiff, parseTarget, readDesign, validateTarget } from '../../lib/gate/target.mjs';
 
 const MODEL_DEFAULT = 'gemini-4-argon-high';
@@ -140,20 +141,6 @@ const longestRun = (text) => {
   for (const match of text.matchAll(/`+/g)) longest = Math.max(longest, match[0].length);
   return longest;
 };
-// Everything shown as authoritative must be the exact text: a lenient decode
-// replaces undecodable bytes, and the reviewer then judges content that does not exist.
-const strictUtf8 = (bytes) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
-const NOT_UTF8 = 'is not valid UTF-8, so it cannot be shown without altering it';
-const strictGit = (command, args, options) => {
-  const res = spawnSync(command, args, { ...options, encoding: 'buffer' });
-  const stderr = res.stderr ? res.stderr.toString('utf8') : '';
-  try {
-    return { ...res, stdout: res.stdout ? strictUtf8(res.stdout) : '', stderr };
-  } catch {
-    return { ...res, stdout: '', stderr: `git output ${NOT_UTF8}`, status: res.status === 0 ? 1 : res.status };
-  }
-};
-
 if (isDesign) {
   const doc = readDesign(target);
   if (doc.error) emitError(`cannot review — ${doc.error}`, 1);
@@ -203,13 +190,12 @@ if (isDesign) {
   const newFiles = [];
   for (const path of untracked) {
     let size = 0n;
-    const read = readConfinedUtf8File(path, {
+    const read = readNewFile(path, {
       root: reviewCwd,
       approve: ({ stat: fileStat }) => {
         size = fileStat.size;
         return size > BigInt(maxCtx) ? { ok: false, code: 'too_large' } : { ok: true };
       },
-      readImpl: (fd) => readFileSync(fd),
     });
     if (read.code === 'too_large') overBudget(`new file ${JSON.stringify(path)}`, size);
     if (!read.ok) emitError(`cannot review — new file ${JSON.stringify(path)} could not be read (${read.code}), so its content cannot be shown.`, 1);
@@ -297,15 +283,8 @@ const logFile = join(workDir.path, 'agy.log');
 process.stderr.write(`[gemini-gate] ${bin} --model ${model} --mode plan --sandbox (${changedFiles.length} files, ${Buffer.byteLength(prompt, 'utf8')}B prompt via stdin)\n`);
 process.stderr.write(`[gemini-gate] transcript -> ${logFile}\n`);
 
-// POSIX resolves relative and empty PATH entries after chdir; keep the caller's
-// executable search identity when the review runs from the worktree root.
-const reviewEnv = reviewCwd && process.platform !== 'win32' && process.env.PATH !== undefined
-  ? { ...process.env, PATH: process.env.PATH.split(':').map((entry) => resolve(entry || '.')).join(':') }
-  : process.env;
-
 const res = spawnCli(bin, args, {
   cwd: reviewCwd,
-  env: reviewEnv,
   input: `${JSON.stringify({ event: 'user', message: { content: prompt } })}\n`,
   encoding: 'utf8',
   maxBuffer: 64 * 1024 * 1024,
@@ -336,18 +315,8 @@ if (res.error && res.error.code === UNSAFE_SHELL_ARG) {
   emitError('cannot review this target: an argument cannot be represented safely by the required shell. Rename the ref or path, or install agy as a native binary.', 1);
 }
 if (res.error && res.error.code === 'ENOENT') emitSkip(NOT_INSTALLED);
-// Only a shell's own "no such command" naming the launcher itself, extension
-// included, means agy is absent; the same message for anything else, such as a
-// shim's missing agy.exe, is a failure to surface.
-const commandName = (name) => {
-  const file = basename(name.trim());
-  return process.platform === 'win32' ? file.toLowerCase() : file;
-};
-const missingCommands = [
-  ...errOut.matchAll(/^'([^'\r\n]+)' is not recognized as an internal or external command/gm),
-  ...errOut.matchAll(/^(?:[^:\r\n]+: )?(?:\d+: )?([^:\r\n]+): (?:command )?not found\r?$/gm),
-].map((match) => commandName(match[1]));
-if (!out.trim() && missingCommands.includes(commandName(bin))) emitSkip(NOT_INSTALLED);
+// A shim's missing dependency is a failure to surface, not an absent agy.
+if (!out.trim() && shellReportsMissing(errOut, bin)) emitSkip(NOT_INSTALLED);
 
 // (a) The process did not end on its own terms. EPIPE is the one exception: agy
 // exited before reading a large prompt, and only its own result may say why.

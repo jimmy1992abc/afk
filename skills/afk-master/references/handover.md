@@ -27,8 +27,8 @@ outward-facing:
 - **With a standing approval.** Where `## Policy` records, with its source,
   the operator's standing approval to open every follow-up as an Issue, open
   each one directly. Its title and body come from the worker's report and your
-  own check against the code. It is then a held row under its new id; no
-  `untracked` row waits for approval.
+  own check against the code. It is then a row under its new id, triaged
+  below; no `untracked` row waits for approval.
 - **Otherwise** draft it for the operator to approve or create, and until it
   is tracked hold it as an `untracked` row naming its source.
 
@@ -37,11 +37,36 @@ next [phase point](sessions.md#starter-prompt) at the latest, instead of
 keeping it silently: an `untracked` row the operator has not been asked about
 is a defect of the board.
 
-A held item is started in this epic only when the operator pulls it in, and
-then only after [planning](planning.md) it and within this master's
-[size](planning.md#intake). A follow-up opened past that size stays a held row
-for the next master. A row given to a next master is never pulled back: it has
-a master.
+### Triage
+
+Give each follow-up one class when it is opened, and record the class at the
+start of its row's note:
+
+- **`fold`**: small and on the reporting session's own surface. By default it
+  joins that session after its current item, unless that session is at risk —
+  in `rework`, waiting on a decision, or near the end of its context — and then
+  it is `next`. Joining widens that session's scope, so it reaches the session
+  only as an [approval](sessions.md#relaying-an-approval) the operator gave; a
+  standing approval to fold follow-ups, recorded under `## Policy`, covers each
+  one. Without one, the row is `blocked` on the operator's approval, asked
+  under `## Needs operator` at the next [phase point](sessions.md#starter-prompt)
+  at the latest, and it is `next` if the operator declines. Once approved, it
+  is `blocked` on that session's current item until the session starts it.
+  If that session ends first, the row becomes `next`. A `fold` row counts
+  with the session it joins, not as a PBI of its own.
+- **`next`**: a `handover` row for the next master.
+- **`park`**: a `handover` row that waits on a named event or date, written in
+  its note. It travels in the handover prompt but is not counted as held work.
+  Neither the first items nor the drain slot take it until its event has
+  happened or its date has passed, checked at [intake](planning.md#intake);
+  then it is `next`.
+
+A held item is started in this epic only when the operator pulls it in or the
+[drain slot](planning.md#intake) takes it, and then only after
+[planning](planning.md) it and within this master's
+[size](planning.md#intake). A `next` follow-up opened once the drain slot is
+spent, or past that size, stays a held row for the next master. A row given to
+a next master is never pulled back: it has a master.
 
 ## The handover prompt
 
@@ -60,18 +85,31 @@ Order: <known dependencies between them, and on changes not yet landed; or none 
 Sizing: <what planning already learned about each>
 Open decisions: <unanswered decisions with their ids, or none>
 Due later: <what accepted items still owe, each with when and its source; or none>
-Policy last stated: <the board's policy section, with its sources; a delegated merge word written as not carried>
+Policy last stated: <the board's policy section, with its sources; a delegated merge word written as not carried, save a standing one>
+Merge word: <standing delegation to the master (source: <the operator's words, where and when they were given>); or not carried>
+Backlog: <follow-ups opened, closed and held in this epic, and the total held>
 Cleanup: <what the cleanup removed, and what it kept with the reason for each>
 History: <absolute path of this epic's board>
 ```
 
-Authority does not travel through the prompt. The next master takes the held
-items and what is due later as its scope because the operator pasted them,
-confirms each line of `Policy last stated` with the operator before recording
-it, and confirms its own session plan. A merge word the operator delegated to
-this master is not the next master's until the operator restates it there.
+Authority does not travel through the prompt, save a standing merge-word
+delegation. The next master takes the held items and what is due later as its
+scope because the operator pasted them, confirms each line of
+`Policy last stated` with the operator before recording it, and confirms its
+own session plan. A merge word the operator delegated to this master alone is
+not the next master's until the operator restates it there. A standing
+delegation is written on the `Merge word` line, and the next master records it
+under `## Policy` with its source without asking again. Where the operator
+withdrew or narrowed it, the line carries it as the operator last left it, and
+a withdrawn one is written as not carried.
+
+The `Backlog` line counts the follow-ups opened in this epic, how many of them
+closed and how many are still held, and the total held: every `next` row the
+prompt carries, whichever epic opened it. A `park` row is not counted as held.
+
 With no `handover` row left to pass on and nothing due later there is no
-prompt; say so in the final post.
+prompt; say so in the final post. A standing merge-word delegation still
+passes: the next master reads it from the boards at [intake](planning.md#intake).
 
 ## A next master before the epic ends
 
@@ -84,4 +122,6 @@ the other's board. On the operator's word, set each such row to
 `handover`, its note naming the next master, tell the operator not to paste a
 `ready` row's prompt, and emit the prompt for those rows alone. The next master
 starts an epic of its own for them and never takes over this board. The rest
-of the epic continues under this one.
+of the epic continues under this one. A standing merge word the operator later
+withdraws or narrows here binds that master too: it reads this board's
+`## Policy` before each `go`; see [Authority](../SKILL.md#authority).

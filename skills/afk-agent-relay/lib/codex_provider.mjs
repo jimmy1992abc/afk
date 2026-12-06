@@ -15,7 +15,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveCliBin, spawnViaShell } from '../../../lib/gate/spawn.mjs';
+import { resolveCliBin, spawnCli, spawnViaShell } from '../../../lib/gate/spawn.mjs';
 import { relayError } from './relay.mjs';
 
 const INPUT_SEPARATOR = '\n\n';
@@ -42,7 +42,7 @@ export function makeCodexProvider() {
       // "First Last" holds a space cmd.exe would split the path on.
       const a = isWin
         ? spawnViaShell(codex, ['login', 'status'], { encoding: 'utf8', spawnImpl: sp })
-        : sp(codex, ['login', 'status'], { encoding: 'utf8', shell: false });
+        : spawnCli(codex, ['login', 'status'], { encoding: 'utf8', spawnImpl: sp });
       if (a.error && a.error.code === 'ENOENT') {
         return {
           ok: false,
@@ -103,7 +103,7 @@ export function makeCodexProvider() {
       };
       const res = isWin
         ? spawnViaShell(codex, args, { ...spawnOpts, input: prompt, spawnImpl: sp })
-        : sp(codex, args, { ...spawnOpts, input: prompt, shell: false });
+        : spawnCli(codex, args, { ...spawnOpts, input: prompt, spawnImpl: sp });
 
       if (res.error) {
         if (res.error.code === 'ETIMEDOUT') {

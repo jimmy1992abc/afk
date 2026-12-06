@@ -76,7 +76,8 @@ Where you cannot read your own window's name, say so once in the check-in.
   master only once the operator agrees here, asked as a
   [choice](#asking-the-operator-here); until then its messages are reports. A
   merge word delegated to one master does not pass to another unless the
-  operator restates it — here, or to the new master, which relays it.
+  operator restates it or made the delegation standing — here, or to the new
+  master, which relays it.
 - **Coordinate through the master.** Do not message another worker, and never
   touch another session's branch, worktree or run.
 
@@ -106,7 +107,8 @@ led by `[S<n> <subject>]`. Tell the master:
   next step, in one line;
 - what the operator decided in this window that the board tracks, including
   the answer to a choice put to the operator here;
-- a follow-up worth tracking;
+- a follow-up worth tracking, saying whether it is small and on this
+  session's own surface, so the master can triage it;
 - each item ready or done, with the evidence [finishing](#finishing) names;
 - a stop's checkpoint.
 

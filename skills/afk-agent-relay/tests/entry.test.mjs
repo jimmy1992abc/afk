@@ -1,8 +1,16 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { config as briefConfig, run as runBrief } from '../brief.mjs';
 import { config as scopeConfig, run as runScope } from '../scope.mjs';
 import { relayError } from '../lib/relay.mjs';
+
+// Lookup needs a real file; the injected spawn never runs it.
+const codexDir = mkdtempSync(join(tmpdir(), 'relay-codex-'));
+for (const name of ['codex', 'codex.cmd']) writeFileSync(join(codexDir, name), '', { mode: 0o755 });
+after(() => rmSync(codexDir, { recursive: true, force: true }));
 
 // stub gather so entry tests never touch git/gh/rg
 const fakeGather = () => ({ text: 'CTX', notes: [], bytes: 3 });
@@ -89,7 +97,7 @@ test('scope with mocked codex exec', async () => {
   };
   const r = await runScope({
     argv: ['--manual', '--task', 'build a thing'],
-    env: {},
+    env: { PATH: codexDir },
     spawnImpl,
     gather: fakeGather,
   });
@@ -105,7 +113,7 @@ test('scope reports codex timeout as ERROR', async () => {
   };
   const r = await runScope({
     argv: ['--manual', '--task', 't'],
-    env: {},
+    env: { PATH: codexDir },
     spawnImpl,
     readFileImpl: () => null,
     gather: fakeGather,
@@ -118,7 +126,7 @@ test('scope skips when codex not logged in', async () => {
   const spawnImpl = () => ({ status: 1, stdout: 'Not logged in', stderr: '' });
   const r = await runScope({
     argv: ['--manual', '--task', 't'],
-    env: {},
+    env: { PATH: codexDir },
     spawnImpl,
     readFileImpl: () => null,
     gather: fakeGather,
@@ -181,7 +189,7 @@ test('Codex stdin includes its separator inside the final input budget', async (
   };
   const r = await runScope({
     argv: ['--manual', '--task', 'bound the Codex request'],
-    env: { AGENT_RELAY_MAX_INPUT_BYTES: String(maxBytes) },
+    env: { PATH: codexDir, AGENT_RELAY_MAX_INPUT_BYTES: String(maxBytes) },
     spawnImpl,
     gather: () => ({
       text: 'related context '.repeat(5000),

@@ -5,7 +5,7 @@ AFK reports provider usage where available; it does not calculate an invoice.
 
 ## Current selections
 
-Plugin defaults below reflect 1.3.4. Provider and pricing notes retain the
+Plugin defaults below reflect 1.3.5. Provider and pricing notes retain the
 2026-09-10 source check, except the Claude lineup and rates, refreshed on
 2026-12-01; the Gemini row was checked on 2026-11-15.
 

@@ -1,3 +1,5 @@
+// Puts this file's temp directories under a root removed on exit.
+import '../../../scripts/gate-test-env.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

@@ -46,7 +46,8 @@ const launcher = require('node:path').basename(__filename, '.cjs');
 const launcherFile = launcher + (process.platform === 'win32' ? '.cmd' : '.sh');
 if (scenario.startsWith('early-')) {
   if (scenario === 'early-notfound') { process.stderr.write("'" + require('node:path').join(__dirname, launcherFile) + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
-  if (scenario === 'early-notfound-sh') { process.stderr.write('sh: 1: /opt/bin/' + launcherFile + ': not found\\n'); process.exit(127); }
+  if (scenario === 'early-notfound-sh') { process.stderr.write('sh: 1: ' + (process.platform === 'win32' ? launcherFile : require('node:path').join(__dirname, launcherFile)) + ': not found\\n'); process.exit(127); }
+  if (scenario === 'early-elsewhere-sh') { process.stderr.write('sh: 1: /opt/bin/' + launcherFile + ': not found\\n'); process.exit(127); }
   if (scenario === 'early-exe') { process.stderr.write("'" + launcher + ".exe' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-dependency') { process.stderr.write("'node' is not recognized as an internal or external command,\\n"); process.exit(1); }
   if (scenario === 'early-vendor') { process.stderr.write("'vendor-" + launcher + "' is not recognized as an internal or external command,\\n"); process.exit(1); }
@@ -345,7 +346,7 @@ test('a new file\'s fence outgrows every backtick run in it', () => {
 test('only a shell\'s own no-such-command for the launcher means agy is absent', () => {
   assertSkip(run({ scenario: 'early-notfound' }), /Antigravity CLI \(agy\) not found/);
   assertSkip(run({ scenario: 'early-notfound-sh' }), /Antigravity CLI \(agy\) not found/);
-  for (const scenario of ['early-dependency', 'early-exe', 'early-vendor', 'early-vendor-sh', 'early-settings']) {
+  for (const scenario of ['early-dependency', 'early-exe', 'early-vendor', 'early-vendor-sh', 'early-elsewhere-sh', 'early-settings']) {
     assertError(run({ scenario }), /without a result event|exited before reading the review prompt/);
   }
 });

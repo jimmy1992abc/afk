@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -6,6 +6,11 @@ import { join } from 'node:path';
 import { quoteForShell } from '../../../lib/gate/spawn.mjs';
 import { buildRegistry, resolveProvider } from '../lib/providers.mjs';
 import { deepseekUsage } from '../../../lib/http/openai-provider.mjs';
+
+// Lookup needs a real file; the injected spawn never runs it.
+const codexDir = mkdtempSync(join(tmpdir(), 'relay-codex-'));
+for (const name of ['codex', 'codex.cmd']) writeFileSync(join(codexDir, name), '', { mode: 0o755 });
+after(() => rmSync(codexDir, { recursive: true, force: true }));
 
 function mockFetch(captured, responseJson) {
   return async (url, opts) => {
@@ -282,7 +287,7 @@ test('a codex exec that exits non-zero is a failure, whatever it printed', async
   await assert.rejects(
     () => provider.complete({
       system: 's', user: 'u', model: 'm', maxTokens: 10,
-      env: { PATH: process.env.PATH }, spawnImpl,
+      env: { PATH: codexDir }, spawnImpl,
     }),
     (err) => /exited 1/.test(String(err.message)),
   );

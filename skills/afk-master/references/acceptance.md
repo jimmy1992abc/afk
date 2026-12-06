@@ -15,8 +15,9 @@ The endpoint follows the policy that worker resolved at its kickoff.
 | Local completion | done | Verify the local revision, then tell it `accepted`. |
 
 Give a `go` only where the board's policy records that the operator delegated
-the merge word to this master, with its source, and the report names no
-deferred structural finding. Every other verified ready waits for the owner,
+the merge word to this master, with its source, a standing delegation still
+stands after the [check of the other boards](../SKILL.md#authority), and the
+report names no deferred structural finding. Every other verified ready waits for the owner,
 and a deferred structural finding is listed with the change: only the operator
 can own it.
 
