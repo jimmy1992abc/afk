@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.3.6
+
+- **Gate and master fixes:** `--uncommitted` keeps the gate's own index copy out of the review, refuses an index that is not a regular file, and refuses a staged deletion recreated on disk. A master checks landing dependencies before folding a follow-up, and a standing merge word travels on the handover prompt's `Merge word` line alone. See the [release notes](docs/releases/1.3.6.md).
+
 ## What's new in 1.3.5
 
 - **Gate hardening:** safer reviewer lookup off Windows, submodule and staged changes no longer slip past review, and the Claude gate decodes input strictly.
