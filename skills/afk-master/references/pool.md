@@ -112,6 +112,10 @@ each turn. For each marker, oldest first:
 
 - **A pool window's key** → that window is `free`: send its `ready to clear`
   row's prompt, or [place](#placing-work) the next row there.
+- **A `busy` window's key** → a live session's context is gone while its run
+  stays: tell the operator, and treat it as
+  [a lost session](sessions.md#a-lost-session), so it resumes only on the
+  operator's word.
 - **This window's key, or no pool window's** → nothing to do.
 - **No key** → send each `awaiting clear` window that holds a `ready to clear`
   row its prompt; a `holding` answer counts as that window's probe.

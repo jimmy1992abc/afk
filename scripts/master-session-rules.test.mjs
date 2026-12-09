@@ -419,6 +419,7 @@ test('#64: the clear hook drops a marker and the watcher wakes the master', () =
   all(prose(cleared), [/The plugin's clear hook writes a marker in `pool\/cleared\/` when a window in this repository is cleared, naming that window's key where the host shows one/,
     /It exits, waking you, when a marker appears, when the pool directory is gone, or after twelve hours/,
     /A pool window's key → that window is `free`/, /No key → send each `awaiting clear` window that holds a `ready to clear` row its prompt/,
+    /A `busy` window's key → a live session's context is gone while its run stays: tell the operator, and treat it as \[a lost session\]\(sessions\.md#a-lost-session\)/,
     /Delete each marker once the board records what it did, an unreadable one included, before arming the watcher again: a marker left in place wakes you again at once/,
     /The operator's word that a window is cleared counts as its marker/]);
   assert.match(prose(read('AGENTS.md')), /A second SessionStart hook, on `clear` only, drops a marker in each active epic that keeps a window pool/);
