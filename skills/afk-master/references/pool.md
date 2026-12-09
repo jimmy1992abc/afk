@@ -1,0 +1,172 @@
+# The window pool
+
+Read before setting up a pool, sending a starter prompt into a pool window,
+handling a cleared window, scheduling a wakeup, and after each compaction of a
+pool master. Read [board](board.md) and [sessions](sessions.md) for what this
+changes there.
+
+A pool is a fixed set of worker windows the operator opens once and keeps,
+each on one model. When a session there has been accepted, the operator types
+`/clear` in its window and you start the next item in it. Nothing is pasted:
+the operator's only acts in a worker's window are host commands, `/clear` and,
+where you ask, `/model`. Without a pool, sessions open and close as the
+[starter prompt](sessions.md#starter-prompt) describes.
+
+## Setting it up
+
+Set a pool up once the operator agrees to one at [intake](planning.md#intake):
+
+1. **Size.** Recommend as many windows as the
+   [session limit](planning.md#session-limit), and how many on each tier the
+   item set needs.
+2. **Windows.** The operator opens them in this repository, each on its model,
+   and names them as they like. Read the peer listing once and record each
+   window under `## Pool`. Where the operator has not said which listed windows
+   form the pool, or which model each runs, ask once, as one question. Never
+   ask the operator to name one.
+3. **Standing approval.** Ask once for the operator's standing approval that a
+   starter prompt you send into a pool window binds there as if the operator
+   pasted it. Record the operator's words, source and time under `## Policy`,
+   with a decision id. Without it there is no pool: prompts are offered and
+   posted as the [starter prompt](sessions.md#starter-prompt) describes.
+4. **Markers.** Create `pool/cleared/` in the epic directory, record this
+   window's own key under `## Policy`, and arm the
+   [watcher](#a-cleared-window).
+
+A pool's epic is a `cycle`, and its master is
+[continuous](#a-continuous-master).
+
+## The pool table
+
+`## Pool` holds one row per window:
+
+| Column | Content |
+| --- | --- |
+| Window | Its name in the peer listing. |
+| Address | Its address in the peer listing. |
+| Model | The model it runs, with that model's tier. |
+| Key | The window key its latest session reported, or `unknown`. |
+| State | `free`, `busy S<n>` or `awaiting clear`. |
+| Last session | The latest session it held, or `—`. |
+
+A window is `busy S<n>` from the moment its prompt is sent, `awaiting clear`
+once its session has shown its close-window block, and `free` once it is
+cleared. A session's row under `## Sessions` gives its window's address. A
+window gone from the peer listing leaves the pool: tell the operator once, and
+treat a session it held as [a lost session](sessions.md#a-lost-session).
+
+## Placing work
+
+A window keeps its model across sessions and no message can change it, so the
+model is the routing key. A row goes only to a window of its tier, oldest
+first in the confirmed order. A row whose blockers have all landed and been
+accepted waits `blocked`, its note naming the tier of window it waits for. Ask
+the operator to run it on another tier, or to switch a window with `/model`,
+only when no window of its tier will free soon, as one decision.
+
+When a window becomes `awaiting clear`, choose its next row then and save that
+row's prompt, so the clear starts it at once: set the row `ready to clear`, its
+note naming the window and its model.
+
+A window not yet cleared still carries its last session, which costs tokens
+and an earlier compaction. Send into a window not yet cleared only when the
+operator asks, and then say in place of the guard that the earlier session is
+finished and accepted and that this is a new session with a new run-id and
+worktree.
+
+## Sending a prompt
+
+1. Regenerate the [starter prompt](sessions.md#starter-prompt) from the board,
+   with `Label` naming the window and `Model` the window's model, and save it.
+2. Send the window one message, led by `[S<n> <subject>]`: that this is your
+   starter prompt for this window; the prompt file's absolute path and its
+   first line; the board's absolute path; the standing approval's decision id,
+   with the operator's words and their source; and the guard, as written
+   here. Never send the prompt's text.
+
+   ```text
+   If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.
+   ```
+
+3. Set the window `busy S<n>` and its rows `ready`. The next post shows them;
+   say nothing else about it.
+4. On `holding <S#>`, set the window back to `awaiting clear` and its rows
+   `ready to clear`.
+
+## A cleared window
+
+The plugin's clear hook writes a marker in `pool/cleared/` when a window in
+this repository is cleared, naming that window's key where the host shows one.
+Where the host can run a background command that wakes this session when it
+exits (Claude Code: a background Bash command), keep the bundled watcher
+armed:
+
+```text
+node "<plugin-root>/skills/afk-master/pool.mjs" watch <epic directory>
+```
+
+It exits, waking you, when a marker appears, when the pool directory is gone,
+or after twelve hours. Handle what it printed, then arm it again. Where the
+host cannot, read the markers with `list` in place of `watch` at the start of
+each turn. For each marker, oldest first:
+
+- **A pool window's key** → that window is `free`: send its `ready to clear`
+  row's prompt, or [place](#placing-work) the next row there.
+- **A `busy` window's key** → a live session's context is gone while its run
+  stays: tell the operator, and treat it as
+  [a lost session](sessions.md#a-lost-session), so it resumes only on the
+  operator's word.
+- **This window's key, or no pool window's** → nothing to do.
+- **No key** → send each `awaiting clear` window that holds a `ready to clear`
+  row its prompt; a `holding` answer counts as that window's probe.
+
+Delete each marker once the board records what it did, an unreadable one
+included, before arming the watcher again: a marker left in place wakes you
+again at once. The operator's word that a window is cleared counts as its
+marker.
+
+### Without markers
+
+A pool's markers are unproven until the first one arrives. Where the host runs
+no plugin hook, or a window the operator says is cleared left no marker, record
+that under `## Policy` and probe instead: sending a `ready to clear` row's
+prompt with its guard is the probe. A window gets at most two probes a wait:
+the first when its close-window block shows, the second about an hour later.
+Then mark it `awaiting clear (probes stopped)` and probe it once more only at
+the end of a quiet stretch — a usage-limit pause, a long silence — or when the
+operator writes in this window, until it starts. The operator's word, or a
+probe the operator asks for, restarts the count. Until the first marker
+arrives, also probe once, when the operator next writes here, each window that
+waits for a clear with a row ready for it.
+
+## Waking
+
+Wake on events: a worker's message, the operator, the watcher, or a one-shot
+wakeup set for a [stall check](sessions.md#a-silent-session), a probe or a due
+time. A recurring self-wake runs only where no watcher can, and only while a
+session is live or a row waits for a window. When neither holds, delete it and
+say once, in the next post, that waking stopped and what restarts it: a cleared
+window, the operator's word or a worker's message. Create it again when a
+session goes live.
+
+## A continuous master
+
+A pool master keeps going: the size and compaction steps of
+[intake](planning.md#intake) do not apply, because the board, not this
+conversation, holds the epic.
+
+- **Write down what the next turn needs**: every decision and approval with
+  its source, the pool, each saved prompt, each probe and wakeup with its time,
+  and each act the operator has yet to do. What is only in this conversation
+  is lost at the next compaction.
+- **After each compaction**, record it under `## Policy` with its time, reload
+  the board, the saved prompts and the markers, and read the peer listing once
+  to reconcile the pool before acting.
+- **Hand over in place** when a reload leaves a gap the board cannot close, or
+  when the operator asks; see [handover](handover.md#handing-over-in-place).
+- **An item the operator adds later** is planned as [planning](planning.md)
+  says and queued without a second confirmation: state its tier and its place
+  in the queue in one line. It starts when a window of its tier frees.
+- **A `next` follow-up** joins the queue only on the operator's word, or under
+  a standing approval to queue follow-ups recorded under `## Policy`.
+- **Archive the board** as [board](board.md#archiving-the-board) says.

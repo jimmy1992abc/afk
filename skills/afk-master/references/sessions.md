@@ -46,6 +46,11 @@ record it, offer it, and post it only on request:
   in that message. Regenerate it from the board first and update the saved
   file, so it carries the state at the time it is posted.
 
+In a [pool](pool.md), record it and send it into a window as
+[sending a prompt](pool.md#sending-a-prompt) says, instead of offering and
+posting it: the place it needs is a window of its tier, and its `Label` and
+`Model` lines name that window and its model.
+
 Above each block, tell the operator the label and the model to open the session
 with. Give a command for it only when the host's own help or documentation
 confirmed that command in this session; an invented flag costs the operator a
@@ -119,7 +124,11 @@ line. What a worker hears from you:
 - after a silence, what you owe it or one question, under
   [a silent session](#a-silent-session);
 - after a usage-limit pause, one line to resume, under
-  [after a usage-limit pause](#after-a-usage-limit-pause).
+  [after a usage-limit pause](#after-a-usage-limit-pause);
+- in a pool, a starter prompt for its window, under
+  [sending a prompt](pool.md#sending-a-prompt);
+- that this master was handed over in place, and how the merge word now
+  stands, under [taking over](board.md#taking-over).
 
 Send no acknowledgements. Where a session cannot be reached — its host has no
 messaging, or the host reports a send refused or expired — list under

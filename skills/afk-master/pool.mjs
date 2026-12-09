@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// The master's window-pool helper.
+//   key                 this window's key, read the way the clear hook reads it
+//   list  <epic-dir>    the clear markers waiting in that epic's pool
+//   watch <epic-dir>    block until a marker arrives, the pool closes or the watch expires
+// Every exit prints one distinct line per outcome; a bad call exits 2.
+
+import { join } from 'node:path';
+
+import { POOL_DIR, listClearMarkers, windowKey } from '../../lib/pool.mjs';
+
+const USAGE = 'usage: pool.mjs key | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]';
+const DEFAULT_INTERVAL_MS = 2000;
+const DEFAULT_MAX_MINUTES = 720;
+
+function usage(reason) {
+  process.stderr.write(`${reason}\n${USAGE}\n`);
+  process.exit(2);
+}
+
+function describe(markers, pool) {
+  if (markers === null) return `pool closed: ${pool}`;
+  if (!markers.length) return 'no markers';
+  return markers.map((m) => (m.error
+    ? `unreadable file=${m.file}: ${m.error}`
+    : `cleared window=${m.window || 'unknown'} at=${m.clearedAt} file=${m.file}`)).join('\n');
+}
+
+function parseWatch(args) {
+  const options = { interval: DEFAULT_INTERVAL_MS, maxMinutes: DEFAULT_MAX_MINUTES };
+  for (let i = 0; i < args.length; i += 2) {
+    const value = Number(args[i + 1]);
+    if (!(Number.isFinite(value) && value > 0)) usage(`bad value for ${args[i]}`);
+    if (args[i] === '--interval-ms') options.interval = value;
+    else if (args[i] === '--max-minutes') options.maxMinutes = value;
+    else usage(`unknown option ${args[i]}`);
+  }
+  return options;
+}
+
+async function watch(pool, { interval, maxMinutes }) {
+  const deadline = Date.now() + maxMinutes * 60000;
+  for (;;) {
+    const markers = listClearMarkers(pool);
+    if (markers === null || markers.length) return describe(markers, pool);
+    if (Date.now() >= deadline) return `watch expired after ${maxMinutes} minutes: re-arm it`;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(interval, Math.max(1, deadline - Date.now()))));
+  }
+}
+
+const [command, epicDir, ...rest] = process.argv.slice(2);
+if (command === 'key') {
+  process.stdout.write(`${windowKey() || 'none'}\n`);
+} else if (command === 'list' || command === 'watch') {
+  if (!epicDir) usage(`${command} needs the epic directory`);
+  const pool = join(epicDir, POOL_DIR);
+  if (command === 'list') {
+    if (rest.length) usage('list takes no options');
+    process.stdout.write(`${describe(listClearMarkers(pool), pool)}\n`);
+  } else {
+    process.stdout.write(`${await watch(pool, parseWatch(rest))}\n`);
+  }
+} else {
+  usage(command ? `unknown command ${command}` : 'no command');
+}

@@ -74,6 +74,31 @@ window, and a worker prints the message for you to carry back.
    held items and with whatever finished items still owe. You may start that
    next master earlier and give it rows no session has started.
 
+## A window pool
+
+Instead of a fresh window per session, you can keep a fixed set of worker
+windows, each on one model, for as long as you like:
+
+1. At intake the master offers a pool. It recommends how many windows to open,
+   sized like the session limit, and on which models. Open them in this
+   repository, name them as you like, and tell the master which they are.
+2. Approve once that a prompt the master sends into a pool window starts there
+   as if you had pasted it. From then on you paste nothing.
+3. The master sends each window its starter prompt. When a session there is
+   accepted, its window ends with
+   `You can close this window now, or type /clear to reuse it.` Type `/clear`.
+   The plugin's clear hook tells the master, which sends that window its next
+   item for the window's model. A window that still holds a session refuses a
+   new one and tells the master.
+4. A window waiting for your `/clear` shows in the task list as
+   `ready to clear`. What you need to type in worker windows comes in one
+   fenced block at the end of a post, and only when it changed.
+5. The master keeps going across compactions, because its board, not its
+   conversation, holds the epic. It archives the board at each release of
+   your project. When it needs replacing, it gives you a take-over prompt: type
+   `/clear` in the master's window and paste it. Every window keeps its
+   address, so the workers keep reporting.
+
 ## When a session goes quiet
 
 A worker that has sent the master nothing for 50 minutes, and is not ready to
@@ -125,16 +150,20 @@ conversation: it updates as the master writes it, whatever the transcript is
 doing. The master also re-posts it at the end of any turn in which a status
 changed. A routine post lists only the live sessions' items; the full list
 comes when a session finishes, at the plan, at the end, and when you ask. A
-post opens with the master's size line, `PBIs <N> of 6 (ceiling 8)`, and holds
-two things besides:
+post opens with the master's size line, `PBIs <N> of 6 (ceiling 8)`, or with a
+pool `Pool <busy> of <N> busy · <k> queued`, and holds two things besides:
 
 - **The task list.** Each item has its issue or PR number, its title, the
   suggested model, a status and a brief of its session. The status is ✅ once
-  the master accepted the item, `working` once a session started it, or
-  `not started`. For an item not started, the brief says why.
+  the master accepted the item, `working` once a session started it,
+  `ready to clear` while its prompt waits for a pool window you have yet to
+  clear, or `not started`. For an item not started, the brief says why.
 - **Your decisions.** Each decision or action waiting on you, one line each.
   The sessions you can open now share one line, and a line counts the
   follow-ups opened as Issues since the last post.
+
+In a pool, a post whose set of worker-window commands changed ends with one
+fenced block of them, such as `/clear <window>`.
 
 ## Host notes: Claude Code
 
@@ -149,8 +178,19 @@ Established by running it:
   in a busy one. A reply addressed by name reaches the sender.
 - The peer listing names the session's own address and drops a session whose
   window was closed.
+- `/clear` keeps a window's name and address in the peer listing and does not
+  reset its age there, so the listing cannot show that a window was cleared.
+- A message, or a scheduled prompt, that says `/clear` arrives as plain text:
+  only you can clear a window. No message changes a window's model either;
+  `/model` in that window does.
+- `CLAUDE_PID`, visible to a session's tool commands, names that window's
+  `claude` process, which outlives `/clear`.
 
 Stated by the host's documentation and not exercised by this repository:
+
+- After `/clear`, `SessionStart` hooks run with the source `clear`. The
+  plugin's clear hook relies on that, and on `CLAUDE_PID` reaching the hook;
+  without it, a marker names no window and the master falls back to probing.
 
 - `/rename <label>` renames a running session.
 - Peer messaging needs a recent host version on every session involved.
@@ -171,7 +211,7 @@ current behaviour.
 
 ## What it cannot do
 
-The plugin cannot open, name or close a session, and it does not carry
+The plugin cannot open, name, clear or close a session, and it does not carry
 messages between sessions: the host does. The master and its workers work in
 one repository on one machine, so the master can verify each delivered
 revision itself. Nothing here enforces the workflow; the sessions follow it
