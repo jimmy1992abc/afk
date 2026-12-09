@@ -6,12 +6,12 @@ const root = 'skills/afk-master';
 const ref = (name) => `${root}/references/${name}.md`;
 const prose = (text) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ');
 const part = (name, heading) => prose(section(read(name === 'skill' ? `${root}/SKILL.md` : ref(name)), heading));
-const references = ['planning', 'board', 'sessions', 'decisions', 'acceptance', 'handover', 'worker'];
-const STATUSES = ['blocked', 'ready', 'working', 'decision', 'review', 'checking', 'rework', 'done', 'lost', 'handover'];
+const references = ['planning', 'board', 'sessions', 'decisions', 'acceptance', 'handover', 'worker', 'pool'];
+const STATUSES = ['blocked', 'ready', 'ready to clear', 'working', 'decision', 'review', 'checking', 'rework', 'done', 'lost', 'handover'];
 const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused', 'updated'];
-const CLOSE_BLOCK = '```text\nYou can close this window now.\n```';
+const CLOSE_BLOCK = '```text\nYou can close this window now, or type /clear to reuse it.\n```';
 const count = (text, needle) => text.split(needle).length - 1;
-const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Needs operator', '## Decisions', '## Due later'];
+const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
 const skillText = () => [`${root}/SKILL.md`, ...references.map(ref)].map(read).join('\n');
@@ -109,16 +109,16 @@ test('#30: a board post is the task list and the operator\'s decisions, nothing 
   const posting = section(read(ref('board')), 'Posting the board');
   assert.deepEqual([...posting.matchAll(/^\| (Item|Title|Model|Status|Session) \|/gm)].map((m) => m[1]),
     ['Item', 'Title', 'Model', 'Status', 'Session']);
-  const shown = [...posting.matchAll(/^\| (✅|`working`|`not started`) \| (.+) \|$/gm)]
+  const shown = [...posting.matchAll(/^\| (✅|`working`|`ready to clear`|`not started`) \| (.+) \|$/gm)]
     .map((m) => [m[1], [...m[2].matchAll(/`([^`]+)`/g)].map((s) => s[1])]);
-  assert.deepEqual(shown.map(([value]) => value), ['✅', '`working`', '`not started`']);
+  assert.deepEqual(shown.map(([value]) => value), ['✅', '`working`', '`ready to clear`', '`not started`']);
   assert.deepEqual(shown[0][1], ['done']);
   const mapped = shown.flatMap(([, statuses]) => statuses);
   assert.deepEqual([...new Set(mapped)].sort(), [...STATUSES].sort());
   for (const status of STATUSES.filter((s) => s !== 'handover')) {
     assert.equal(mapped.filter((s) => s === status).length, 1, `${status} maps to one shown status`);
   }
-  all(prose(posting), [/It holds the size line, the task list and the operator's section, and nothing else: no status count and no other section/,
+  all(prose(posting), [/It holds the size line, the task list, the operator's section and, when they changed, the operator's acts, and nothing else: no status count and no other section/,
     /The session id and a brief of where its work stands, from the row's note; for an item not started, why/,
     /each entry under `## Needs operator` on one line/]);
   const shape = section(read(ref('board')), 'File shape');
@@ -277,7 +277,7 @@ test('#39: a routine post shows the live work, the full list waits for a session
   assert.equal(count(finishing, CLOSE_BLOCK), 1, 'the worker closing carries the block');
   assert.equal(count(ending, CLOSE_BLOCK), 1, 'the master wrap-up carries the same block');
   assert.match(prose(finishing), /`is stopped at its checkpoint\.` on the closing line in place of `is finalised\.`; the block is the same in every window/);
-  assert.ok(!skillText().includes('is finalised. You can close this window now.'), 'the session id stays out of the block');
+  assert.ok(!skillText().includes('is finalised. You can close this window now'), 'the session id stays out of the block');
 });
 
 test('#40: a usage-limit pause in an open window is not resumed by auto-resume; the master sends one resume line a pause', () => {
@@ -350,12 +350,106 @@ test('#44: each master ends with a git sync and a cleanup that deletes only what
   assert.match(part('skill', 'Authority'), /never touch a worker's branch or worktree; the \[cleanup\]\(references\/board\.md#cleanup\) at wrap-up, once every session has closed, is the one exception/);
 });
 
+test('#61: a fixed pool is set up once, prompts are sent into its windows, and a worker checks the pointer against the board', () => {
+  assertRoute(read(`${root}/SKILL.md`), 'references/pool.md');
+  all(part('pool', 'Setting it up'), [/Recommend as many windows as the \[session limit\]\(planning\.md#session-limit\)/,
+    /Never ask the operator to name one/,
+    /Ask once for the operator's standing approval that a starter prompt you send into a pool window binds there as if the operator pasted it\. Record the operator's words, source and time under `## Policy`, with a decision id\. Without it there is no pool/,
+    /Create `pool\/cleared\/` in the epic directory, record this window's own key under `## Policy`/]);
+  const table = section(read(ref('pool')), 'The pool table');
+  assert.deepEqual([...table.matchAll(/^\| (Window|Address|Model|Key|State|Last session) \|/gm)].map((m) => m[1]),
+    ['Window', 'Address', 'Model', 'Key', 'State', 'Last session']);
+  assert.match(prose(table), /`free`, `busy S<n>` or `awaiting clear`/);
+  const sending = section(read(ref('pool')), 'Sending a prompt');
+  assert.ok(sending.includes('If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.'), 'the fixed guard');
+  all(prose(sending), [/Regenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
+    /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/]);
+  all(part('worker', 'Check in'), [/A prompt the master sent into this window applies as if the operator pasted it only when/,
+    /the file lies under `\.afk\/epics\/<epic-id>\/prompts\/` in this repository's main working tree/,
+    /that board is `active`, names the sender as its `master`, records under `## Policy` the standing approval the message cites, and lists this window under `## Pool`/,
+    /Otherwise apply nothing and tell the master what failed/,
+    /A window that holds an earlier session, finished or not, never starts a second one: reply `holding <S#>` to the master/,
+    /in a pool window its key, as `node "<plugin-root>\/skills\/afk-master\/pool\.mjs" key` prints it/]);
+  assert.match(part('worker', 'Authority'), /A prompt the master sent into a pool window counts as pasted only as \[check in\]\(#check-in\) says/);
+  assert.match(part('skill', 'Authority'), /In a \[pool\]\(references\/pool\.md\), a prompt you send into a window binds there only under the operator's standing approval recorded on the board/);
+  assert.match(part('sessions', 'Starter prompt'), /In a \[pool\]\(pool\.md\), record it and send it into a window as \[sending a prompt\]\(pool\.md#sending-a-prompt\) says, instead of offering and posting it/);
+  all(part('pool', 'Placing work'), [/the model is the routing key/, /A row goes only to a window of its tier/,
+    /only when no window of its tier will free soon, as one decision/,
+    /Send into a window not yet cleared only when the operator asks/]);
+  assert.match(part('planning', 'Model labels'), /In a \[pool\]\(pool\.md#placing-work\), a window's model is fixed/);
+  const inPlace = section(read(ref('handover')), 'Handing over in place');
+  for (const field of ['/afk-master', 'Take over:', 'Why:', 'Merge word:']) assert.ok(inPlace.includes(field), `take-over prompt field ${field}`);
+  all(prose(inPlace), [/is replaced in its own window, so its address, which every worker's prompt names, does not change/,
+    /Stop the watcher and delete every scheduled job/, /`\/clear` this window, then paste the prompt above/,
+    /live workers keep reporting to this address without a choice in their windows/,
+    /The epic does not end: no cleanup and no close-window block/]);
+  assert.match(part('board', 'Taking over'), /A master \[handed over in place\]\(handover\.md#handing-over-in-place\) keeps the earlier master's address/);
+});
+
+test('#62: the master wakes on events, a recurring self-wake stops when nothing is left, and probes are capped', () => {
+  all(part('pool', 'Waking'), [/Wake on events: a worker's message, the operator, the watcher, or a one-shot wakeup/,
+    /A recurring self-wake runs only where no watcher can, and only while a session is live or a row waits for a window/,
+    /When neither holds, delete it and say once, in the next post, that waking stopped and what restarts it: a cleared window, the operator's word or a worker's message/]);
+  all(part('pool', 'Without markers'), [/A window gets at most two probes a wait: the first when its close-window block shows, the second about an hour later/,
+    /mark it `awaiting clear \(probes stopped\)`/,
+    /probe it once more only at the end of a quiet stretch — a usage-limit pause, a long silence — or when the operator writes in this window, until it starts/,
+    /The operator's word, or a probe the operator asks for, restarts the count/]);
+  assert.match(part('skill', 'Quiet transcript'), /The pool's watcher is one background command that wakes you, not a loop in this transcript/);
+});
+
+test('#63: a window waiting for /clear is a ready-to-clear row, and the operator\'s acts sit in one fenced block', () => {
+  const status = prose(section(read(ref('board')), 'Status'));
+  assert.match(status, /`ready to clear` \| Not started; its prompt is saved for a pool window that still holds a finished session\. \| The window and its model/);
+  assert.match(status, /is `blocked`, `ready` or `ready to clear`, never blank/);
+  const posting = part('board', 'Posting the board');
+  all(posting, [/and every `ready to clear` row/,
+    /for a `ready to clear` row, the window and its model/,
+    /The operator's acts in a worker's window — a `\/clear`, a `\/model` you asked for — never sit in prose or in the operator's section/,
+    /When that set changed since the last post, end the post with one fenced block holding only those acts, one a line/,
+    /While the set is unchanged, the `ready to clear` rows carry it and the block is not shown again/]);
+  assert.ok(section(read(ref('board')), 'Posting the board').includes('```text\n/clear <window> (keep <model>)\n```'), 'the acts block form');
+  assert.match(part('board', 'Needs operator'), /Never a window to clear or a model to set: those are the operator's acts/);
+  assert.match(part('acceptance', 'Outcome'), /In a \[pool\]\(pool\.md#placing-work\), set its window `awaiting clear` and choose its next row instead of that line: the `\/clear` joins the operator's acts once, and the row's `ready to clear` status carries it after/);
+  assert.match(part('worker', 'Asking the operator here'), /otherwise ask in text with the same three options, set in one fenced block/);
+});
+
+test('#64: the clear hook drops a marker and the watcher wakes the master', () => {
+  const cleared = section(read(ref('pool')), 'A cleared window');
+  assert.ok(cleared.includes('node "<plugin-root>/skills/afk-master/pool.mjs" watch <epic directory>'), 'the watcher command');
+  all(prose(cleared), [/The plugin's clear hook writes a marker in `pool\/cleared\/` when a window in this repository is cleared, naming that window's key where the host shows one/,
+    /It exits, waking you, when a marker appears, when the pool directory is gone, or after twelve hours/,
+    /A pool window's key → that window is `free`/, /No key → send each `awaiting clear` window that holds a `ready to clear` row its prompt/,
+    /Delete each marker once the board records what it did, an unreadable one included, before arming the watcher again: a marker left in place wakes you again at once/,
+    /The operator's word that a window is cleared counts as its marker/]);
+  assert.match(prose(read('AGENTS.md')), /A second SessionStart hook, on `clear` only, drops a marker in each active epic that keeps a window pool/);
+});
+
+test('#65: a board is archived at each release or past about 100 KB, and its lists reset', () => {
+  all(part('board', 'Archiving the board'), [/Archive it right after the operator cuts a release of the host project, or sooner once `board\.md` passes about 100 KB/,
+    /to `archive\/board-<YYYY-MM-DD>\.md` in the epic directory/, /Never delete any of it/,
+    /D and S numbers never restart/, /a reference to an archived decision names the archive file/,
+    /say in one line that the lists were reset and where the archive file is/]);
+  assert.match(part('board', 'Cleanup'), /A continuous master also runs it at each \[archive\]\(#archiving-the-board\), for what no live session uses/);
+  assert.ok(section(read(ref('handover')), 'The handover prompt').includes('History: <absolute path of this epic\'s board, and of each archive file>'), 'the history line names the archives');
+  assert.ok(section(read(ref('handover')), 'The handover prompt').includes('Pool: <each window with its address, model, key and state; or none>'), 'the pool travels');
+});
+
+test('a pool master is continuous: no size cap, a reload after each compaction, a handover in place', () => {
+  all(part('pool', 'A continuous master'), [/the size and compaction steps of \[intake\]\(planning\.md#intake\) do not apply/,
+    /After each compaction, record it under `## Policy` with its time, reload the board, the saved prompts and the markers, and read the peer listing once to reconcile the pool before acting/,
+    /Hand over in place when a reload leaves a gap the board cannot close, or when the operator asks/,
+    /queued without a second confirmation/, /A `next` follow-up joins the queue only on the operator's word/]);
+  assert.match(part('planning', 'Intake'), /Offer a pool where the host has cross-session messages/);
+  assert.match(part('board', 'Posting the board'), /A pool master's size line is `Pool <busy> of <N> busy · <k> queued`/);
+  assert.match(part('board', 'Ending the epic'), /A \[continuous\]\(pool\.md#a-continuous-master\) master ends only at the operator's wrap-up/);
+});
+
 test('R1: an unstarted item always shows whether it is blocked or has no session', () => {
   const board = read(ref('board'));
   assert.deepEqual(tableKeys(section(board, 'Status')), STATUSES);
   all(prose(section(board, 'Status')), [/`blocked` \| Not started; waits on another item or on the session limit\. \| The blocking item and its session, or the limit/,
     /`ready` \| Not started; its prompt is saved and no session has checked in\. \| That a session must be opened/,
-    /is `blocked` or `ready`, never blank/]);
+    /is `blocked`, `ready` or `ready to clear`, never blank/]);
   assert.match(part('planning', 'Intake'), /day or the whole cycle/);
   assert.deepEqual(tableKeys(section(board, 'File shape')), [...BOARD_FIELDS, ...BOARD_SECTIONS]);
 });

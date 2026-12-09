@@ -113,6 +113,9 @@ A session that holds several items is told it may close only once every item
 it holds is accepted, or held at a checkpoint the operator chose. When it
 shows its close-window block, tell the operator in plain text, naming that
 window by session id and address: `S<n>'s window (<address>) can be closed.`
+In a [pool](pool.md#placing-work), set its window `awaiting clear` and choose
+its next row instead of that line: the `/clear` joins the operator's acts
+once, and the row's `ready to clear` status carries it after.
 Never show the bare block for it: in your window it reads as an instruction to
 close yours, and your window shows the block only at
 [wrap-up](board.md#ending-the-epic), never while a worker session is live, a

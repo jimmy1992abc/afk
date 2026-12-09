@@ -45,7 +45,13 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    [starter prompt](sessions.md#starter-prompt) carries them, the worker runs
    them before it reports or merges, and [acceptance](acceptance.md) runs them
    again; a gate nobody listed is a gate nobody ran.
-7. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
+7. **Offer a pool where the host has cross-session messages**: a fixed set of
+   worker windows, each kept on one model, that the operator clears and you
+   refill. Once the operator agrees, set it up as
+   [pool](pool.md#setting-it-up) says. A pool master is
+   [continuous](pool.md#a-continuous-master): the size and compaction steps
+   below do not bind it.
+8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
    A PBI is one `## Items` row with its own delivery; small items bundled into
    one change count as one, and a [`fold`](handover.md#triage) row counts with
    the session it joins. Reserve at least one PBI for held follow-ups: the
@@ -58,7 +64,7 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    or 8th joins only when the operator asks to add it to this master; at 8,
    decline any further item. Record the size and the drain slot under
    `## Policy`.
-8. **Stop at the first compaction.** Once this session has been compacted
+9. **Stop at the first compaction.** Once this session has been compacted
    after filling its context, it takes no new PBI, whatever the count. Items
    already in flight finish here. Record the compaction under `## Policy`.
 
@@ -121,6 +127,10 @@ Recommend each worker the host's standard context window, not its largest: the
 largest is for the master, and a worker spends fewer tokens on the standard
 one.
 
+In a [pool](pool.md#placing-work), a window's model is fixed, so a row's tier
+decides which window it waits for, and the plan names the windows of each
+tier.
+
 Use each host the operator named where the work suits it. A session whose host
 cannot message this one needs the operator to carry every message both ways,
 so give it self-contained items and say so in the plan.
@@ -151,6 +161,9 @@ planning and again before offering any new session.
 4. **Take turns.** When the host is loaded, tell the live sessions to run
    their full suites one at a time, a window each, instead of together.
 
+A [pool](pool.md) is sized to this limit once, at its setup, and again when
+the operator changes it: its windows are the places live sessions take.
+
 ## Confirming the plan
 
 Present one table — session id, subject, items, model and reason, and whether
@@ -162,5 +175,8 @@ and models are spent. After confirmation,
 check the other boards again as at intake, write the [board](board.md), and
 record the [starter prompts](sessions.md#starter-prompt) of every session that
 can start and offer them.
+
+In a pool, the table also names the window each starting session goes to and
+the order in which the rest are queued.
 
 An item added later is planned by these same rules before it gets a session.

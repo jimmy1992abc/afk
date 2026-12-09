@@ -58,6 +58,11 @@ satellite skill directly, which runs no driver, still shows a stale install.
 The hook caches the answer in `.afk/update-check.json` (at most one check a
 day) and is silenced by `AFK_UPDATE_CHECK=off`.
 
+A second SessionStart hook, on `clear` only, drops a marker in each active epic
+that keeps a window pool (`epics/<epic-id>/pool/cleared/`), so its master learns
+that a worker window was cleared. It prints nothing and does nothing in a
+repository without such a pool.
+
 ## Local checks (mirror CI)
 
 ```bash

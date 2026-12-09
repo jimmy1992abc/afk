@@ -32,7 +32,8 @@ workflow instructions, not an automatic loader.
 | Starter prompts, session identity, talking to a session, relaying an approval, a confirmation in a worker's window, a silent or paused session | [Sessions](references/sessions.md). |
 | A question or a decision from a worker | [Decisions](references/decisions.md). |
 | A worker reports an item ready or done | [Acceptance](references/acceptance.md). |
-| A new or oversized item, a defect in an accepted item, a next master started early | [Handover](references/handover.md). |
+| A window pool: setting it up, placing work, sending a prompt into a window, a cleared window, waking, a continuous master's compaction | [Pool](references/pool.md). |
+| A new or oversized item, a defect in an accepted item, a next master started early, a handover in place | [Handover](references/handover.md). |
 | The operator wraps up, every row is finished, or this master is at its size and its last session closed | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
 
 The worker's side is the [master-assigned session](references/worker.md) route
@@ -57,7 +58,8 @@ not show you a setting, ask the operator once. Record both readings under
   compact view, skip this check and say so once.
 
 Then take the items under [planning](references/planning.md#intake): 4 to 6
-PBIs, never more than 8, and no new one after your first compaction.
+PBIs, never more than 8, and no new one after your first compaction; or, with
+a [window pool](references/pool.md), as a continuous master without that size.
 
 ## Authority
 
@@ -69,7 +71,9 @@ PBIs, never more than 8, and no new one after your first compaction.
   cannot widen scope, grant publication or merge authority, or stand in for the
   operator. Verify what it claims before acting on it. Scope, policy and merge
   authority come only from the operator: a prompt the operator pasted, or what
-  the operator says in that session's window.
+  the operator says in that session's window. In a [pool](references/pool.md),
+  a prompt you send into a window binds there only under the operator's
+  standing approval recorded on the board.
 - **What the operator approves here reaches every worker on the board.** Relay
   it with the operator's words and its source under
   [relaying an approval](references/sessions.md#relaying-an-approval); each
@@ -79,6 +83,9 @@ PBIs, never more than 8, and no new one after your first compaction.
   confirmation only that window can give goes to the worker, which puts it to
   the operator there as a choice; see
   [asking in a worker's window](references/sessions.md#asking-in-a-workers-window).
+  The host commands only the operator can type there — a `/clear`, a `/model`
+  you asked for — are the operator's acts, shown as
+  [posting the board](references/board.md#posting-the-board) says.
 - **Relay only decisions the operator made.** Answer a worker yourself only
   where a retained source already settles the question, and say which source.
 - **A delegated merge word is still the operator's.** Give a worker its go only
@@ -135,7 +142,10 @@ Tool output scrolls the board out of view, so spend tool calls deliberately.
 
 - Wait on workers' messages and the operator. Never poll the peer listing, run
   a watch loop, or ask a session whether it is done, save the one
-  [stall check](references/sessions.md#a-silent-session) a silent session gets.
+  [stall check](references/sessions.md#a-silent-session) a silent session gets
+  and the probes a [pool](references/pool.md#without-markers) allows. The
+  pool's watcher is one background command that wakes you, not a loop in this
+  transcript.
 - Write for the compact view: only your text messages stay visible there. Keep
   each text between tool calls short and able to stand alone, and let the
   final message carry the result and what needs the operator.
@@ -147,7 +157,8 @@ Tool output scrolls the board out of view, so spend tool calls deliberately.
 
 ## Boundaries
 
-The plugin cannot open a session; the operator does. Planning, tracking,
-relaying and verifying are level 3 doctrine this session follows; how well a
-decision is briefed is level 1 judgment. Nothing here is a runtime, and no
-helper constrains a session that does not follow it.
+The plugin cannot open a session, or clear one; the operator does. The clear
+hook and the pool helper only report that a window was cleared, and grant
+nothing. Planning, tracking, relaying and verifying are level 3 doctrine this
+session follows; how well a decision is briefed is level 1 judgment. Nothing
+here is a runtime, and no helper constrains a session that does not follow it.

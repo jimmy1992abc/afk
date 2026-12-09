@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.4.0
+
+- **Master session, a fixed window pool:** keep a set of worker windows on fixed models and never close them. When a session is accepted, type `/clear` in its window; a new clear hook tells the master, which sends that window its next item. You paste nothing, and everything else happens in the master's window. The master keeps going across compactions, archives its board at each release, and hands over in its own window, so every address stays the same. See the [operator guide](docs/master-session.md#a-window-pool) and the [release notes](docs/releases/1.4.0.md).
+
 ## What's new in 1.3.6
 
 - **Gate and master fixes:** `--uncommitted` keeps the gate's own index copy out of the review, refuses an index that is not a regular file, and refuses a staged deletion recreated on disk. A master checks landing dependencies before folding a follow-up, and a standing merge word travels on the handover prompt's `Merge word` line alone. See the [release notes](docs/releases/1.3.6.md).
@@ -412,6 +416,8 @@ The consuming repository may contain a local, gitignored `.afk/` directory:
     <epic-id>/
       board.md
       prompts/
+      pool/cleared/
+      archive/
 ```
 
 Each run owns one `runs/<run-id>/` directory — its ledger and its final reports
