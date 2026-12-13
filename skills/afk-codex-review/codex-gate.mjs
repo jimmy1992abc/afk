@@ -27,7 +27,7 @@
 //
 // Lean context: overrides config per run via `-c` (the operator's interactive
 // Codex config is untouched):
-//   - model=gpt-6.1-sol         (pinned reviewer, never the session model)
+//   - model=gpt-6.3-astra       (pinned reviewer, never the session model)
 //   - model_reasoning_effort=high
 //   - project_doc_max_bytes=0  (skip the project doc chain)
 // Override via CODEX_REVIEW_MODEL / CODEX_REVIEW_REASONING /

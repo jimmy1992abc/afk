@@ -5,14 +5,15 @@ AFK reports provider usage where available; it does not calculate an invoice.
 
 ## Current selections
 
-Plugin defaults below reflect 1.3.6. Provider and pricing notes retain the
+Plugin defaults below reflect 1.4.1. Provider and pricing notes retain the
 2026-09-10 source check, except the Claude lineup and rates, refreshed on
-2026-12-01; the Gemini row was checked on 2026-11-15.
+2026-12-01, the GPT-6.3 Astra and GPT-6.1 Sol rows, added on 2026-12-13, and
+the Gemini row, checked on 2026-11-15.
 
 | Role | Selection | Release decision |
 | --- | --- | --- |
-| Codex review | `gpt-6.1-sol`, high effort | Fixed default; `astra`, `sol`, `terra`, and `luna` are explicit AFK shortcuts |
-| Claude review | `claude-opus-5-5`, high effort | Fixed default; `fable` retains `claude-fable-5-1` |
+| Codex review | `gpt-6.3-astra`, high effort | Fixed default; `astra` and `sol` (`gpt-6.1-sol`) are explicit AFK shortcuts |
+| Claude review | `claude-opus-5-5`, high effort | Fixed default; `fable`, `sonnet` and `haiku` select Fable 5.2, Sonnet 5.5 and Haiku 5.5 |
 | GLM review | `glm-5.3` | Updated from GLM-5.1 |
 | DeepSeek review/relay | `deepseek-flash` | Default; explicit `deepseek-v4-pro` remains supported |
 | MiMo review/relay | `mimo-v2.5-pro` | Retained |
@@ -20,9 +21,10 @@ Plugin defaults below reflect 1.3.6. Provider and pricing notes retain the
 | Kimi review | Installed CLI selection | Preserve account/CLI selection; no invented API model default |
 | Kimi/OpenAI API relay | Explicit model configuration | Preserve the endpoint-specific choice |
 
-OpenAI lists GPT-6 Astra and the GPT-5.6 family for Codex. Sol remains a
-supported default; Astra is an explicit option for demanding reviews, with no
-quality-improvement claim for this plugin without task-level evaluations.
+GPT-6.3 Astra is the Codex default; Sol 6.1 is an explicit option. The Codex
+gate runs on the CLI's own sign-in, so the choice does not depend on API token
+allowances. No quality-improvement claim is made for this plugin without
+task-level evaluations.
 [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model),
 [Codex models](https://learn.chatgpt.com/docs/models).
 
@@ -49,16 +51,18 @@ USD per million tokens, except the separately labeled CNY table. OpenAI rows
 use Standard short-context rates. Cache writes, long context, Fast/Batch/Flex
 processing, regional processing, tools, and taxes may change the total.
 
-| Model | Uncached input | Cached input | Output |
-| --- | ---: | ---: | ---: |
-| GPT-6 Astra | $10.00 | $1.00 | $50.00 |
-| GPT-5.6 Sol | $4.00 | $0.40 | $20.00 |
-| GPT-5.6 Terra | $2.00 | $0.20 | $12.00 |
-| GPT-5.6 Luna | $0.20 | $0.02 | $1.20 |
+| Model | Uncached input | Cached input | Cache write | Output |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | $8.00 | $0.40 | $10.00 | $40.00 |
+| GPT-6.1 Sol | $2.00 | $0.10 | $2.50 | $10.00 |
+| GPT-6 Astra | $10.00 | $1.00 | $12.50 | $50.00 |
+| GPT-5.6 Sol | $4.00 | $0.40 | $5.00 | $20.00 |
+| GPT-5.6 Terra | $2.00 | $0.20 | $2.50 | $12.00 |
+| GPT-5.6 Luna | $0.20 | $0.02 | $0.25 | $1.20 |
 
-OpenAI Standard cache writes are respectively $12.50, $5.00, $2.50, and
-$0.25 per million tokens. Long-context input/cache-read/cache-write rates are
-twice the short-context rates; long-context output rates are $75, $30, $18,
+The cache-write column is OpenAI's Standard rate. For the four GPT-6 Astra and
+GPT-5.6 rows, long-context input/cache-read/cache-write rates are twice the
+short-context rates; their long-context output rates are $75, $30, $18,
 and $1.80 respectively. These are API rates, not a conversion from Codex
 subscription percentages. [OpenAI pricing](https://developers.openai.com/api/docs/pricing).
 

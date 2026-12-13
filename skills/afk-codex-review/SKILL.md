@@ -72,19 +72,19 @@ read-only on every OS. A missing or unreadable `--design` path fails loudly
 `AFK_REVIEW_TIMEOUT_MS` as the shared fallback. A timeout is a non-zero `ERROR`,
 never a partial verdict; it follows the role's transient retry rule.
 
-**The reviewer's model defaults to `gpt-6.1-sol`**, pinned independently of
+**The reviewer's model defaults to `gpt-6.3-astra`**, pinned independently of
 `~/.codex/config.toml`: an
 interactive session tuned for speed or cost would otherwise decide the gate's
 model, and a downgraded reviewer reads exactly like a thorough one.
 `CODEX_REVIEW_MODEL=<id>` pins an explicitly assigned model for the call,
-including `gpt-6-astra` when requested;
+including `gpt-6.1-sol` when requested;
 `CODEX_REVIEW_MODEL=inherit` restores inheritance — the escape hatch when the
 installed CLI is too old for the pinned id and rejects it outright. `--print-args`
 reports the resolved model without spending a call.
 
 Per-run `--model <alias-or-id>` and `--effort <level>` override their environment
-values independently. Model aliases `sol`, `terra`, `luna`, and `astra` resolve through
-`../../lib/gate/model-select.mjs`; the default is Sol 6.1 at high effort.
+values independently. Model aliases `astra` and `sol` resolve through
+`../../lib/gate/model-select.mjs`; the default is Astra 6.3 at high effort.
 Efforts are `low`, `medium`, `high`, `xhigh`, and `max`; legacy `minimal` is
 rejected for GPT-5.6 and GPT-6. Explicit Codex `-c model=...` and
 `-c model_reasoning_effort=...` retain last-wins precedence, with the effective
