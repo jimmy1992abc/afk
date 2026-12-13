@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.4.1
+
+- **Codex review on GPT-6.3 Astra:** the Codex reviewer defaults to `gpt-6.3-astra`; `sol` still selects `gpt-6.1-sol`, and the `terra` and `luna` shortcuts are removed. The Claude `fable`, `sonnet` and `haiku` shortcuts move to the current models. See the [release notes](docs/releases/1.4.1.md).
+
 ## What's new in 1.4.0
 
 - **Master session, a fixed window pool:** keep a set of worker windows on fixed models and never close them. When a session is accepted, type `/clear` in its window; a new clear hook tells the master, which sends that window its next item. You paste nothing, and everything else happens in the master's window. The master keeps going across compactions, archives its board at each release, and hands over in its own window, so every address stays the same. See the [operator guide](docs/master-session.md#a-window-pool) and the [release notes](docs/releases/1.4.0.md).
@@ -56,7 +60,7 @@ names no master is unchanged.
 
 ## What's new in 1.2.0
 
-- **Review defaults:** Codex uses `gpt-6.1-sol` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
+- **Review defaults:** Codex uses `gpt-6.3-astra` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
 - **Safer review boundaries:** quoted credential redaction, redirect refusal, trusted Windows executable lookup, repository-wide untracked inputs, and exact Claude minor-version verification.
 - **Reliable continuation:** deliberate yield markers support session takeover; direction results retain dispatch observations and can be finalized after a runtime upgrade without another request.
 - **Current review decisions:** contributor authorization evaluates each reviewer's latest decisive state across all pages. Owner review still controls merge.
@@ -192,7 +196,7 @@ agent, but its read-only behaviour is likewise not enforced by construction.
 
 | Role | Default model | Runs via | Credential | Timeout |
 |------|---------------|----------|------------|---------|
-| `codex` | `gpt-6.1-sol` | Codex CLI | the CLI's own auth | 15 min |
+| `codex` | `gpt-6.3-astra` | Codex CLI | the CLI's own auth | 15 min |
 | `claude` | `claude-opus-5-5` | Claude Code CLI (`Read,Grep,Glob` only) | the CLI's own auth | 15 min |
 | `kimi` | CLI-selected | Kimi Code CLI or Kimi CLI | the CLI's own auth | 45 min |
 | `glm` | `glm-5.3` | Z.ai REST API (OpenAI protocol by default) | `ZAI_API_KEY` or `GLM_API_KEY` | 15 min |
@@ -215,10 +219,10 @@ headless argument group from `--help` and constrains legacy Windows console
 encoding only when the probe says it is needed, so the same gate works across
 the current npm and Python CLI families.
 
-The Codex reviewer defaults to `gpt-6.1-sol` at `high` effort independently of
+The Codex reviewer defaults to `gpt-6.3-astra` at `high` effort independently of
 the interactive session model. The Claude reviewer defaults to `claude-opus-5-5`
-at `high` effort. The `sol` and `opus` aliases select these respective model IDs.
-`CODEX_REVIEW_MODEL=gpt-6-astra` selects Astra for an explicitly assigned review; `--print-args` shows the resolved choice before a paid call.
+at `high` effort. The `astra` and `opus` aliases select these respective model IDs.
+`CODEX_REVIEW_MODEL=gpt-6.1-sol` selects Sol for an explicitly assigned review; `--print-args` shows the resolved choice before a paid call.
 
 Kimi gets longer because it drives git itself rather than receiving a
 pre-injected diff. CLI availability and authentication probes are capped at 30

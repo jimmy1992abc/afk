@@ -397,9 +397,9 @@ test('explicit Claude aliases and effort override environment and retain pinned 
   });
   assert.equal(result.status, 0, result.stdout);
   const out = JSON.parse(result.stdout);
-  assert.equal(out.model, 'claude-fable-5-1');
+  assert.equal(out.model, 'claude-fable-5-2');
   assert.equal(out.effort, 'high');
-  assert.equal(out.args[out.args.indexOf('--model') + 1], 'claude-fable-5-1');
+  assert.equal(out.args[out.args.indexOf('--model') + 1], 'claude-fable-5-2');
 });
 
 test('an alias model is refused before any call is spent', () => {
