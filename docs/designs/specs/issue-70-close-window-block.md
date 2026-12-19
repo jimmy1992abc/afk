@@ -38,7 +38,9 @@ Acceptance criteria:
      anything may follow. A master's operator acts (`/clear <window>`) are
      not close-window text. Two drift shapes also count: close-window text
      on the same line after the closing line, and the closing line as the
-     first line of a fenced block that ends the message;
+     first line of a fenced block that ends the message and whose other
+     lines are close-window text; that last shape is read first, since it
+     comes after any prose line;
    - passes a closing message whose closing line stands alone on the last
      non-blank line before the block, with only whitespace after the block;
    - otherwise exits 2 with a reason giving both ways out, with "final" in
@@ -102,9 +104,12 @@ line names its epic directory. Session numbers can restart in a new epic, so
 a worker's line counts only against an `active` epic: a worker closes before
 its master's wrap-up, and a live session never moves epics. The master's own
 line needs only its board, because the master sets `complete` in the same
-write as its final post. Fences follow CommonMark (backticks or tildes, a
-closing fence of the same character at least as long, at most three spaces
-of indent), so nested and tilde fences and indented code stay quoted. One
+write as its final post. Fences follow CommonMark (backticks or tildes,
+opened at the top level or on a list item, closed by the same character at
+least as long, indented at most three spaces past the column the fence
+opened in), so nested, tilde and list fences and indented code stay quoted.
+The block compares verbatim; only whitespace after its closing fence is
+allowed. Close-window wording matches whole words. One
 pair of emphasis markers around the line is tolerated, since a bolded closing
 line is still one.
 
@@ -116,7 +121,7 @@ drifts: a missing fence, a reworded sentence (in a fence or not, if it
 keeps the sentence's own wording), text after the block, and no block at
 all. The two shapes earlier drift took also count: close-window text on the
 same line after the closing line, and the closing line inside the fence that
-ends the message. A master's operator acts name `/clear` too, so only the
+ends the message, under the same rule for the fence's other lines. A master's operator acts name `/clear` too, so only the
 sentence's own wording counts, never a bare `/clear`. A closing-shaped line
 that ends a status message is still asked about, with the way out below.
 
