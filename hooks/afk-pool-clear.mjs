@@ -9,9 +9,6 @@
 // A fault leaves one bounded stderr line; a missing marker only falls back to
 // the master's probes. No-op outside a repository with an active pool.
 
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-
 async function readStdin() {
   let raw = '';
   for await (const chunk of process.stdin) raw += chunk;
@@ -20,9 +17,7 @@ async function readStdin() {
 
 async function main() {
   // A partially upgraded install must not crash the host before the catch runs.
-  const [{ mainWorktree }, { activePoolDirs, windowKey, writeClearMarker }] = await Promise.all([
-    import('../lib/gate/git.mjs'), import('../lib/pool.mjs'),
-  ]);
+  const { activePoolDirs, hookAfkDir, windowKey, writeClearMarker } = await import('../lib/pool.mjs');
   let data;
   try {
     data = JSON.parse(await readStdin()) || {};
@@ -31,19 +26,8 @@ async function main() {
   }
   if (data.source !== 'clear') return;
 
-  // The first candidate inside an afk repository decides, so a clear is never
-  // credited to another repository's pool; a later one only stands in for a
-  // worktree its housekeeping already removed.
-  const candidates = [data.cwd, process.env.CLAUDE_PROJECT_DIR, process.cwd()]
-    .filter((value, index, all) => typeof value === 'string' && value && all.indexOf(value) === index);
-  let pools = [];
-  for (const cwd of candidates) {
-    if (!existsSync(cwd)) continue;
-    const afkDir = join(mainWorktree({ cwd }) || cwd, '.afk');
-    if (!existsSync(afkDir)) continue;
-    pools = activePoolDirs(afkDir);
-    break;
-  }
+  const afkDir = hookAfkDir(data.cwd);
+  const pools = afkDir ? activePoolDirs(afkDir) : [];
 
   const now = new Date();
   const window = windowKey();

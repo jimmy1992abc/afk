@@ -3,13 +3,15 @@
 //   key                 this window's key, read the way the clear hook reads it
 //   list  <epic-dir>    the clear markers waiting in that epic's pool
 //   watch <epic-dir>    block until a marker arrives, the pool closes or the watch expires
+//   close-block         the close-window block, so a window never writes it from memory
 // Every exit prints one distinct line per outcome; a bad call exits 2.
 
 import { join } from 'node:path';
 
+import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
 import { POOL_DIR, listClearMarkers, windowKey } from '../../lib/pool.mjs';
 
-const USAGE = 'usage: pool.mjs key | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]';
+const USAGE = 'usage: pool.mjs key | close-block | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]';
 const DEFAULT_INTERVAL_MS = 2000;
 const DEFAULT_MAX_MINUTES = 720;
 
@@ -51,6 +53,9 @@ async function watch(pool, { interval, maxMinutes }) {
 const [command, epicDir, ...rest] = process.argv.slice(2);
 if (command === 'key') {
   process.stdout.write(`${windowKey() || 'none'}\n`);
+} else if (command === 'close-block') {
+  if (epicDir !== undefined || rest.length) usage('close-block takes no arguments');
+  process.stdout.write(`${CLOSE_BLOCK}\n`);
 } else if (command === 'list' || command === 'watch') {
   if (!epicDir) usage(`${command} needs the epic directory`);
   const pool = join(epicDir, POOL_DIR);
