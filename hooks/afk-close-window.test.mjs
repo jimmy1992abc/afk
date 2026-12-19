@@ -143,6 +143,15 @@ test('a turn the host already continued is not asked again', () => {
   }
 });
 
+test('a status line followed by an operator act whose window name carries the wording passes silently', () => {
+  const root = afkRepo();
+  try {
+    assertSilentPass(runHook(stop(root, `${LINE}\n\n${fence('/clear Close this window (keep Opus)')}`)));
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('a host that sends no boolean stop_hook_active is never asked, so it cannot loop', () => {
   const root = afkRepo();
   try {
