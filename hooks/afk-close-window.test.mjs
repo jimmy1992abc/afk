@@ -171,10 +171,12 @@ test('a message without a confirmed closing line at its end passes silently', ()
 test('a master\'s closing line with a non-ASCII epic id is confirmed by its board', () => {
   const root = afkRepo();
   try {
-    epic(root, '2026-10-03-調整');
-    const line = '2026-10-03-調整: this master is finished.';
-    assertAsked(runHook(stop(root, `Board.\n\n${line}`)), line);
-    assertSilentPass(runHook(stop(root, `Board.\n\n${line}\n\n${CLOSE_BLOCK}`)));
+    for (const id of ['2026-10-03-調整', '2026-10-03-हिन्दी', '2026-10-03 two words']) {
+      epic(root, id);
+      const line = `${id}: this master is finished.`;
+      assertAsked(runHook(stop(root, `Board.\n\n${line}`)), line, id);
+      assertSilentPass(runHook(stop(root, `Board.\n\n${line}\n\n${CLOSE_BLOCK}`)), id);
+    }
   } finally {
     cleanup(root);
   }
