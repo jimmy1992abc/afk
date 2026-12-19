@@ -40,8 +40,10 @@ async function main() {
   if (!afkDir) return skip('a closing-shaped line, but no .afk/ found from the session\'s directories');
   if (!closingIdKnown(afkDir, closing)) return 0;
   if (endsWithClose(text, closing)) return 0;
-  // Asking again on a turn the host already continued could loop.
+  // Asking again on a turn the host already continued could loop, and without
+  // the flag a continued turn looks like a first stop.
   if (data.stop_hook_active === true) return skip('the closing message still lacks the close-window block; asked once already');
+  if (data.stop_hook_active !== false) return skip('the host sent no boolean stop_hook_active');
 
   process.stderr.write(closeReason(closing));
   return 2;

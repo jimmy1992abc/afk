@@ -31,8 +31,8 @@ Acceptance criteria:
      the message, and the repository's `.afk/` confirms the id: an `active`
      epic holds `prompts/S<n>.md`, or `epics/<epic-id>/board.md` exists. The
      line is a prose line outside code fences, indented at most three spaces,
-     up to three emphasis markers around it, closed in mirror order,
-     allowed. At the end means
+     up to three emphasis markers around it, closed in mirror order right
+     after it or at the end of the line, allowed. At the end means
      everything after it is close-window text — blank lines, stray fence
      lines, and prose lines or fenced blocks
      that carry the sentence's own wording (`close this window`, `close the
@@ -52,7 +52,9 @@ Acceptance criteria:
      final message ends with the closing line and the block, quoted; any
      other message is written again without the closing line. On a
      turn the host already continued for a Stop hook (`stop_hook_active`) it
-     asks no second time and leaves one `SKIPPED` line;
+     asks no second time and leaves one `SKIPPED` line; it asks only when
+     that flag is `false`, and any other value passes with one `SKIPPED`
+     line;
    - leaves every other message alone: exit 0, no output, including an
      empty `last_assistant_message`;
    - never writes stdout; malformed input, a `last_assistant_message` that
@@ -119,8 +121,9 @@ line it counts as blank, so a close missing one of its fences is still asked
 about. A closing line indented as code is not one.
 The block compares verbatim; only whitespace after its closing fence is
 allowed. Close-window wording matches whole words. Up to
-three emphasis markers around the line, closed in mirror order, are
-tolerated, since a bold or italic closing line is still one.
+three emphasis markers around the line, closed in mirror order right after
+it or at the end of the line around a same-line drift, are tolerated, since a
+bold or italic closing line is still one.
 
 **Only a closing line at the end counts.** A closing message ends with its
 closing line and the close; a status line of the same shape is followed by
@@ -143,7 +146,8 @@ the block; a session whose directory lies in another repository with its own
 `.afk/`, which decides first; a closing line written as a heading, list
 item or quote; a fence left open earlier, which the next matching fence line
 closes, swallowing the closing line as a renderer does; a fence-like line
-inside an indented code block, read as a fence line. **Accepted trade:** a
+inside an indented code block, read as a fence line; emphasis inside the
+line, around the id or the subject only. **Accepted trade:** a
 message that ends by quoting a whole close, or a closing line alone, in a
 fence is asked about, as a master quoting a worker's closing line would be.
 
@@ -162,7 +166,10 @@ the window keeps failing. A second failure passes with a `SKIPPED` line,
 which the host keeps in the transcript's hook record, not in the window. The
 host sets `stop_hook_active` for any plugin's Stop hook, so a turn another
 hook continued is not asked either: a known miss, kept over a transcript
-search for this hook's own earlier reason.
+search for this hook's own earlier reason. Without a boolean flag a
+continued turn looks like a first stop, so the hook asks only when the flag
+is `false`; any other value passes with a `SKIPPED` line, the same fail-open
+rule as for a message it cannot read.
 
 **Reading the message.** The host's `last_assistant_message` is the final
 text block, the part shown last; an empty string is a turn that ended
