@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CLOSE_BLOCK } from '../lib/close-window.mjs';
+import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -287,6 +287,7 @@ test('#70: both closings take the block from the helper, and a Stop hook checks 
     assert.ok(text.includes(`Take the block from ${helper} and copy its output verbatim; never write it from memory`), `${name}: the helper`);
     assert.match(text, /The plugin's Stop hook asks once for the end again when a closing message does not end with the block, verbatim, with nothing after it/, `${name}: the hook`);
   }
+  assert.ok(read('docs/master-session.md').includes(`\`${CLOSE_SENTENCE}\``), 'the operator guide quotes the same sentence');
 });
 
 test('#40: a usage-limit pause in an open window is not resumed by auto-resume; the master sends one resume line a pause', () => {

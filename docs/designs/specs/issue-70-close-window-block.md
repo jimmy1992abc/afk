@@ -123,8 +123,10 @@ that ends a status message is still asked about, with the way out below.
 **Known misses, kept for no false block:** a worker's close after its epic was
 set `complete` (the master may close an epic once each session was told it
 can close); a turn whose last act is a tool call, which leaves the host's
-field empty; a reworded sentence without the sentence's own wording,
-followed by more text; other text between the closing line and the block. **Accepted trade:** a message that
+field empty; a closing line followed by a fence or text without the
+sentence's own wording (a reworded or empty block), or by other text before
+the block; a session whose directory lies in another repository with its own
+`.afk/`, which decides first. **Accepted trade:** a message that
 ends by quoting a whole close in a fence is asked about.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report

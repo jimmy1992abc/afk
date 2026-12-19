@@ -118,6 +118,7 @@ test('each drift of a confirmed close is asked about', () => {
     const drifts = {
       'missing fence': `Summary.\n\n${LINE}\n\n${CLOSE_SENTENCE}`,
       'cut short': `Summary.\n\n${LINE}\n\n${fence('You can close this window now.')}`,
+      reworded: `${LINE}\n\n${fence('Type /clear to reuse this window.')}`,
       'text after the block': `${LINE}\n\n${CLOSE_BLOCK}\n\nThanks.`,
       'no block': `Summary.\n\n${LINE}`,
       'sentence on the closing line': `Summary.\n\n${LINE} ${CLOSE_SENTENCE}`,
@@ -147,6 +148,10 @@ test('a message without a confirmed closing line at its end passes silently', ()
       empty: '',
       'no closing line': 'All checks are green; the PR is Ready.',
       'quoted in backticks': `The closing line is \`${LINE}\`, then the block:\n\n${CLOSE_BLOCK}`,
+      'quoted in a blockquote': `> ${LINE}\n\n${CLOSE_SENTENCE}`,
+      'in a list': `- ${LINE}\n\n${CLOSE_SENTENCE}`,
+      'indented code': `    ${LINE}\n\n${CLOSE_SENTENCE}`,
+      'quoted in a nested fence': `\`\`\`\`markdown\n${LINE}\n\n${CLOSE_BLOCK}\n\`\`\`\`\n\nThat is the shape to copy.`,
       'status line, then prose': `${LINE}\n\nNext, S8 starts on the follow-up.`,
       'status line, then operator acts': `${LINE}\n\n${fence('/clear S3-window (keep Opus)')}`,
       'unknown session': `S5 other is finalised.\n\n${CLOSE_SENTENCE}`,
