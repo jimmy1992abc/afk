@@ -38,8 +38,8 @@ Acceptance criteria:
      that carry the sentence's own wording (`close this window`, `close the
      window` or `/clear to reuse`) — until such a fenced block, after which
      anything may follow. A master's operator acts (`/clear <window>`) are
-     not close-window text: a line that starts with a slash command is an
-     act, whatever its arguments say. Two drift shapes also count:
+     not close-window text: a line, or same-line text after a closing line,
+     that starts with a slash command is an act, whatever its arguments say. Two drift shapes also count:
      close-window text on the same line after the closing line, and the
      closing line as the first line of a fenced block that ends the message
      and whose other lines are close-window text; that last shape is read first, since it
@@ -150,10 +150,12 @@ item or quote; a fence left open earlier, which the next matching fence line
 closes, swallowing the closing line as a renderer does; a fence-like line
 inside an indented code block, read as a fence line; emphasis inside the
 line, around the id or the subject only, or closed before the line's final
-period; a reworded block that starts with a slash command. **Accepted
-trade:** a message that ends by quoting a whole close, or a closing line
-alone, in a fence is asked about, as a master quoting a worker's closing line
-would be.
+period; a reworded block, or same-line text after the closing line, that
+starts with a slash command. **Accepted trades:** a message that ends by
+quoting a whole close, or a closing line alone, in a fence is asked about, as
+a master quoting a worker's closing line would be; a closing-shaped status
+line followed only by other uses of the sentence's wording, such as "do not
+close this window yet", is asked about.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report
 looks the same as a final one. So the reason never only demands the block:
@@ -215,6 +217,7 @@ there the hook checks nothing and says so.
 | A message without a closing line at its end is blocked | Closing shape outside fences, only close-window text after it, the id confirmed by an `active` epic; fixtures for prose, status lines, fenced, indented and backticked mentions. |
 | An interim report is pushed to show the block | The reason's second way out: write it again without the closing line. |
 | The window loops on the hook | One ask per stop; `stop_hook_active` ends it. |
+| `git` hangs past the hook's 10 s timeout | The host cancels the hook, as for the plugin's other hooks, which share that timeout and lookup; no `SKIPPED` line is left. |
 | Hook cost on every stop | `git` runs only on a closing shape. |
 | A host changes the input shape | A missing field passes with a reason; nothing blocks on input it cannot read. |
 

@@ -38,7 +38,13 @@ async function main() {
   if (!closing) return 0;
   const afkDir = hookAfkDir(data.cwd);
   if (!afkDir) return skip('a closing-shaped line, but no .afk/ found from the session\'s directories');
-  if (!closingIdKnown(afkDir, closing)) return 0;
+  let known;
+  try {
+    known = closingIdKnown(afkDir, closing);
+  } catch (error) {
+    return skip(`a closing-shaped line, but .afk/ could not be read (${error.code || error.name || 'unknown'})`);
+  }
+  if (!known) return 0;
   if (endsWithClose(text, closing)) return 0;
   // Asking again on a turn the host already continued could loop, and without
   // the flag a continued turn looks like a first stop.
