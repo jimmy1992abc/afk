@@ -123,6 +123,8 @@ test('each drift of a confirmed close is asked about', () => {
       'no block': `Summary.\n\n${LINE}`,
       'sentence on the closing line': `Summary.\n\n${LINE} ${CLOSE_SENTENCE}`,
       'closing line inside the final fence': `Summary.\n\n${fence(`${LINE}\n${CLOSE_SENTENCE}`)}`,
+      'an earlier status line, then the fenced close': `S5 other is finalised.\n\n${fence(`${LINE}\n${CLOSE_SENTENCE}`)}`,
+      'after a fence on a list item': `Summary:\n\n- \`\`\`sh\n  npm test\n  \`\`\`\n\n${LINE}`,
     };
     for (const [label, message] of Object.entries(drifts)) assertAsked(runHook(stop(root, message)), LINE, label);
     assertAsked(runHook(stop(root, `Board.\n\n2026-01-01-live: this master is finished.\n\n${CLOSE_SENTENCE}`)),
@@ -153,6 +155,8 @@ test('a message without a confirmed closing line at its end passes silently', ()
       'indented code': `    ${LINE}\n\n${CLOSE_SENTENCE}`,
       'quoted in a nested fence': `\`\`\`\`markdown\n${LINE}\n\n${CLOSE_BLOCK}\n\`\`\`\`\n\nThat is the shape to copy.`,
       'status line, then prose': `${LINE}\n\nNext, S8 starts on the follow-up.`,
+      'status line, then prose that is not close-window wording': `${LINE}\n\nNext, we close the windowing bug.`,
+      'fenced status log': `Log:\n\n${fence(`${LINE} Next, S8 starts on the follow-up.\nmore log`)}`,
       'status line, then operator acts': `${LINE}\n\n${fence('/clear S3-window (keep Opus)')}`,
       'unknown session': `S5 other is finalised.\n\n${CLOSE_SENTENCE}`,
       'session of a complete epic': `S4 old is finalised.\n\n${CLOSE_SENTENCE}`,
