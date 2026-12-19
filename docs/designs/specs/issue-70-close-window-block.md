@@ -31,8 +31,9 @@ Acceptance criteria:
      the message, and the repository's `.afk/` confirms the id: an `active`
      epic holds `prompts/S<n>.md`, or `epics/<epic-id>/board.md` exists. The
      line is a prose line outside code fences, indented at most three spaces,
-     one pair of emphasis markers allowed. At the end means everything after
-     it is close-window text — blank lines, and prose lines or fenced blocks
+     a matching run of up to three emphasis markers allowed. At the end means
+     everything after it is close-window text — blank lines, stray fence
+     lines, and prose lines or fenced blocks
      that carry the sentence's own wording (`close this window`, `close the
      window` or `/clear to reuse`) — until such a fenced block, after which
      anything may follow. A master's operator acts (`/clear <window>`) are
@@ -102,19 +103,22 @@ fences, so a line that starts with a backtick or lies in a fence is never a
 closing line. A shape alone could still match ordinary prose in an unrelated
 repository, so the id must also be known to that repository's `.afk/`: every
 worker session has a saved starter prompt `prompts/S<n>.md`, and the master's
-line names its epic directory, one path component that may be in the
-operator's own script. Session numbers can restart in a new epic, so
+line names its epic directory: any one path component, since epic ids have
+no grammar of their own, and the board lookup confirms it. Session numbers can restart in a new epic, so
 a worker's line counts only against an `active` epic: a worker closes before
 its master's wrap-up, and a live session never moves epics. The master's own
 line needs only its board, because the master sets `complete` in the same
-write as its final post. Fences follow CommonMark (backticks or tildes,
-opened at the top level or on a list item, closed by the same character at
-least as long, indented at most three spaces past the column its marker
-opened in), so nested, tilde and list fences and indented code stay quoted.
+write as its final post. Fences are read without tracking list items: a line
+of three or more backticks or tildes, at any indentation or after a list
+marker, opens one, and the next line of only the same character, at least as
+long, closes it, so nested, tilde and list fences stay quoted. A fence line
+with no closing fence after it is a stray and reads as prose; after a closing
+line it counts as blank, so a close missing one of its fences is still asked
+about. A closing line indented as code is not one.
 The block compares verbatim; only whitespace after its closing fence is
 allowed. Close-window wording matches whole words. One
-pair of emphasis markers around the line is tolerated, since a bolded closing
-line is still one.
+matching run of up to three emphasis markers around the line is tolerated,
+since a bold or italic closing line is still one.
 
 **Only a closing line at the end counts.** A closing message ends with its
 closing line and the close; a status line of the same shape is followed by
@@ -134,11 +138,11 @@ can close); a turn whose last act is a tool call, which leaves the host's
 field empty; a closing line followed by a fence or text without the
 sentence's own wording (a reworded or empty block), or by other text before
 the block; a session whose directory lies in another repository with its own
-`.afk/`, which decides first. **Accepted trades:** a message that
-ends by quoting a whole close in a fence is asked about; list items are not
-tracked, so a fence indented one to three spaces is read as a list item's
-continuation, and a fence line up to three spaces deeper than its opener
-closes it.
+`.afk/`, which decides first; a closing line written as a heading, list
+item or quote; a fence left open earlier, which the next matching fence line
+closes, swallowing the closing line as a renderer does; a fence-like line
+inside an indented code block, read as a fence line. **Accepted trade:** a
+message that ends by quoting a whole close in a fence is asked about.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report
 looks the same as a final one. So the reason never only demands the block:
@@ -203,8 +207,11 @@ there the hook checks nothing and says so.
 ## Test plan
 
 - `lib/close-window.test.mjs`: detection (each closing form, emphasis,
-  CommonMark fences, indentation, backticks, the two drift shapes, unknown
-  shapes), the end-shape check, the id confirmation.
+  fences at any indentation, stray fence lines, indentation, backticks, the
+  two drift shapes, unknown shapes, epic ids in any script), the end-shape
+  check, the id confirmation.
+- `lib/hook-input.test.mjs`: a character split across stdin chunks is
+  decoded whole.
 - `hooks/afk-close-window.test.mjs`: the real script on captured fixtures in a
   temporary git repository with an epic; exit code, stderr and stdout for every
   case in criterion 5; registration in `hooks.json`.
