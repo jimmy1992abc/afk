@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -193,6 +193,42 @@ test('a master\'s closing line with a non-ASCII epic id is confirmed by its boar
     }
   } finally {
     cleanup(root);
+  }
+});
+
+// Windows does not deny the owner read via chmod, and root ignores it.
+const cannotDenyRead = process.platform === 'win32' || (typeof process.getuid === 'function' && process.getuid() === 0);
+
+test('an unreadable .afk/ or epics/ passes with one SKIPPED line for both kinds', { skip: cannotDenyRead }, () => {
+  const root = afkRepo();
+  const master = '2026-01-01-live: this master is finished.';
+  try {
+    for (const dir of [join(root, '.afk', 'epics'), join(root, '.afk')]) {
+      chmodSync(dir, 0o000);
+      try {
+        assertSkipped(runHook(stop(root, `${LINE}\n\n${CLOSE_SENTENCE}`)), `${dir} session`);
+        assertSkipped(runHook(stop(root, `${master}\n\n${CLOSE_SENTENCE}`)), `${dir} master`);
+      } finally {
+        chmodSync(dir, 0o755);
+      }
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('a partially upgraded install, the hook without its lib, passes with one SKIPPED line', () => {
+  const root = afkRepo();
+  const plugin = mkdtempSync(join(tmpdir(), 'close-hook-alone-'));
+  try {
+    mkdirSync(join(plugin, 'hooks'));
+    const alone = join(plugin, 'hooks', 'afk-close-window.mjs');
+    copyFileSync(HOOK, alone);
+    const r = spawnSync(process.execPath, [alone], { input: JSON.stringify(stop(root, `${LINE}\n\n${CLOSE_SENTENCE}`)), encoding: 'utf8', cwd: OUTSIDE });
+    assertSkipped(r);
+    assert.match(r.stderr, /ERR_MODULE_NOT_FOUND/);
+  } finally {
+    cleanup(root, plugin);
   }
 });
 
