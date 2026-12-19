@@ -215,8 +215,11 @@ test('an unreadable .afk/ or epics/ passes with one SKIPPED line for both kinds'
     for (const dir of [join(root, '.afk', 'epics'), join(root, '.afk')]) {
       chmodSync(dir, 0o000);
       try {
-        assertSkipped(runHook(stop(root, `${LINE}\n\n${CLOSE_SENTENCE}`)), `${dir} session`);
-        assertSkipped(runHook(stop(root, `${master}\n\n${CLOSE_SENTENCE}`)), `${dir} master`);
+        for (const [kind, message] of [['session', `${LINE}\n\n${CLOSE_SENTENCE}`], ['master', `${master}\n\n${CLOSE_SENTENCE}`]]) {
+          const r = runHook(stop(root, message));
+          assertSkipped(r, `${dir} ${kind}`);
+          assert.match(r.stderr, /\.afk\/ could not be read \(EACCES\)/, `${dir} ${kind}`);
+        }
       } finally {
         chmodSync(dir, 0o755);
       }
