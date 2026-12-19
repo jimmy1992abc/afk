@@ -58,8 +58,9 @@ Acceptance criteria:
    - leaves every other message alone: exit 0, no output, including an
      empty `last_assistant_message`;
    - never writes stdout; malformed input, a `last_assistant_message` that
-     is not a string, or a closing-shaped line with no `.afk/` found exits 0
-     with one bounded `SKIPPED` stderr line.
+     is not a string, a closing-shaped line with no `.afk/` found or with an
+     unreadable one, or a missing dependency exits 0 with one bounded
+     `SKIPPED` stderr line.
 5. **Tests against real input.** Stop-hook inputs captured from the host and
    reduced to the fields read, with these messages: a correct close, a
    missing fence, a reworded sentence, text after the block, the sentence on
@@ -147,7 +148,8 @@ the block; a session whose directory lies in another repository with its own
 item or quote; a fence left open earlier, which the next matching fence line
 closes, swallowing the closing line as a renderer does; a fence-like line
 inside an indented code block, read as a fence line; emphasis inside the
-line, around the id or the subject only. **Accepted trade:** a
+line, around the id or the subject only, or closed before the line's final
+period. **Accepted trade:** a
 message that ends by quoting a whole close, or a closing line alone, in a
 fence is asked about, as a master quoting a worker's closing line would be.
 
