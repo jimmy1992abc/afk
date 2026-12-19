@@ -86,7 +86,8 @@ windows, each on one model, for as long as you like:
    as if you had pasted it. From then on you paste nothing.
 3. The master sends each window its starter prompt. When a session there is
    accepted, its window ends with
-   `You can close this window now, or type /clear to reuse it.` Type `/clear`.
+   `You can close this window now, or type /clear to reuse it.`, copied from
+   a script and checked by the plugin's Stop hook. Type `/clear`.
    The plugin's clear hook tells the master, which sends that window its next
    item for the window's model. A window that still holds a session refuses a
    new one and tells the master.

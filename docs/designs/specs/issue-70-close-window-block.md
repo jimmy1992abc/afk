@@ -124,7 +124,7 @@ that ends a status message is still asked about, with the way out below.
 set `complete` (the master may close an epic once each session was told it
 can close); a turn whose last act is a tool call, which leaves the host's
 field empty; a reworded sentence without the sentence's own wording,
-followed by more text. **Accepted trade:** a message that
+followed by more text; other text between the closing line and the block. **Accepted trade:** a message that
 ends by quoting a whole close in a fence is asked about.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report

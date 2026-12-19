@@ -63,6 +63,12 @@ that keeps a window pool (`epics/<epic-id>/pool/cleared/`), so its master learns
 that a worker window was cleared. It prints nothing and does nothing in a
 repository without such a pool.
 
+A `Stop` hook checks a message that ends with a master epic's closing line,
+whose id that repository's `.afk/` confirms, and asks once for the end again
+when it does not end with the close-window block, verbatim. The block lives in
+one constant (`lib/close-window.mjs`), printed by
+`skills/afk-master/pool.mjs close-block`. Every other message passes untouched.
+
 ## Local checks (mirror CI)
 
 ```bash
