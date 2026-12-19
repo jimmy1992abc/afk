@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
+import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
 import { POOL_DIR, writeClearMarker } from '../../lib/pool.mjs';
 
 const HELPER = fileURLToPath(new URL('./pool.mjs', import.meta.url));
@@ -42,6 +43,13 @@ test('key prints the window key, or none', () => {
   const r = run(['key'], { CLAUDE_PID: undefined });
   assert.equal(r.status, 0);
   assert.equal(r.stdout, 'none\n');
+});
+
+test('close-block prints the close-window block and nothing else', () => {
+  const r = run(['close-block']);
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, `${CLOSE_BLOCK}\n`);
+  assert.equal(r.stderr, '');
 });
 
 test('list names each marker, says when there are none, and says when the pool is closed', () => {
@@ -113,7 +121,7 @@ test('watch expires with a distinct line', () => {
 });
 
 test('a bad call exits 2 with usage on stderr', () => {
-  for (const args of [[], ['nope'], ['list'], ['watch'], ['watch', '/x', '--interval-ms', '0'], ['watch', '/x', '--max-minutes', 'soon'], ['watch', '/x', '--bogus', '1']]) {
+  for (const args of [[], ['nope'], ['list'], ['watch'], ['watch', '/x', '--interval-ms', '0'], ['watch', '/x', '--max-minutes', 'soon'], ['watch', '/x', '--bogus', '1'], ['close-block', 'extra']]) {
     const r = run(args);
     assert.equal(r.status, 2, JSON.stringify(args));
     assert.equal(r.stdout, '');
