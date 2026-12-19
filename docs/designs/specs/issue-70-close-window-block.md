@@ -38,10 +38,11 @@ Acceptance criteria:
      that carry the sentence's own wording (`close this window`, `close the
      window` or `/clear to reuse`) — until such a fenced block, after which
      anything may follow. A master's operator acts (`/clear <window>`) are
-     not close-window text. Two drift shapes also count: close-window text
-     on the same line after the closing line, and the closing line as the
-     first line of a fenced block that ends the message and whose other
-     lines are close-window text; that last shape is read first, since it
+     not close-window text: a line that starts with a slash command is an
+     act, whatever its arguments say. Two drift shapes also count:
+     close-window text on the same line after the closing line, and the
+     closing line as the first line of a fenced block that ends the message
+     and whose other lines are close-window text; that last shape is read first, since it
      comes after any prose line;
    - passes a closing message whose closing line stands alone on the last
      non-blank line before the block, with only whitespace after the block;
@@ -149,9 +150,10 @@ item or quote; a fence left open earlier, which the next matching fence line
 closes, swallowing the closing line as a renderer does; a fence-like line
 inside an indented code block, read as a fence line; emphasis inside the
 line, around the id or the subject only, or closed before the line's final
-period. **Accepted trade:** a
-message that ends by quoting a whole close, or a closing line alone, in a
-fence is asked about, as a master quoting a worker's closing line would be.
+period; a reworded block that starts with a slash command. **Accepted
+trade:** a message that ends by quoting a whole close, or a closing line
+alone, in a fence is asked about, as a master quoting a worker's closing line
+would be.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report
 looks the same as a final one. So the reason never only demands the block:
