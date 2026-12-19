@@ -83,7 +83,9 @@ interim message.
 Causal boundary: the new module and hook, `pool.mjs`, the two doc sections,
 the hook registration, their tests, and the release files. The candidate
 `.afk/` lookup of `afk-pool-clear.mjs` moves into `lib/pool.mjs` so both hooks
-share it, unchanged.
+share it, unchanged. The three hooks share one stdin reader,
+`lib/hook-input.mjs`, which decodes the host's input whole, so a character
+split across chunks stays intact in the existing hooks too.
 
 ## Design choices
 
@@ -100,13 +102,14 @@ fences, so a line that starts with a backtick or lies in a fence is never a
 closing line. A shape alone could still match ordinary prose in an unrelated
 repository, so the id must also be known to that repository's `.afk/`: every
 worker session has a saved starter prompt `prompts/S<n>.md`, and the master's
-line names its epic directory. Session numbers can restart in a new epic, so
+line names its epic directory, one path component that may be in the
+operator's own script. Session numbers can restart in a new epic, so
 a worker's line counts only against an `active` epic: a worker closes before
 its master's wrap-up, and a live session never moves epics. The master's own
 line needs only its board, because the master sets `complete` in the same
 write as its final post. Fences follow CommonMark (backticks or tildes,
 opened at the top level or on a list item, closed by the same character at
-least as long, indented at most three spaces past the column the fence
+least as long, indented at most three spaces past the column its marker
 opened in), so nested, tilde and list fences and indented code stay quoted.
 The block compares verbatim; only whitespace after its closing fence is
 allowed. Close-window wording matches whole words. One
@@ -131,8 +134,11 @@ can close); a turn whose last act is a tool call, which leaves the host's
 field empty; a closing line followed by a fence or text without the
 sentence's own wording (a reworded or empty block), or by other text before
 the block; a session whose directory lies in another repository with its own
-`.afk/`, which decides first. **Accepted trade:** a message that
-ends by quoting a whole close in a fence is asked about.
+`.afk/`, which decides first. **Accepted trades:** a message that
+ends by quoting a whole close in a fence is asked about; list items are not
+tracked, so a fence indented one to three spaces is read as a list item's
+continuation, and a fence line up to three spaces deeper than its opener
+closes it.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report
 looks the same as a final one. So the reason never only demands the block:

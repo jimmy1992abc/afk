@@ -9,15 +9,11 @@
 // A fault leaves one bounded stderr line; a missing marker only falls back to
 // the master's probes. No-op outside a repository with an active pool.
 
-async function readStdin() {
-  let raw = '';
-  for await (const chunk of process.stdin) raw += chunk;
-  return raw;
-}
-
 async function main() {
   // A partially upgraded install must not crash the host before the catch runs.
-  const { activePoolDirs, hookAfkDir, windowKey, writeClearMarker } = await import('../lib/pool.mjs');
+  const [{ activePoolDirs, hookAfkDir, windowKey, writeClearMarker }, { readStdin }] = await Promise.all([
+    import('../lib/pool.mjs'), import('../lib/hook-input.mjs'),
+  ]);
   let data;
   try {
     data = JSON.parse(await readStdin()) || {};

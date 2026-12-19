@@ -20,16 +20,10 @@ function skip(reason) {
   return 0;
 }
 
-async function readStdin() {
-  let raw = '';
-  for await (const chunk of process.stdin) raw += chunk;
-  return raw;
-}
-
 async function main() {
   // A partially upgraded install must not crash the host before the catch runs.
-  const [{ closeReason, closingIdKnown, endsWithClose, findClosing }, { hookAfkDir }] = await Promise.all([
-    import('../lib/close-window.mjs'), import('../lib/pool.mjs'),
+  const [{ closeReason, closingIdKnown, endsWithClose, findClosing }, { hookAfkDir }, { readStdin }] = await Promise.all([
+    import('../lib/close-window.mjs'), import('../lib/pool.mjs'), import('../lib/hook-input.mjs'),
   ]);
   let data;
   try {
