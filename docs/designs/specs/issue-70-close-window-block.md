@@ -31,7 +31,8 @@ Acceptance criteria:
      the message, and the repository's `.afk/` confirms the id: an `active`
      epic holds `prompts/S<n>.md`, or `epics/<epic-id>/board.md` exists. The
      line is a prose line outside code fences, indented at most three spaces,
-     a matching run of up to three emphasis markers allowed. At the end means
+     up to three emphasis markers around it, closed in mirror order,
+     allowed. At the end means
      everything after it is close-window text — blank lines, stray fence
      lines, and prose lines or fenced blocks
      that carry the sentence's own wording (`close this window`, `close the
@@ -99,8 +100,9 @@ hooks, and it fails open.
 
 **What makes a message a closing message.** Each closing line has a fixed
 shape and starts its line. Quoted examples sit inside backticks or code
-fences, so a line that starts with a backtick or lies in a fence is never a
-closing line. A shape alone could still match ordinary prose in an unrelated
+fences, so a line that starts with a backtick or lies in a fence is not a
+closing line, except the first line of a fence that ends the message, read as
+a close written inside the block. A shape alone could still match ordinary prose in an unrelated
 repository, so the id must also be known to that repository's `.afk/`: every
 worker session has a saved starter prompt `prompts/S<n>.md`, and the master's
 line names its epic directory: any one path component, since epic ids have
@@ -116,9 +118,9 @@ with no closing fence after it is a stray and reads as prose; after a closing
 line it counts as blank, so a close missing one of its fences is still asked
 about. A closing line indented as code is not one.
 The block compares verbatim; only whitespace after its closing fence is
-allowed. Close-window wording matches whole words. One
-matching run of up to three emphasis markers around the line is tolerated,
-since a bold or italic closing line is still one.
+allowed. Close-window wording matches whole words. Up to
+three emphasis markers around the line, closed in mirror order, are
+tolerated, since a bold or italic closing line is still one.
 
 **Only a closing line at the end counts.** A closing message ends with its
 closing line and the close; a status line of the same shape is followed by
@@ -142,7 +144,8 @@ the block; a session whose directory lies in another repository with its own
 item or quote; a fence left open earlier, which the next matching fence line
 closes, swallowing the closing line as a renderer does; a fence-like line
 inside an indented code block, read as a fence line. **Accepted trade:** a
-message that ends by quoting a whole close in a fence is asked about.
+message that ends by quoting a whole close, or a closing line alone, in a
+fence is asked about, as a master quoting a worker's closing line would be.
 
 **The hook cannot judge timing.** A closing-shaped line in an interim report
 looks the same as a final one. So the reason never only demands the block:
