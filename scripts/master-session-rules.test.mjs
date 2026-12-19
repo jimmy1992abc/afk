@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -9,7 +10,6 @@ const part = (name, heading) => prose(section(read(name === 'skill' ? `${root}/S
 const references = ['planning', 'board', 'sessions', 'decisions', 'acceptance', 'handover', 'worker', 'pool'];
 const STATUSES = ['blocked', 'ready', 'ready to clear', 'working', 'decision', 'review', 'checking', 'rework', 'done', 'lost', 'handover'];
 const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused', 'updated'];
-const CLOSE_BLOCK = '```text\nYou can close this window now, or type /clear to reuse it.\n```';
 const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
@@ -278,6 +278,16 @@ test('#39: a routine post shows the live work, the full list waits for a session
   assert.equal(count(ending, CLOSE_BLOCK), 1, 'the master wrap-up carries the same block');
   assert.match(prose(finishing), /`is stopped at its checkpoint\.` on the closing line in place of `is finalised\.`; the block is the same in every window/);
   assert.ok(!skillText().includes('is finalised. You can close this window now'), 'the session id stays out of the block');
+});
+
+test('#70: both closings take the block from the helper, and a Stop hook checks it', () => {
+  const helper = '`node "<plugin-root>/skills/afk-master/pool.mjs" close-block`';
+  for (const [name, heading] of [['worker', 'Finishing'], ['board', 'Ending the epic']]) {
+    const text = part(name, heading);
+    assert.ok(text.includes(`Take the block from ${helper} and copy its output verbatim; never write it from memory`), `${name}: the helper`);
+    assert.match(text, /The plugin's Stop hook asks once for the end again when a closing message does not end with the block, verbatim, with nothing after it/, `${name}: the hook`);
+  }
+  assert.ok(read('docs/master-session.md').includes(`\`${CLOSE_SENTENCE}\``), 'the operator guide quotes the same sentence');
 });
 
 test('#40: a usage-limit pause in an open window is not resumed by auto-resume; the master sends one resume line a pause', () => {

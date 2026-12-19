@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.4.2
+
+- **One close-window block, checked:** a finished session's last message copies the block from `pool.mjs close-block` instead of writing it from memory, and a new `Stop` hook asks once for the end again when a confirmed closing message does not end with it exactly. The sentence is unchanged. See the [release notes](docs/releases/1.4.2.md).
+
 ## What's new in 1.4.1
 
 - **Codex review on GPT-6.3 Astra:** the Codex reviewer defaults to `gpt-6.3-astra`; `sol` still selects `gpt-6.1-sol`, and the `terra` and `luna` shortcuts are removed. The Claude `fable`, `sonnet` and `haiku` shortcuts move to the current models. See the [release notes](docs/releases/1.4.1.md).
@@ -667,7 +671,7 @@ remain OUTSTANDING pending qualified trials under Epic #106.
 skills/       Source skills shipped by the plugin.
 scripts/      Validation, manifest sync, receipt checking, and manual behavior evaluation.
 lib/          Shared runtime imported by bundled scripts and hooks.
-hooks/        Plugin-level hooks (SessionStart auto-resume, update notice).
+hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, Stop close-window check).
 templates/    Starter `.afk/` files for consuming repositories.
 docs/         Design and operating notes.
 ```

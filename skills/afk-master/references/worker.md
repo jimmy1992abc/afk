@@ -222,7 +222,9 @@ A session that holds several items closes only when the master says every one
 is accepted, or held at a checkpoint the operator chose. Then, and only then,
 end this window's last message, in English, with the closing line
 `S<n> <subject> is finalised.` and, below it, the close-window block, with
-nothing after it:
+nothing after it. Take the block from
+`node "<plugin-root>/skills/afk-master/pool.mjs" close-block` and copy its
+output verbatim; never write it from memory:
 
 ```text
 You can close this window now, or type /clear to reuse it.
@@ -230,7 +232,10 @@ You can close this window now, or type /clear to reuse it.
 
 A session closed with an item held at a checkpoint writes
 `is stopped at its checkpoint.` on the closing line in place of
-`is finalised.`; the block is the same in every window.
+`is finalised.`; the block is the same in every window. A closing line goes
+in no other message. The plugin's Stop hook asks once for the end again
+when a closing message does not end with the block, verbatim, with nothing
+after it.
 
 These are level 3 workflow instructions. The master's acceptance does not
 replace this run's own reviews, and leave to close is not merge authority.

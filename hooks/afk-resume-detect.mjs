@@ -24,18 +24,13 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-async function readStdin() {
-  let raw = '';
-  for await (const chunk of process.stdin) raw += chunk;
-  return raw;
-}
-
 async function main() {
   // A partially upgraded install must not crash the host before the catch runs.
   const [{ readConfigValue }, { mainWorktree }, { buildContext, collectResumable, normalizeMode },
-    { prepareGateProfileNotice }, { resolveUpdateNotice }] = await Promise.all([
+    { prepareGateProfileNotice }, { resolveUpdateNotice }, { readStdin }] = await Promise.all([
     import('../lib/config.mjs'), import('../lib/gate/git.mjs'), import('../lib/resume/detect.mjs'),
     import('../scripts/gate-profile-notice.mjs'), import('../scripts/update-check.mjs'),
+    import('../lib/hook-input.mjs'),
   ]);
   let data = {};
   try {

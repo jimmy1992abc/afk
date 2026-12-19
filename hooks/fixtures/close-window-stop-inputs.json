@@ -1,0 +1,20 @@
+{
+  "first-stop": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/tmp/afk-fixture/session.jsonl",
+    "cwd": "/tmp/afk-fixture/project",
+    "permission_mode": "default",
+    "hook_event_name": "Stop",
+    "stop_hook_active": false,
+    "last_assistant_message": "S9 demo is finalised."
+  },
+  "continued-stop": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "/tmp/afk-fixture/session.jsonl",
+    "cwd": "/tmp/afk-fixture/project",
+    "permission_mode": "default",
+    "hook_event_name": "Stop",
+    "stop_hook_active": true,
+    "last_assistant_message": "S9 demo is finalised.\n\n```text\nYou can close this window now, or type /clear to reuse it.\n```"
+  }
+}

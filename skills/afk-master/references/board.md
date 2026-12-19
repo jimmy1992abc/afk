@@ -273,14 +273,18 @@ kept item.
 Set `state: complete` in the same write as the last row.
 
 The final post ends with the closing line `<epic-id>: this master is finished.`
-and, below it, the close-window block, with nothing after it:
+and, below it, the close-window block, with nothing after it. Take the block
+from `node "<plugin-root>/skills/afk-master/pool.mjs" close-block` and copy its
+output verbatim; never write it from memory:
 
 ```text
 You can close this window now, or type /clear to reuse it.
 ```
 
 Show the block in this window only here, after the last worker session has
-closed and nothing is pending.
+closed and nothing is pending. The plugin's Stop hook asks once for the end
+again when a closing message does not end with the block, verbatim, with
+nothing after it.
 
 ### Cleanup
 
