@@ -143,6 +143,20 @@ test('a turn the host already continued is not asked again', () => {
   }
 });
 
+test('a host that sends no boolean stop_hook_active is never asked, so it cannot loop', () => {
+  const root = afkRepo();
+  try {
+    const { stop_hook_active: _flag, ...withoutFlag } = stop(root, `${LINE}\n\n${CLOSE_SENTENCE}`);
+    for (const [label, input] of [['missing', withoutFlag], ['a string', { ...withoutFlag, stop_hook_active: 'false' }], ['null', { ...withoutFlag, stop_hook_active: null }]]) {
+      const r = runHook(input);
+      assertSkipped(r, label);
+      assert.match(r.stderr, /stop_hook_active/, label);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('a message without a confirmed closing line at its end passes silently', () => {
   const root = afkRepo();
   try {
