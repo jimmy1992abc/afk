@@ -42,7 +42,7 @@ required gate (#72).
   Issue; the remaining Issues are still tried; the exit is 0.
 - **AC 5.** A forge with no label adapter (Azure DevOps), an unknown forge, a GitHub
   repository it cannot name, an id that is not a positive integer, or a label
-  holding a comma prints a `SKIPPED` line with its reason and runs no command
+  holding a comma or a double quote (gh reads the value as CSV) prints a `SKIPPED` line with its reason and runs no command
   for it. Exit 0.
 - **AC 6.** The driver runs the helper when the run creates an Issue's branch and when
   it opens that Issue's PR, for the Issues that branch or PR covers, records
@@ -89,12 +89,16 @@ required gate (#72).
   cites the key and the worker's own read of `.afk/config.md` shows it
   standing. Every other check-in condition — the prompt's path, an active
   board naming the sender as master, the window under `## Pool` — and the
-  `holding <S#>` guard are unchanged.
+  `holding <S#>` guard are unchanged. A standing `off` granted after the
+  approval a message cites withdraws it, at check-in and when the master sends
+  a prompt; between a standing key and a board's own record, the later word
+  holds.
 - **AC 14.** `session-limit` is the operator's stated number for the session limit.
 - **AC 15.** `gate-ratifies` naming role families: where a project rule requires the
   operator's sign-off on a change's text, a clean pass by each named family
-  on the head carrying that text stands as that sign-off. A fallback
-  substitute for a named family never ratifies. The master records it as a
+  on the head carrying that text stands as that sign-off. Each pass comes from
+  a role the run's profile gave that family as its preferred reviewer; a role
+  filled by fallback or substitution never ratifies, whatever its family. The master records it as a
   decision with its id; the worker cites that decision where the project
   records the sign-off. A sign-off the project requires the operator to make
   personally — a signature, a signed file — is not covered. A later change to
@@ -135,9 +139,11 @@ required gate (#72).
   revision, project gates and housekeeping.
 - **AC 22a.** The debate's economy exit: after one round and one narrow re-check of
   that round's repairs, the debate ends when no finding is untriaged, no
-  supported P1 is open and no claim the design depends on is unverified. A
+  supported P1 is open and no claim the design depends on is unverified, and
+  the re-check has named each finding the round repaired: one it does not
+  close stays open, save that a P2 or minor may be Deferred with its reason. A
   P2 or minor the re-check raises is Deferred with its reason. A supported
-  P1 in the re-check means another round.
+  P1 the re-check raises or leaves open means another round.
 - **AC 22b.** Tiers are those of the master's model-label table, read host-neutrally:
   economy for search and mechanical work, standard for a reviewer or critic,
   frontier for design and risky implementation. A reviewer of a design-heavy
@@ -379,3 +385,15 @@ tracker the helper writes to; AC 18 rereads the key and binds the decision to
 the head, with a pre-merge request route; `off` withdraws every key; the
 economy exit also excludes contested findings; economy report limits keep a
 child stage's required return fields.
+
+Codex pass 2 (CX10–CX16) was admitted and repaired: only a role the profile
+gave a named family ratifies, never a fallback; a standing `pool-prompt-binds:
+off` granted after an approval withdraws it at check-in and at sending; the
+helper's timeout kills with SIGKILL; a label holding a double quote is
+skipped; an announced long step moves the stall wakeup to the later time; the
+economy exit needs a disposition for each repaired finding; acceptance's and
+the posting checklist's full-list points defer to the economy posting rule. A
+structural-lens sweep over the whole diff then added: the later of a standing
+key and a board's own record holds; a taking-over master rereads
+`## standing`; a selftest runs the installed `gh` over the built command with
+`--help`; and pins for each master route an economy trim meets.

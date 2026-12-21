@@ -50,7 +50,7 @@ mode: off
 # wip-label:             # one label the driver adds to each scoped Issue when it
                          # creates the Issue's branch or opens its PR, and the
                          # master when the session checks in; add-only, best-effort.
-                         # No comma or `#` in it. Blank: no label.
+                         # No comma, double quote or `#` in it. Blank: no label.
 
 ## checks
 # remote-ci:             # expected (default) · detect · absent · off. Enabled modes govern

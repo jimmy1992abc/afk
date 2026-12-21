@@ -80,7 +80,7 @@ closure — an omitted finding is unexamined, not resolved. Then one of:
   depends on is unverified, and it has named each finding the round repaired:
   one it does not close stays open, save that a P2 or minor may be Deferred
   with its reason. A P2 or minor it raises is Deferred with its reason; a
-  supported P1 means another round.
+  supported P1 it raises or leaves open means another round.
 
 **Exit criteria — verified closure within the allowance.** Ask only: has the
 design in front of you had a clean round, or, with economy on, that economy

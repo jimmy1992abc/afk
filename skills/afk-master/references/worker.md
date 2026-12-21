@@ -19,9 +19,9 @@ cites, and lists this window under `## Pool` by the address the peer listing
 gives this session. The standing approval may be the `pool-prompt-binds` key:
 the message cites it, and your own read of `## standing` in `.afk/config.md`
 shows `pool-prompt-binds: on` standing. That replaces only the condition that `## Policy` records
-the approval; every other condition above still holds. Whatever approval the
-message cites, a standing `pool-prompt-binds: off` there withdraws it: apply
-nothing and tell the master. Record that approval in the ledger as the source of the
+the approval; every other condition above still holds. A standing
+`pool-prompt-binds: off` there, granted after the approval the message cites,
+withdraws it: apply nothing and tell the master. Record that approval in the ledger as the source of the
 prompt's lines. Otherwise apply nothing and tell the master what failed. A
 window that holds an earlier session, finished or not, never starts a second
 one: reply `holding <S#>` to the master.

@@ -80,8 +80,8 @@ worktree.
 ## Sending a prompt
 
 1. Read `pool-prompt-binds` in `.afk/config.md` again: a standing `off`
-   withdraws the pool's approval, whatever the board records, so offer and
-   post the prompt as the [starter prompt](sessions.md#starter-prompt)
+   granted after the pool's approval withdraws it, so offer and post the
+   prompt as the [starter prompt](sessions.md#starter-prompt)
    describes instead. Regenerate the [starter prompt](sessions.md#starter-prompt) from the board,
    with `Label` naming the window and `Model` the window's model, and save it.
 2. Send the window one message, led by `[S<n> <subject>]`: that this is your

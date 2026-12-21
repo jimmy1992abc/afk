@@ -39,7 +39,8 @@ The driver, the stages it runs, and a master-assigned session:
 
 1. **Critic rounds.** A design debate and the implementation self-review run
    one round, then one narrow re-check of that round's repairs. A further
-   round runs only when the last round found a supported P1. The re-check
+   round runs only when the re-check raises a supported P1 or leaves one
+   open. The re-check
    names each finding the round repaired: one it closes is Fixed, one it does
    not stays open, save that a P2 or minor may be Deferred with its reason.
    After the

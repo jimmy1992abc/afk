@@ -192,7 +192,8 @@ line you could not read. An absent key is unset. A standing `off` withdraws a
 key. For `session-limit` it leaves the limit to the
 [session limit](#session-limit) as if no number were stated; for every other
 key a standing `off` is the operator's standing no: it settles the question,
-and nothing acts on it.
+and nothing acts on it. Between a standing key and a word the operator gave
+for one board under its `## Policy`, the later, by its UTC time, holds.
 
 - **Record** each standing key under `## Policy` with its grant and
   `.afk/config.md` as its source.

@@ -23,7 +23,7 @@ test('a new config writes economy on, and the reference resolves absent, blank a
 
 test('the worker trims exactly the five optional kinds the issue lists', () => {
   all(part('Worker'), [
-    /Critic rounds\. A design debate and the implementation self-review run one round, then one narrow re-check of that round's repairs\. A further round runs only when the last round found a supported P1/,
+    /Critic rounds\. A design debate and the implementation self-review run one round, then one narrow re-check of that round's repairs\. A further round runs only when the re-check raises a supported P1 or leaves one open/,
     /The re-check names each finding the round repaired: one it closes is Fixed, one it does not stays open, save that a P2 or minor may be Deferred with its reason/,
     /the debate ends when no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified; a contested finding is first settled by the focused verification \[review convergence\]\(review-convergence\.md#finding-admission\) requires\. A P2 or minor the re-check raises is Deferred with its reason/,
     /Optional extras\. No extra history dump.*no mutation set beyond the changed functions.*no re-run of a replay or comparison whose code under test has not changed.*no re-run of a failing-first test nobody asked for/,
@@ -78,10 +78,18 @@ test('every consumer routes to the one economy reference', () => {
   for (const target of localLinks(read(ECONOMY))) checkInstructionLink(ECONOMY, target);
 });
 
+test('the master routes that a trim changes defer to it where they meet', () => {
+  const master = (name, heading) => prose(section(read(`skills/afk-master/references/${name}.md`), heading));
+  assert.match(master('sessions', 'A silent session'), /record that time in its row's note, and set its wakeup for the later of that time and its stall time/);
+  assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on, which gets the live-work post/);
+  assert.match(master('acceptance', 'Outcome'), /that turn's post is the full list, or the live-work post with economy on/);
+  assert.match(master('board', 'Archiving the board'), /about 40 KB with economy on/);
+});
+
 test('kickoff restates economy, the debate names its economy exit, and quality calls it an operator setting', () => {
   assert.match(prose(read('skills/afk/references/kickoff.md')), /Resolve the economy mode \(\[economy\]\(economy\.md#resolving-the-mode\)\) and record it with its source.*the economy mode with its source \(`config` \/ `default`\)/);
   assert.match(prose(section(read('skills/afk/references/design-review.md'), 'Adversarial debate')),
-    /With economy on, the narrow re-check that \[economy mode\]\(economy\.md#worker\) defines ends the debate once no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified, and it has named each finding the round repaired: one it does not close stays open, save that a P2 or minor may be Deferred with its reason\. A P2 or minor it raises is Deferred with its reason; a supported P1 means another round.*had a clean round, or, with economy on, that economy exit\?/);
+    /With economy on, the narrow re-check that \[economy mode\]\(economy\.md#worker\) defines ends the debate once no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified, and it has named each finding the round repaired: one it does not close stays open, save that a P2 or minor may be Deferred with its reason\. A P2 or minor it raises is Deferred with its reason; a supported P1 it raises or leaves open means another round.*had a clean round, or, with economy on, that economy exit\?/);
   assert.match(prose(section(read('skills/afk/SKILL.md'), 'Quality and proportionality')),
     /Economy mode is such an operator setting: it trims only the optional work its reference names, never a required gate/);
   assert.match(prose(read('skills/afk-internal-review/SKILL.md')), /With economy on, the standard tier/);
