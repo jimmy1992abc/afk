@@ -30,8 +30,9 @@ required gate (#72).
    commented, so a new config has none.
 2. A bundled helper, `lib/wip-label.mjs`, adds that label to each Issue id it
    is given through the resolved forge: on GitHub
-   `gh issue edit <id> --repo <repo> --add-label=<label>`. It never removes or
-   creates a label.
+   `gh issue edit <id> --repo <repo> --add-label=<label>`, with `GH_HOST` and
+   `GH_REPO` removed from the child's environment so the selector alone names
+   the repository. It never removes or creates a label.
 3. With no `wip-label` value it runs no command, prints one `SKIPPED` line and
    exits 0.
 4. A failed, refused or timed-out command prints one `FAILED` line for that
@@ -43,18 +44,22 @@ required gate (#72).
 6. The driver runs the helper when the run creates an Issue's branch and when
    it opens that Issue's PR, for the Issues that branch or PR covers, records
    each printed line in the ledger, and never waits on or repairs its result.
-   With `remote-ci: off` it does not run it unless the operator's explicit
-   publication instructions cover it, because a label is a tracker write that
-   can start a repository workflow.
-7. The master runs the helper for the Issues a starter prompt's scope names
-   when it sends that prompt into a pool window or posts it to the operator.
+   It passes only Issues of the repository the remote names; a reference to
+   another repository is never reduced to its number. With `remote-ci: off` it
+   does not run it unless the operator's explicit publication instructions
+   cover it, because a label is a tracker write that can start a repository
+   workflow; this narrows #67's acceptance text on purpose.
+7. The master runs the helper for the Issues a session's scope names when that
+   session checks in, so a prompt never started labels nothing; under the same
+   repository and `remote-ci: off` rules as the driver.
 
 ### #68
 
 8. A `## standing` section holds five keys, each with a `<key>-grant` line —
    who, when (UTC) and the words in English paraphrase, on one line:
    `pool-prompt-binds` (`on`/`off`), `session-limit` (positive integer),
-   `gate-ratifies` (`on`/`off`), `gate-waiver` (`on`/`off`) and
+   `gate-ratifies` (`off`, or the external role families that may ratify,
+   separated by `,`, for example `codex`), `gate-waiver` (`on`/`off`) and
    `waiver-classes` (classes separated by `;`). The template carries them
    commented; an absent key is not standing and today's behaviour holds.
 9. A key is standing only when its value is valid and its grant line is not
@@ -63,21 +68,29 @@ required gate (#72).
 10. At intake the master reads `## standing` and records each standing key
     under `## Policy` with `.afk/config.md` as its source, and asks nothing a
     standing key already settles. It reads the key again before each use.
-11. A grant, narrowing or withdrawal the operator gives in a master's window is
-    written by that master into `## standing`, the grant line naming the latest
-    change, and recorded under `## Policy`. Only the operator's own words in
-    that window authorize the write. Every later master reads it.
+11. A master writes a grant into `## standing` only when the operator's own
+    words in its window make it standing — said once that it holds for every
+    later master, as #53 requires of a standing merge word. A grant without
+    those words is recorded under that board's `## Policy` alone. A narrowing
+    or withdrawal binds at once wherever the operator says it: in a master's
+    window that master writes it; in a worker's window the worker reports it
+    and the master writes it. The grant line names the latest change. Every
+    later master reads it.
 12. A starter prompt carries one `Standing:` line naming the standing keys and
     their values, citing `.afk/config.md`, in place of each ruling's text and
     history.
 13. `pool-prompt-binds: on` is the pool's standing approval: setup does not ask
-    for it, and a worker's check-in accepts a prompt whose message cites the key
-    once its own read of `.afk/config.md` shows the key standing. The
-    `holding <S#>` guard is unchanged.
+    for it. At a worker's check-in the key replaces only the condition that the
+    board's `## Policy` records the approval the message cites: the message
+    cites the key and the worker's own read of `.afk/config.md` shows it
+    standing. Every other check-in condition — the prompt's path, an active
+    board naming the sender as master, the window under `## Pool` — and the
+    `holding <S#>` guard are unchanged.
 14. `session-limit` is the operator's stated number for the session limit.
-15. `gate-ratifies: on`: where a project rule requires the operator's sign-off
-    on a change's text, a clean pass of every required external role on the
-    head carrying that text stands as that sign-off. The master records it as a
+15. `gate-ratifies` naming role families: where a project rule requires the
+    operator's sign-off on a change's text, a clean pass by each named family
+    on the head carrying that text stands as that sign-off. A fallback
+    substitute for a named family never ratifies. The master records it as a
     decision with its id; the worker cites that decision where the project
     records the sign-off. A sign-off the project requires the operator to make
     personally — a signature, a signed file — is not covered. A later change to
@@ -103,14 +116,26 @@ required gate (#72).
     rule, what economy trims for the worker (Issue items 1–5) and the master
     (items 6–9), and what it never trims.
 21. The driver resolves economy at kickoff, records it and its source in the
-    ledger and restates it with the gate profile. The driver's design debate
-    and self-review, its reports and subagent dispatch, the worker route's
-    reports, and the master's archiving, posting, stall checks and verification
-    reads each route to `economy.md`.
-22. The never-trimmed set: the internal review; every required external role
-    and its closure loop; the full suite once on the final commit; every
-    project gate; the remote check reading; any check a project's rules make
-    mandatory; complete logs retained at their locators.
+    ledger and restates it with the gate profile. The driver's design debate,
+    the implementation pilot's self-review, the driver's reports and subagent
+    dispatch, the worker route's reports, and the master's archiving, posting,
+    stall checks and diff and log reads each route to `economy.md`.
+22. The never-trimmed set: the internal review, whose model tier is economy's
+    only effect on it; every required external role and its closure loop; the
+    full suite once on the final commit; every project gate; the remote check
+    reading; any check a project's rules make mandatory; complete logs retained
+    at their locators; and the master's acceptance steps — criteria, per-head
+    review reads, state and check reading, its own suite run on the delivered
+    revision, project gates and housekeeping.
+22a. The debate's economy exit: after one round and one narrow re-check of
+    that round's repairs, the debate ends when no finding is untriaged, no
+    supported P1 is open and no claim the design depends on is unverified. A
+    P2 or minor the re-check raises is Deferred with its reason. A supported
+    P1 in the re-check means another round.
+22b. Tiers are those of the master's model-label table, read host-neutrally:
+    economy for search and mechanical work, standard for a reviewer or critic,
+    frontier for design and risky implementation. A reviewer of a design-heavy
+    or high-blast-radius change keeps the stage's own model line.
 23. A selftest pins the default, the skip set, the never-trimmed set, that no
     never-trimmed step appears in the skip set, and every route.
 24. The driver's "Quality and proportionality" section names economy as an
@@ -131,16 +156,20 @@ The acceptance criteria above, with these invariants:
   operator's choice in #72. A config with no `wip-label` runs no label
   command; a config with no `## standing` keys behaves as 1.4.2.
 - **Authority does not widen.** A standing key is the operator's recorded
-  grant; a master writes one only on the operator's own words in its window;
-  a worker applies a waiver or ratification only with key, grant and decision
-  id. A master's own judgment never becomes a standing key.
+  grant; a master writes one only on the operator's own words in its window
+  that make it standing; a worker applies a waiver or ratification only with
+  key, grant and decision id; a narrowing or withdrawal binds at once. A master's own judgment never becomes a standing key.
 - **No project specifics** in any plugin file.
 - **Level vocabulary.** The label helper constrains only runs routed through
   it (level 2 when invoked); everything else is level 3 doctrine.
 
 Allowed user-visible changes: economy is on by default for every config,
-existing ones included; a configured label appears on scoped Issues; masters
-stop asking what a standing key settles.
+existing ones included; a configured label appears on scoped Issues, except
+under `remote-ci: off`; masters stop asking what a standing key settles.
+
+The Issue's "replay against main" is a project's own rule: it stays never
+trimmed only where that project's rules make it mandatory; the release note
+says so.
 
 Non-goals: removing or creating labels; Azure DevOps tags; a parser helper for
 `## standing` (it is read like `remote-ci`, by the reading agent); a one-time
@@ -165,6 +194,12 @@ files and tests.
 - `gh` reads `--add-label` as a comma-separated list. From its help text; a
   comma in the value would add two labels, so the helper refuses it.
 - The `=` form keeps a label that begins with `-` from being read as a flag.
+  Unverified against `gh` itself; it is the documented `--flag=value` form of
+  the flag library `gh` uses. Risk: a label like that is a configuration
+  mistake, and the test pins the argv the helper builds.
+- `GH_HOST` applies wherever a hostname is not given (`gh help environment`),
+  so a bare `OWNER/REPO` selector could reach another host; the helper removes
+  it from the child's environment.
 - A label holding `#` cannot be configured: the shared config reader strips
   from `#` as a comment. Stated in the template.
 
@@ -222,6 +257,10 @@ Alternatives rejected: a per-step economy flag (nine keys for one operator
 choice); putting economy under `## review` (it governs reports and the board
 too); copying the lists into each reference (they would drift).
 
+Master item 9 governs only how the master reads diffs and logs; every
+acceptance step still runs and never takes a worker's reported counts in its
+place.
+
 ## Files to change
 
 | Path | Change | Reason |
@@ -237,6 +276,7 @@ too); copying the lists into each reference (they would drift).
 | `skills/afk/references/design-review.md` | edit | economy exit |
 | `skills/afk/references/publication.md` | edit | label step |
 | `skills/afk-internal-review/SKILL.md` | edit | model line |
+| `skills/afk-implementation-pilot/SKILL.md` | edit | economy route at self-review |
 | `skills/afk-master/SKILL.md` | edit | routes |
 | `skills/afk-master/references/planning.md` | edit | standing keys section, intake, session limit |
 | `skills/afk-master/references/board.md` | edit | policy row, archive size, posting |
@@ -277,14 +317,40 @@ word key, a default-change notice for economy.
 - `lib/wip-label.test.mjs`: no key; blank key; unreadable config; Azure forge;
   GitHub with no nameable repository; bad id; comma label; success argv
   (`--add-label=` form, `--repo`); one failure among several ids; timeout;
-  usage errors. Fake `gh` on `PATH` records its argv; POSIX only, skipped on
+  usage errors; `GH_HOST`/`GH_REPO` absent in the child. Fake `gh` on `PATH`
+  records its argv and environment; POSIX only, skipped on
   Windows with a reason, as the existing fake-CLI tests do.
 - `lib/forge.test.mjs`: `labelCommand` per forge; `issueCommand` unchanged.
 - `scripts/economy-rules.test.mjs`: template default; resolution rule; skip
-  and never-trimmed sets; disjointness; routes from the driver, design review,
-  kickoff, worker route, master and internal review.
+  and never-trimmed sets, the master's acceptance steps included; disjointness;
+  the debate exit; routes from the driver, design review, kickoff,
+  implementation pilot, worker route, master and internal review.
 - `scripts/master-session-rules.test.mjs`: the standing section's keys and
   grant rule in the template and the master reference; intake, pool, session
   limit, prompt, acceptance and worker pins.
 - Full local checks: `node --test`, skill lint, link check, provenance scan,
   manifest sync check, version check, markdown lint.
+
+## Design debate
+
+Round 1 (critic: Claude Opus subagent, read-only) on 71d626a; all admitted:
+
+- C1 P1: a one-off grant written as standing → write only on words that make
+  it standing; withdrawal path from a worker's window (AC 11).
+- C2 P1: a fallback role could ratify → `gate-ratifies` names families; a
+  substitute never ratifies (AC 8, 15).
+- C3 P1: the master's acceptance steps missing from the never-trimmed set →
+  added; item 9 limited to diff and log reads (AC 22, Approach).
+- C4 P2: key could read as replacing every check-in condition → replaces only
+  the policy condition (AC 13).
+- C5 P2: master labelled under `remote-ci: off` and on posted prompts → labels
+  at check-in, same rules as the driver (AC 7).
+- C6 P2: economy exit undefined → AC 22a.
+- C7 P2: pilot self-review not routed → added (AC 21, files).
+- C8 P2: tiers undefined for the driver; high-blast-radius review → AC 22b.
+- C9 P2: `GH_HOST` and cross-repository references → child environment and
+  caller rule (AC 2, 6).
+- C10 minor: project replay rule → release note (frozen contract).
+- C11 minor: `=` form marked unverified; `remote-ci: off` narrowing recorded.
+
+Round 2: the narrow re-check of these repairs (economy).
