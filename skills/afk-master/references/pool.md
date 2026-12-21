@@ -28,7 +28,10 @@ Set a pool up once the operator agrees to one at [intake](planning.md#intake):
    starter prompt you send into a pool window binds there as if the operator
    pasted it. Record the operator's words, source and time under `## Policy`,
    with a decision id. Without it there is no pool: prompts are offered and
-   posted as the [starter prompt](sessions.md#starter-prompt) describes.
+   posted as the [starter prompt](sessions.md#starter-prompt) describes. A
+   standing `pool-prompt-binds: on` is that approval: record it with its grant
+   as the source and do not ask, under
+   [standing rulings](planning.md#standing-rulings).
 4. **Markers.** Create `pool/cleared/` in the epic directory, record this
    window's own key under `## Policy`, and arm the
    [watcher](#a-cleared-window).
@@ -81,8 +84,9 @@ worktree.
 2. Send the window one message, led by `[S<n> <subject>]`: that this is your
    starter prompt for this window; the prompt file's absolute path and its
    first line; the board's absolute path; the standing approval's decision id,
-   with the operator's words and their source; and the guard, as written
-   here. Never send the prompt's text.
+   with the operator's words and their source, or, where the approval is the
+   `pool-prompt-binds` key, the key with its grant line; and the guard, as
+   written here. Never send the prompt's text.
 
    ```text
    If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.

@@ -456,6 +456,7 @@ priority: codex > claude > kimi > glm
 # forge:                 # github · azure-devops
 # azure-organization:    # https://dev.azure.com/<org>, for a cross-host setup
 # github-repository:     # [HOST/]OWNER/REPO, likewise
+# wip-label:             # one label added to each scoped Issue; blank: none
 
 ## checks
 # remote-ci:             # expected (default) · detect · absent · off
@@ -465,6 +466,16 @@ policy: leave-open
 
 ## resume
 auto-resume: notify   # off · notify (default) · auto — on window open only
+
+## economy
+economy: on           # on (default) · off
+
+## standing
+# pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
+# session-limit:         # positive integer
+# gate-ratifies:         # off · role families, comma-separated
+# gate-waiver:           # on · off
+# waiver-classes:        # classes, semicolon-separated
 
 ## invariants
 ```
@@ -484,6 +495,21 @@ They remain opt-in and do not alter the built-in sequence or fallback pool.
 An optional `design-gate:` key runs one external role over the *design doc*
 before any code is written — `off` (default), `risky` (design-heavy or
 high-blast-radius issues only), or `on` (every issue).
+
+`wip-label:` names one label the driver adds to each scoped Issue when it
+creates the Issue's branch or opens its PR, and the master when a session
+checks in, through `lib/wip-label.mjs`. It is add-only and best-effort, and
+nothing runs without it or under `remote-ci: off`.
+
+`economy:` is `on` unless set to `off`: sessions leave out optional extras —
+further critic rounds, unrequested re-runs, long reports, a stronger model
+than the work needs — and never a required review, suite or gate. The one
+list is [`skills/afk/references/economy.md`](skills/afk/references/economy.md).
+
+`## standing` holds rulings an operator gives once for every master session:
+each key with its `-grant` line (who, when, the words). The master reads them
+at intake instead of asking; see
+[standing rulings](skills/afk-master/references/planning.md#standing-rulings).
 
 ## Credentials
 

@@ -26,127 +26,127 @@ required gate (#72).
 
 ### #67
 
-1. A `wip-label` key under `## forge` names one label; the template carries it
-   commented, so a new config has none.
-2. A bundled helper, `lib/wip-label.mjs`, adds that label to each Issue id it
-   is given through the resolved forge: on GitHub
-   `gh issue edit <id> --repo <repo> --add-label=<label>`, with `GH_HOST` and
-   `GH_REPO` removed from the child's environment so the selector alone names
-   the repository. A configured `github-repository` without a host while
-   `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. It never
-   removes or creates a label.
-3. With no `wip-label` value it runs no command, prints one `SKIPPED` line and
-   exits 0.
-4. A failed, refused or timed-out command prints one `FAILED` line for that
-   Issue; the remaining Issues are still tried; the exit is 0.
-5. A forge with no label adapter (Azure DevOps), an unknown forge, a GitHub
-   repository it cannot name, an id that is not a positive integer, or a label
-   holding a comma prints a `SKIPPED` line with its reason and runs no command
-   for it. Exit 0.
-6. The driver runs the helper when the run creates an Issue's branch and when
-   it opens that Issue's PR, for the Issues that branch or PR covers, records
-   each printed line in the ledger, and never waits on or repairs its result.
-   It passes only Issues of the repository the remote names; a reference to
-   another repository is never reduced to its number. With `remote-ci: off` it
-   does not run it unless the operator's explicit publication instructions
-   cover it, because a label is a tracker write that can start a repository
-   workflow; this narrows #67's acceptance text on purpose.
-7. The master runs the helper for the Issues a session's scope names when that
-   session checks in, so a prompt never started labels nothing; under the same
-   repository and `remote-ci: off` rules as the driver.
+- **AC 1.** A `wip-label` key under `## forge` names one label; the template carries it
+  commented, so a new config has none.
+- **AC 2.** A bundled helper, `lib/wip-label.mjs`, adds that label to each Issue id it
+  is given through the resolved forge: on GitHub
+  `gh issue edit <id> --repo <repo> --add-label=<label>`, with `GH_HOST` and
+  `GH_REPO` removed from the child's environment so the selector alone names
+  the repository. A configured `github-repository` without a host while
+  `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. It never
+  removes or creates a label.
+- **AC 3.** With no `wip-label` value it runs no command, prints one `SKIPPED` line and
+  exits 0.
+- **AC 4.** A failed, refused or timed-out command prints one `FAILED` line for that
+  Issue; the remaining Issues are still tried; the exit is 0.
+- **AC 5.** A forge with no label adapter (Azure DevOps), an unknown forge, a GitHub
+  repository it cannot name, an id that is not a positive integer, or a label
+  holding a comma prints a `SKIPPED` line with its reason and runs no command
+  for it. Exit 0.
+- **AC 6.** The driver runs the helper when the run creates an Issue's branch and when
+  it opens that Issue's PR, for the Issues that branch or PR covers, records
+  each printed line in the ledger, and never waits on or repairs its result.
+  It passes only Issues of the repository the remote names; a reference to
+  another repository is never reduced to its number. With `remote-ci: off` it
+  does not run it unless the operator's explicit publication instructions
+  cover it, because a label is a tracker write that can start a repository
+  workflow; this narrows #67's acceptance text on purpose.
+- **AC 7.** The master runs the helper for the Issues a session's scope names when that
+  session checks in, so a prompt never started labels nothing; under the same
+  repository and `remote-ci: off` rules as the driver.
 
 ### #68
 
-8. A `## standing` section holds five keys, each with a `<key>-grant` line —
-   who, when (UTC) and the words in English paraphrase, on one line:
-   `pool-prompt-binds` (`on`/`off`), `session-limit` (positive integer),
-   `gate-ratifies` (`off`, or the external role families that may ratify,
-   separated by `,`, for example `codex`), `gate-waiver` (`on`/`off`) and
-   `waiver-classes` (classes separated by `;`). The template carries them
-   commented; an absent key is not standing and today's behaviour holds.
-9. A key is standing only when its value is valid and its grant line is not
-   blank. Otherwise the master treats it as unset, asks as it does today, and
-   says once which line it could not read.
-10. At intake the master reads `## standing` and records each standing key
-    under `## Policy` with `.afk/config.md` as its source, and asks nothing a
-    standing key already settles. It reads the key again before each use.
-11. A master writes a grant into `## standing` only when the operator's own
-    words in its window make it standing — said once that it holds for every
-    later master, as #53 requires of a standing merge word. A grant without
-    those words is recorded under that board's `## Policy` alone. A narrowing
-    or withdrawal binds at once wherever the operator says it: in a master's
-    window that master writes it; in a worker's window the worker reports it
-    and the master writes it. The grant line names the latest change. Every
-    later master reads it.
-12. A starter prompt carries one `Standing:` line naming the standing keys and
-    their values, citing `.afk/config.md`, in place of each ruling's text and
-    history.
-13. `pool-prompt-binds: on` is the pool's standing approval: setup does not ask
-    for it. At a worker's check-in the key replaces only the condition that the
-    board's `## Policy` records the approval the message cites: the message
-    cites the key and the worker's own read of `.afk/config.md` shows it
-    standing. Every other check-in condition — the prompt's path, an active
-    board naming the sender as master, the window under `## Pool` — and the
-    `holding <S#>` guard are unchanged.
-14. `session-limit` is the operator's stated number for the session limit.
-15. `gate-ratifies` naming role families: where a project rule requires the
-    operator's sign-off on a change's text, a clean pass by each named family
-    on the head carrying that text stands as that sign-off. A fallback
-    substitute for a named family never ratifies. The master records it as a
-    decision with its id; the worker cites that decision where the project
-    records the sign-off. A sign-off the project requires the operator to make
-    personally — a signature, a signed file — is not covered. A later change to
-    that text needs a new clean pass.
-16. `gate-waiver: on`: the master may waive a project-gate finding it verified
-    false on code that gate approved before, never on the change's own new
-    lines. It records the waiver as a decision, relays it to the worker, and
-    tells the operator after.
-17. `waiver-classes`: the master waives only a finding it verified lies inside
-    a granted class, within that class's stated limits, records each use as a
-    decision, relays it, and tells the operator after. A finding confirmed as a
-    real defect on the change's own new lines is never waived by either key.
-18. A worker applies a ratification or waiver only when the master relays it
-    with the key, its grant line and the decision id; it records them in its
-    ledger. Without that, the gate's finding bars the merge as today.
+- **AC 8.** A `## standing` section holds five keys, each with a `<key>-grant` line —
+  who, when (UTC) and the words in English paraphrase, on one line:
+  `pool-prompt-binds` (`on`/`off`), `session-limit` (positive integer),
+  `gate-ratifies` (`off`, or the external role families that may ratify,
+  separated by `,`, for example `codex`), `gate-waiver` (`on`/`off`) and
+  `waiver-classes` (classes separated by `;`). The template carries them
+  commented; an absent key is not standing and today's behaviour holds.
+- **AC 9.** A key is standing only when its value is valid and its grant line is not
+  blank. Otherwise the master treats it as unset, asks as it does today, and
+  says once which line it could not read.
+- **AC 10.** At intake the master reads `## standing` and records each standing key
+  under `## Policy` with `.afk/config.md` as its source, and asks nothing a
+  standing key already settles. It reads the key again before each use.
+- **AC 11.** A master writes a grant into `## standing` only when the operator's own
+  words in its window make it standing — said once that it holds for every
+  later master, as #53 requires of a standing merge word. A grant without
+  those words is recorded under that board's `## Policy` alone. A narrowing
+  or withdrawal binds at once wherever the operator says it: in a master's
+  window that master writes it; in a worker's window the worker reports it
+  and the master writes it. The grant line names the latest change. Every
+  later master reads it.
+- **AC 12.** A starter prompt carries one `Standing:` line naming the standing keys and
+  their values, citing `.afk/config.md`, in place of each ruling's text and
+  history.
+- **AC 13.** `pool-prompt-binds: on` is the pool's standing approval: setup does not ask
+  for it. At a worker's check-in the key replaces only the condition that the
+  board's `## Policy` records the approval the message cites: the message
+  cites the key and the worker's own read of `.afk/config.md` shows it
+  standing. Every other check-in condition — the prompt's path, an active
+  board naming the sender as master, the window under `## Pool` — and the
+  `holding <S#>` guard are unchanged.
+- **AC 14.** `session-limit` is the operator's stated number for the session limit.
+- **AC 15.** `gate-ratifies` naming role families: where a project rule requires the
+  operator's sign-off on a change's text, a clean pass by each named family
+  on the head carrying that text stands as that sign-off. A fallback
+  substitute for a named family never ratifies. The master records it as a
+  decision with its id; the worker cites that decision where the project
+  records the sign-off. A sign-off the project requires the operator to make
+  personally — a signature, a signed file — is not covered. A later change to
+  that text needs a new clean pass.
+- **AC 16.** `gate-waiver: on`: the master may waive a project-gate finding it verified
+  false on code that gate approved before, never on the change's own new
+  lines. It records the waiver as a decision, relays it to the worker, and
+  tells the operator after.
+- **AC 17.** `waiver-classes`: the master waives only a finding it verified lies inside
+  a granted class, within that class's stated limits, records each use as a
+  decision, relays it, and tells the operator after. A finding confirmed as a
+  real defect on the change's own new lines is never waived by either key.
+- **AC 18.** A worker applies a ratification or waiver only when the master relays it
+  with the key, its grant line and the decision id; it records them in its
+  ledger. Without that, the gate's finding bars the merge as today.
 
 ### #72
 
-19. `economy:` under `## economy`: absent or blank → `on`; `off` → off; any
-    other value is a reported config error read as `on`. The template writes
-    `economy: on`, so `afk-init` puts it into every new config.
-20. One reference, `skills/afk/references/economy.md`, states the resolution
-    rule, what economy trims for the worker (Issue items 1–5) and the master
-    (items 6–9), and what it never trims.
-21. The driver resolves economy at kickoff, records it and its source in the
-    ledger and restates it with the gate profile. The driver's design debate,
-    the implementation pilot's self-review, the driver's reports and subagent
-    dispatch, the worker route's reports, and the master's archiving, posting,
-    stall checks and diff and log reads each route to `economy.md`.
-22. The never-trimmed set: the internal review, whose model tier is economy's
-    only effect on it; every required external role and its closure loop; the
-    full suite once on the final commit; every project gate; the remote check
-    reading; any check a project's rules make mandatory; complete logs retained
-    at their locators; and the master's acceptance steps — criteria, per-head
-    review reads, state and check reading, its own suite run on the delivered
-    revision, project gates and housekeeping.
-22a. The debate's economy exit: after one round and one narrow re-check of
-    that round's repairs, the debate ends when no finding is untriaged, no
-    supported P1 is open and no claim the design depends on is unverified. A
-    P2 or minor the re-check raises is Deferred with its reason. A supported
-    P1 in the re-check means another round.
-22b. Tiers are those of the master's model-label table, read host-neutrally:
-    economy for search and mechanical work, standard for a reviewer or critic,
-    frontier for design and risky implementation. A reviewer of a design-heavy
-    or high-blast-radius change keeps the stage's own model line.
-23. A selftest pins the default, the skip set, the never-trimmed set, that no
-    never-trimmed step appears in the skip set, and every route.
-24. The driver's "Quality and proportionality" section names economy as an
-    operator setting that trims only listed optional work.
+- **AC 19.** `economy:` under `## economy`: absent or blank → `on`; `off` → off; any
+  other value is a reported config error read as `on`. The template writes
+  `economy: on`, so `afk-init` puts it into every new config.
+- **AC 20.** One reference, `skills/afk/references/economy.md`, states the resolution
+  rule, what economy trims for the worker (Issue items 1–5) and the master
+  (items 6–9), and what it never trims.
+- **AC 21.** The driver resolves economy at kickoff, records it and its source in the
+  ledger and restates it with the gate profile. The driver's design debate,
+  the implementation pilot's self-review, the driver's reports and subagent
+  dispatch, the worker route's reports, and the master's archiving, posting,
+  stall checks and diff and log reads each route to `economy.md`.
+- **AC 22.** The never-trimmed set: the internal review, whose model tier is economy's
+  only effect on it; every required external role and its closure loop; the
+  full suite once on the final commit; every project gate; the remote check
+  reading; any check a project's rules make mandatory; complete logs retained
+  at their locators; and the master's acceptance steps — criteria, per-head
+  review reads, state and check reading, its own suite run on the delivered
+  revision, project gates and housekeeping.
+- **AC 22a.** The debate's economy exit: after one round and one narrow re-check of
+  that round's repairs, the debate ends when no finding is untriaged, no
+  supported P1 is open and no claim the design depends on is unverified. A
+  P2 or minor the re-check raises is Deferred with its reason. A supported
+  P1 in the re-check means another round.
+- **AC 22b.** Tiers are those of the master's model-label table, read host-neutrally:
+  economy for search and mechanical work, standard for a reviewer or critic,
+  frontier for design and risky implementation. A reviewer of a design-heavy
+  or high-blast-radius change keeps the stage's own model line.
+- **AC 23.** A selftest pins the default, the skip set, the never-trimmed set, that no
+  never-trimmed step appears in the skip set, and every route.
+- **AC 24.** The driver's "Quality and proportionality" section names economy as an
+  operator setting that trims only listed optional work.
 
 ### Release
 
-25. Version 1.5.0 in every mirrored manifest; `docs/releases/1.5.0.md`; the
-    README config block shows the new keys.
+- **AC 25.** Version 1.5.0 in every mirrored manifest; `docs/releases/1.5.0.md`; the
+  README config block shows the new keys.
 
 ## Frozen issue contract
 

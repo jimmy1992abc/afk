@@ -38,11 +38,13 @@ writing its ledger; retain the scope collision checks.
    merge policy and constraints in that same ledger. Stage transitions reuse
    these grants; a child or summary cannot broaden them.
 6. **Resolve the review-cycle allowance** ([Review-cycle allowance](review-convergence.md#review-cycle-allowance)) and record
-   its source before reviewing any issue.
+   its source before reviewing any issue. Resolve the economy mode
+   ([economy](economy.md#resolving-the-mode)) and record it with its source
+   in the same ledger.
 7. **Restate the scope and the effective gate profile with its source**
    (`flags` / `config` / `legacy` / `built-in`), and the resolved forge with
-   its source (`config` / `remote` / `default`), in one or two lines, then
-   start. The restatement is what makes a misread flag or a template-written
+   its source (`config` / `remote` / `default`), and the economy mode with its
+   source (`config` / `default`), in one or two lines, then start. The restatement is what makes a misread flag or a template-written
    profile visible before any paid work. The forge decides which tracker an
    issue id is read from, and the CLI of another one can answer for that id
    and succeed.

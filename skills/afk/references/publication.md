@@ -23,6 +23,27 @@ Never reuse Draft-stage skipped checks as passing CI evidence. Start the expecte
 wait after the latest Ready transition. Return to Draft before pushing review-driven repairs
 or CI-failure fixes, then revalidate before promotion.
 
+## Work-in-progress label
+
+When the run creates an Issue's branch, and when it opens that Issue's PR, run
+the bundled helper for the Issues that branch or PR covers, resolving
+`<plugin-root>` as [environment](environment.md#bundled-helper-location) says:
+
+```text
+node "<plugin-root>/lib/wip-label.mjs" --afk-dir "<main-worktree>/.afk" --remote "<origin url>" <id>...
+```
+
+`<main-worktree>` and `<origin url>` are those of the repository the branch
+lives in. Pass only Issues of the repository the remote names; never reduce a
+reference to another repository to its number. The helper reads `## forge` →
+`wip-label` from that repository's `.afk/config.md`, prints one line per
+outcome, and runs nothing without the key. Record each line it prints in the
+ledger. It is best-effort: never wait on it, retry it or repair it, and never
+let its result hold a stage. It never removes a label; the project's own rules
+do. With `remote-ci: off`, do not run it unless the operator's explicit
+publication instructions cover it: a label is a tracker write that can start a
+repository workflow.
+
 ## Remote checks
 
 Resolve `## checks` → `remote-ci` in `.afk/config.md`:

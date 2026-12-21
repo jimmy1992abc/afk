@@ -76,7 +76,9 @@ local commit for local completion.
    project's instruction file requires at the delivered revision, passes on
    it. A gate first found there is added to `## Policy`, passed on to every
    live session and carried by every prompt issued after. Where a gate reports
-   what it did not evaluate, that part is unverified until it is read.
+   what it did not evaluate, that part is unverified until it is read. A gate's
+   finding stands unless a [standing gate ruling](#standing-gate-rulings)
+   covers it.
 5. **Housekeeping**, for done: what the item created is gone — its merged
    branch and any worktree only it used — and nothing uncommitted is left
    behind. The branch of a local completion is kept.
@@ -88,6 +90,37 @@ other sessions share. Follow the [quiet transcript](../SKILL.md#quiet-transcript
 rule and retain the full output as `verify/S<n>-<revision>.log` in the epic
 directory. Establish every step that applies before answering, so one `rework`
 carries every failure.
+
+With economy on, read diffs and logs as
+[economy mode](../../afk/references/economy.md#master) says; every step above
+still runs.
+
+## Standing gate rulings
+
+Each key below acts only while it is standing under
+[standing rulings](planning.md#standing-rulings); read it again before each
+use.
+
+- **Ratification.** With `gate-ratifies` standing, where a project rule
+  requires the operator's sign-off on a change's text, a clean pass by each
+  family the key names, on the head that carries that text, stands as that
+  sign-off. A fallback substitute for a named family never ratifies. A later
+  change to that text needs a new clean pass. A sign-off the project requires
+  the operator to make personally — a signature, a signed file — is not
+  covered.
+- **Verified-false waiver.** With `gate-waiver` standing, you may waive a
+  project-gate finding you verified false on code that gate approved before,
+  never on the change's own new lines. Verify it from the code and the gate's
+  earlier verdict, never from the worker's report.
+- **Waiver classes.** With `waiver-classes` standing, waive only a finding you
+  verified lies inside a granted class, within that class's stated limits.
+- A finding confirmed as a real defect on the change's own new lines is never
+  waived by either key.
+
+Record each as a decision with its id, relay it with the key and its grant
+line, and tell the operator after. Each counts for the head it names. A waiver
+covers a project gate's finding only; it never closes a finding of the run's
+own reviews.
 
 ## Outcome
 

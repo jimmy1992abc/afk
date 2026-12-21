@@ -70,6 +70,7 @@ Shares files with: <sessions and the files, or none>
 Policy: <merge policy, CI mode and constraints as the operator gave them, each with its source; or unset>
 Merge word: <the master, in the operator's words with their source, naming the standing delegation as that source where there is one; or the owner; or unset>
 Approvals: the operator's approvals given in the master's window bind this session when the master relays them with the operator's words and their source.
+Standing: <each standing key of `.afk/config.md` with its value; or none>
 Project gates: <each gate the board's policy lists, with its source; or none>
 Decided: <each operator decision recorded for these items, with its id and source; or none>
 Master's suggestions: <advice that is the master's own, or none>
@@ -86,9 +87,11 @@ Where the operator gave a line in another language, keep their words and put
 your English rendering beside them, labelled as yours. `Project gates` names
 checks and grants nothing. Write `Approvals` exactly as shown: it lets the
 operator approve once, in your window, for every session, and the operator
-reads it before pasting. Anything that is your own judgment — an order of
-work, a default, a way to split the change — goes under `Master's suggestions`
-and nowhere else.
+reads it before pasting. `Standing` names keys and carries no ruling's text or
+history: the worker reads each key and its grant in `.afk/config.md` itself,
+as [standing rulings](planning.md#standing-rulings) defines them. Anything
+that is your own judgment — an order of work, a default, a way to split the
+change — goes under `Master's suggestions` and nowhere else.
 
 Never edit a prompt once shown. When the policy, the gates, the merge word or
 a session's scope change before its session checks in, update the saved
@@ -99,6 +102,11 @@ change that would widen its scope, loosen its policy, lift a stop or give you
 the merge word reaches a live session only as an approval the operator gave
 you, under [relaying an approval](#relaying-an-approval). Never send one on
 your own judgment.
+
+When a session checks in, run the
+[work-in-progress label](../../afk/references/publication.md#work-in-progress-label)
+helper for the Issues its scope names, under the same repository and
+`remote-ci: off` rules as the driver, and record its lines on the board.
 
 ## Talking to a session
 
@@ -183,7 +191,9 @@ A live session is checked when it is neither ready to close nor accepted with
 leave to close, and has sent you nothing for the stall interval: 50 minutes, below
 the host's prompt-cache lifetime (about an hour on Claude Code), so the session
 resumes with its context still cached. The operator's number under
-`## Policy` wins. For each such session, once:
+`## Policy` wins. With economy on, a session in a long step it announced, with
+the time it stated, is not checked before that time passes, as
+[economy mode](../../afk/references/economy.md#master) says. For each such session, once:
 
 1. If you owe it the next message — a landing, an answer, a `go`, an approval
    to relay — send that now, and record the lapse as yours in its row's note.

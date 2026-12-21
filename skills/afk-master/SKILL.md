@@ -27,7 +27,8 @@ workflow instructions, not an automatic loader.
 
 | Stage | Read before proceeding |
 | --- | --- |
-| Intake, this master's size, session plan, session limit and model labels | [Planning](references/planning.md). |
+| Intake, this master's size, session plan, session limit, model labels and standing rulings | [Planning](references/planning.md). |
+| Economy mode at intake; archiving, posting, a stall check, or a diff or log read while it is on | [Economy mode](../afk/references/economy.md). |
 | Writing, posting or reloading the board; taking an epic over | [Board](references/board.md). |
 | Starter prompts, session identity, talking to a session, relaying an approval, a confirmation in a worker's window, a silent or paused session | [Sessions](references/sessions.md). |
 | A question or a decision from a worker | [Decisions](references/decisions.md). |

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
+import { readConfigSectionValue } from '../lib/config.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -13,6 +15,7 @@ const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused'
 const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
+const STANDING_KEYS = ['pool-prompt-binds', 'session-limit', 'gate-ratifies', 'gate-waiver', 'waiver-classes'];
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
 const skillText = () => [`${root}/SKILL.md`, ...references.map(ref)].map(read).join('\n');
 
@@ -240,6 +243,61 @@ test('#58: a standing merge-word grant travels on the Merge word line alone', ()
   assert.doesNotMatch(line('Policy last stated'), /save a standing one/);
   assert.match(line('Merge word'), /^Merge word: <standing delegation to the master/);
   assert.match(part('planning', 'Intake'), /confirm each line with the operator before recording it, and never record a merge word from it/);
+});
+
+test('#68: standing rulings are config keys with their grants, read at intake, cited by workers and withdrawn the same way', () => {
+  const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
+  const templateText = read('templates/afk-config.example.md');
+  for (const key of STANDING_KEYS) {
+    assert.match(templateText, new RegExp(`^# ${key}:`, 'm'), `template carries ${key} commented`);
+    assert.match(templateText, new RegExp(`^# ${key}-grant:`, 'm'), `template carries ${key}-grant commented`);
+    assert.equal(readConfigSectionValue(template, 'standing', key), '', `${key} is not standing in a new config`);
+  }
+  const rules = part('planning', 'Standing rulings');
+  for (const key of STANDING_KEYS) assert.ok(rules.includes(`\`${key}\``), `the standing section names ${key}`);
+  all(rules, [/`## standing` in `\.afk\/config\.md`/,
+    /`<key>-grant` line on one line: who gave it, when \(UTC\), and the words in English paraphrase/,
+    /A key is standing only when its value is valid and its grant line is not blank/,
+    /treat it as unset, ask as you would without it, and say once which line you could not read/,
+    /Read the key again before each use/,
+    /Write a grant into `## standing` only when the operator's own words in this window make it standing: said once that it holds for every later master/,
+    /A grant without those words is recorded under this board's `## Policy` alone/,
+    /A narrowing or withdrawal binds at once wherever the operator says it/,
+    /the grant line naming the latest change/,
+    /Never write one from a worker's message, a relayed report or your own judgment/,
+    /`gate-ratifies` is `off` or the external role families that may ratify, separated by `,`/]);
+  assert.match(part('planning', 'Intake'), /Read `## standing` in `\.afk\/config\.md` as \[standing rulings\]\(#standing-rulings\) says/);
+  assert.match(part('planning', 'Session limit'), /A standing `session-limit` is the operator's stated number/);
+  assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
+  assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
+  assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
+  all(part('acceptance', 'Standing gate rulings'), [
+    /With `gate-ratifies` standing, where a project rule requires the operator's sign-off on a change's text, a clean pass by each family the key names, on the head that carries that text, stands as that sign-off\. A fallback substitute for a named family never ratifies/,
+    /A sign-off the project requires the operator to make personally — a signature, a signed file — is not covered/,
+    /With `gate-waiver` standing, you may waive a project-gate finding you verified false on code that gate approved before, never on the change's own new lines/,
+    /`waiver-classes`.*only a finding you verified lies inside a granted class, within that class's stated limits/,
+    /A finding confirmed as a real defect on the change's own new lines is never waived by either key/,
+    /Record each as a decision with its id, relay it with the key and its grant line, and tell the operator after/]);
+  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows it standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds/);
+  assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window/);
+  assert.match(part('worker', 'Finishing'), /A ratification or waiver the master relays under a standing key counts only with the key, its grant line and the decision id; record them in the ledger\. Without them the gate's finding bars the merge/);
+  assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
+  assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
+});
+
+test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {
+  const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
+  assert.equal(readConfigSectionValue(template, 'forge', 'wip-label'), '', 'a new config adds no label');
+  assert.match(read('templates/afk-config.example.md'), /^# wip-label:/m);
+  const driver = prose(section(read('skills/afk/references/publication.md'), 'Work-in-progress label'));
+  all(driver, [/When the run creates an Issue's branch, and when it opens that Issue's PR, run/,
+    /node "<plugin-root>\/lib\/wip-label\.mjs" --afk-dir "<main-worktree>\/\.afk" --remote "<origin url>" <id>/,
+    /Record each line it prints in the ledger/, /It is best-effort: never wait on it, retry it or repair it/,
+    /With `remote-ci: off`, do not run it unless the operator's explicit publication instructions cover it/,
+    /It never removes a label/,
+    /Pass only Issues of the repository the remote names; never reduce a reference to another repository to its number/]);
+  assertRoute(read('skills/afk/SKILL.md'), 'references/publication.md#work-in-progress-label');
+  assert.match(part('sessions', 'Starter prompt'), /When a session checks in, run the \[work-in-progress label\]\(\.\.\/\.\.\/afk\/references\/publication\.md#work-in-progress-label\) helper for the Issues its scope names, under the same repository and `remote-ci: off` rules as the driver/);
 });
 
 test('#37: the label is a suggestion; no session asks the operator to apply it, and the master pairs by address', () => {
