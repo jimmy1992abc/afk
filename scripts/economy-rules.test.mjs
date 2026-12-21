@@ -24,6 +24,7 @@ test('a new config writes economy on, and the reference resolves absent, blank a
 test('the worker trims exactly the five optional kinds the issue lists', () => {
   all(part('Worker'), [
     /Critic rounds\. A design debate and the implementation self-review run one round, then one narrow re-check of that round's repairs\. A further round runs only when the last round found a supported P1/,
+    /The re-check names each finding the round repaired: one it closes is Fixed, one it does not stays open, save that a P2 or minor may be Deferred with its reason/,
     /the debate ends when no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified; a contested finding is first settled by the focused verification \[review convergence\]\(review-convergence\.md#finding-admission\) requires\. A P2 or minor the re-check raises is Deferred with its reason/,
     /Optional extras\. No extra history dump.*no mutation set beyond the changed functions.*no re-run of a replay or comparison whose code under test has not changed.*no re-run of a failing-first test nobody asked for/,
     /Reports\. A status to the master or the operator is at most five lines\. A test result is one line: the counts, the log locator and the next step\. A stage report to the master lists only findings, decisions asked and deviations, and never restates the message it answers\. A child stage's return keeps every field \[delegation\]\(delegation\.md#child-return-and-driver-adoption\) and \[stage output\]\(output\.md\) require/,
@@ -37,7 +38,7 @@ test('the master trims exactly the four optional kinds the issue lists', () => {
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
-    /No stall check while a session is in a long step it announced, until the time it stated has passed/,
+    /No stall check while a session is in a long step it announced, until the time it stated has passed\. Its wakeup is set for the later of that time and its stall time, so the check still comes/,
     /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require/,
   ]);
 });
@@ -80,7 +81,7 @@ test('every consumer routes to the one economy reference', () => {
 test('kickoff restates economy, the debate names its economy exit, and quality calls it an operator setting', () => {
   assert.match(prose(read('skills/afk/references/kickoff.md')), /Resolve the economy mode \(\[economy\]\(economy\.md#resolving-the-mode\)\) and record it with its source.*the economy mode with its source \(`config` \/ `default`\)/);
   assert.match(prose(section(read('skills/afk/references/design-review.md'), 'Adversarial debate')),
-    /With economy on, the narrow re-check that \[economy mode\]\(economy\.md#worker\) defines ends the debate once no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified\. A P2 or minor it raises is Deferred with its reason; a supported P1 means another round.*had a clean round, or, with economy on, that economy exit\?/);
+    /With economy on, the narrow re-check that \[economy mode\]\(economy\.md#worker\) defines ends the debate once no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified, and it has named each finding the round repaired: one it does not close stays open, save that a P2 or minor may be Deferred with its reason\. A P2 or minor it raises is Deferred with its reason; a supported P1 means another round.*had a clean round, or, with economy on, that economy exit\?/);
   assert.match(prose(section(read('skills/afk/SKILL.md'), 'Quality and proportionality')),
     /Economy mode is such an operator setting: it trims only the optional work its reference names, never a required gate/);
   assert.match(prose(read('skills/afk-internal-review/SKILL.md')), /With economy on, the standard tier/);

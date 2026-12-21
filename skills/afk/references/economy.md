@@ -39,7 +39,10 @@ The driver, the stages it runs, and a master-assigned session:
 
 1. **Critic rounds.** A design debate and the implementation self-review run
    one round, then one narrow re-check of that round's repairs. A further
-   round runs only when the last round found a supported P1. After the
+   round runs only when the last round found a supported P1. The re-check
+   names each finding the round repaired: one it closes is Fixed, one it does
+   not stays open, save that a P2 or minor may be Deferred with its reason.
+   After the
    re-check the debate ends when no finding is untriaged or contested, no
    supported P1 is open and no claim the design depends on is unverified; a
    contested finding is first settled by the focused verification
@@ -75,7 +78,8 @@ The driver, the stages it runs, and a master-assigned session:
   wrap-up or the operator's asking; a session finishing gets a live-work
   post.
 - **No stall check while a session is in a long step it announced, until the
-  time it stated has passed.**
+  time it stated has passed.** Its wakeup is set for the later of that time
+  and its stall time, so the check still comes.
 - **Read a diff by its counts, hashes and hunk headers, and a log by its
   counts and failing lines; read a full diff only where the project's rules
   require an elevated review of the surface it touches.**

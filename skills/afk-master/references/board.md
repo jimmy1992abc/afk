@@ -181,7 +181,8 @@ not shown again.
 
 Post it:
 
-- the full list at the four points above;
+- the full list at the four points above, save a session finishing with
+  economy on, which gets the live-work post;
 - otherwise the live-work post at the end of any turn in which a row was
   added, a status changed or `## Needs operator` changed — once, however many
   reports that turn handled.
@@ -198,7 +199,9 @@ post it: a board repeated without news trains the operator to skip it.
 
 A master whose context is spent leaves the board `active`. Take an `active`
 epic over only when the operator names it to this session and its master has
-stood down. Reload the board and set `master` to this session. A worker reports
+stood down. Reload the board, read `## standing` in `.afk/config.md` again as
+[standing rulings](planning.md#standing-rulings) says, and set `master` to
+this session. A worker reports
 to you once the operator agrees to it in that worker's window, so send each
 live session the request to put that to the operator there as a
 [choice](sessions.md#asking-in-a-workers-window), and bring its row up to date

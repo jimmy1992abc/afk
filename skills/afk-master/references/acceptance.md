@@ -104,7 +104,9 @@ use.
 - **Ratification.** With `gate-ratifies` standing and naming families, where a project rule
   requires the operator's sign-off on a change's text, a clean pass by each
   family the key names, on the head that carries that text, stands as that
-  sign-off. A fallback substitute for a named family never ratifies. A later
+  sign-off. Each pass must come from a role the run's profile gave that family
+  as its preferred reviewer: a role filled by fallback or substitution never
+  ratifies, whatever its family. A later
   change to that text needs a new clean pass. A sign-off the project requires
   the operator to make personally — a signature, a signed file — is not
   covered.
@@ -155,7 +157,8 @@ close yours, and your window shows the block only at
 [wrap-up](board.md#ending-the-epic), never while a worker session is live, a
 suite holds the host, or a change you must verify or merge is open. The
 session then no longer counts toward the session limit, and that turn's post
-is the full list.
+is the full list, or the live-work post with economy on, as
+[posting the board](board.md#posting-the-board) says.
 
 Once a change is confirmed landed, tell every live session that shares files
 with it, targets the same branch and has not landed its own change: the

@@ -192,8 +192,9 @@ leave to close, and has sent you nothing for the stall interval: 50 minutes, bel
 the host's prompt-cache lifetime (about an hour on Claude Code), so the session
 resumes with its context still cached. The operator's number under
 `## Policy` wins. With economy on, a session in a long step it announced, with
-the time it stated, is not checked before that time passes, as
-[economy mode](../../afk/references/economy.md#master) says. For each such session, once:
+the time it stated, is not checked before that time passes: record that time
+in its row's note, and set its wakeup for the later of that time and its stall
+time, as [economy mode](../../afk/references/economy.md#master) says. For each such session, once:
 
 1. If you owe it the next message — a landing, an answer, a `go`, an approval
    to relay — send that now, and record the lapse as yours in its row's note.
