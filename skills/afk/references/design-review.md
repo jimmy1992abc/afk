@@ -77,9 +77,9 @@ closure — an omitted finding is unexamined, not resolved. Then one of:
 - **With economy on**, the narrow re-check that
   [economy mode](economy.md#worker) defines ends the debate once no finding is
   untriaged or contested, no supported P1 is open and no claim the design
-  depends on is unverified, and it has named each finding the round repaired:
-  one it does not close stays open, save that a P2 or minor may be Deferred
-  with its reason. A P2 or minor it raises is Deferred with its reason; a
+  depends on is unverified, and it has given each finding the round repaired
+  a disposition: Fixed when closed, and a P2 or minor it does not close
+  Deferred with its reason. A P2 or minor it raises is Deferred with its reason; a
   supported P1 it raises or leaves open means another round.
 
 **Exit criteria — verified closure within the allowance.** Ask only: has the

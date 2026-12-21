@@ -41,8 +41,9 @@ The driver, the stages it runs, and a master-assigned session:
    one round, then one narrow re-check of that round's repairs. A further
    round runs only when the re-check raises a supported P1 or leaves one
    open. The re-check
-   names each finding the round repaired: one it closes is Fixed, one it does
-   not stays open, save that a P2 or minor may be Deferred with its reason.
+   gives each finding the round repaired a disposition: Fixed when it is
+   closed; otherwise a P1 stays open, which means another round, and a P2 or
+   minor is Deferred with its reason.
    After the
    re-check the debate ends when no finding is untriaged or contested, no
    supported P1 is open and no claim the design depends on is unverified; a

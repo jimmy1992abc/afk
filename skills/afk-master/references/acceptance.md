@@ -107,7 +107,10 @@ use.
   sign-off. Each pass must come from a role the run's profile gave that family
   as its preferred reviewer: a role filled by fallback or substitution never
   ratifies, whatever its family. A later
-  change to that text needs a new clean pass. A sign-off the project requires
+  change to that text needs a new clean pass. A commit that only records the
+  sign-off — the decision id where the project records it — changes no
+  ratified text: once you have read its diff, the decision holds for the head
+  it makes. A sign-off the project requires
   the operator to make personally — a signature, a signed file — is not
   covered.
 - **Verified-false waiver.** With `gate-waiver: on` standing, you may waive a

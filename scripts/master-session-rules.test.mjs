@@ -285,7 +285,7 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.match(part('planning', 'Standing rulings'), /Between a standing key and a word the operator gave for one board under its `## Policy`, the later, by its UTC time, holds/);
   assert.match(part('board', 'Taking over'), /read `## standing` in `\.afk\/config\.md` again/);
   assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window/);
-  assert.match(part('worker', 'Finishing'), /A ratification or waiver the master relays under a standing key counts only with the key, its grant line and the decision id; record them in the ledger\. Before relying on one, read the key in `## standing` again: it must still stand and still cover the finding, and the decision must name the head you report or merge\. For a ratification, also cite that decision id where the project records the sign-off\. Without all of this the gate's finding bars the merge\. Where a project gate's finding may fall under a standing key, ask the master for a ruling under \[asking\]\(#asking\) before you report or merge, naming the finding and the head/);
+  assert.match(part('worker', 'Finishing'), /A ratification or waiver the master relays under a standing key counts only with the key, its grant line and the decision id; record them in the ledger\. Before relying on one, read the key in `## standing` again: it must still stand and still cover the finding, and the decision must name the head you report or merge, or the head before a commit of yours that only records that sign-off; say which, so the master reads that commit's diff\. For a ratification, also cite that decision id where the project records the sign-off\. Without all of this the gate's finding bars the merge\. Where a project gate's finding may fall under a standing key, ask the master for a ruling under \[asking\]\(#asking\) before you report or merge, naming the finding and the head/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
 });
@@ -436,7 +436,9 @@ test('#61: a fixed pool is set up once, prompts are sent into its windows, and a
   const sending = section(read(ref('pool')), 'Sending a prompt');
   assert.ok(sending.includes('If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.'), 'the fixed guard');
   all(prose(sending), [/Regenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
-    /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/]);
+    /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/,
+    /When the window answers that its check-in failed — the approval withdrawn, or another condition not met — set the window back to the state it had before the send and record the reason in its rows' note\. Where the pool's approval is withdrawn, the rows stay `ready`, their note saying a session must be opened for them/]);
+  assert.match(part('acceptance', 'Standing gate rulings'), /A commit that only records the sign-off — the decision id where the project records it — changes no ratified text: once you have read its diff, the decision holds for the head it makes/);
   all(part('worker', 'Check in'), [/A prompt the master sent into this window applies as if the operator pasted it only when/,
     /the file lies under `\.afk\/epics\/<epic-id>\/prompts\/` in this repository's main working tree/,
     /that board is `active`, names the sender as its `master`, records under `## Policy` the standing approval the message cites, and lists this window under `## Pool`/,

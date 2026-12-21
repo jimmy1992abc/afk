@@ -34,7 +34,10 @@ required gate (#72).
   `GH_REPO` removed from the child's environment so the selector alone names
   the repository, and a host-less selector is written as
   `github.com/OWNER/REPO`. A configured `github-repository` without a host while
-  `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. It never
+  `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. The issue
+  read shares that selector, so a read and a write of one Issue name one host.
+  A remote names a repository only when its path is exactly OWNER/REPO, and a
+  configured value only as OWNER/REPO or HOST/OWNER/REPO. It never
   removes or creates a label.
 - **AC 3.** With no `wip-label` value it runs no command, prints one `SKIPPED` line and
   exits 0.
@@ -92,13 +95,16 @@ required gate (#72).
   `holding <S#>` guard are unchanged. A standing `off` granted after the
   approval a message cites withdraws it, at check-in and when the master sends
   a prompt; between a standing key and a board's own record, the later word
-  holds.
+  holds. A window whose check-in failed returns to its state before the send;
+  with the approval withdrawn its rows go to the manual prompt route.
 - **AC 14.** `session-limit` is the operator's stated number for the session limit.
 - **AC 15.** `gate-ratifies` naming role families: where a project rule requires the
   operator's sign-off on a change's text, a clean pass by each named family
   on the head carrying that text stands as that sign-off. Each pass comes from
   a role the run's profile gave that family as its preferred reviewer; a role
-  filled by fallback or substitution never ratifies, whatever its family. The master records it as a
+  filled by fallback or substitution never ratifies, whatever its family. A
+  commit that only records the sign-off keeps the decision, once the master
+  has read its diff. The master records it as a
   decision with its id; the worker cites that decision where the project
   records the sign-off. A sign-off the project requires the operator to make
   personally — a signature, a signed file — is not covered. A later change to
@@ -140,8 +146,9 @@ required gate (#72).
 - **AC 22a.** The debate's economy exit: after one round and one narrow re-check of
   that round's repairs, the debate ends when no finding is untriaged, no
   supported P1 is open and no claim the design depends on is unverified, and
-  the re-check has named each finding the round repaired: one it does not
-  close stays open, save that a P2 or minor may be Deferred with its reason. A
+  the re-check has given each finding the round repaired a disposition: Fixed
+  when closed, an unclosed P1 another round, an unclosed P2 or minor Deferred
+  with its reason. A
   P2 or minor the re-check raises is Deferred with its reason. A supported
   P1 the re-check raises or leaves open means another round.
 - **AC 22b.** Tiers are those of the master's model-label table, read host-neutrally:
@@ -397,3 +404,14 @@ structural-lens sweep over the whole diff then added: the later of a standing
 key and a board's own record holds; a taking-over master rereads
 `## standing`; a selftest runs the installed `gh` over the built command with
 `--help`; and pins for each master route an economy trim meets.
+
+Codex pass 3 (CX17–CX21) was admitted and repaired, the review extended past
+three cycles because its P1 count fell 4, 2, 1 and each round's findings were
+new: a remote names a repository only when its path is exactly OWNER/REPO,
+and a configured value only as OWNER/REPO or HOST/OWNER/REPO, for reads and
+writes alike; the shared selector always names the host, so the relay's
+issue read and the label write agree under any `GH_HOST`; a window whose
+check-in failed returns to its prior state, and with the approval withdrawn
+its rows go to the manual route; a commit that only records a sign-off keeps
+the ratification decision; and the economy exit gives every repaired finding
+a disposition.

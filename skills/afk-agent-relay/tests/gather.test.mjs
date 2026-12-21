@@ -95,8 +95,8 @@ const failed = { status: 1, stdout: '', stderr: 'boom', error: undefined };
 
 test('a github remote reads the issue through gh', () => {
   const { run, calls } = runnerFor('https://github.com/o/r.git', ok('issue body here'));
-  const g = gatherContext({ issue: ['42'] }, { run, readFile: () => null });
-  assert.ok(calls.includes('gh issue view 42 --repo o/r'), calls.join(' | '));
+  const g = gatherContext({ issue: ['42'] }, { run, readFile: () => null, env: {} });
+  assert.ok(calls.includes('gh issue view 42 --repo github.com/o/r'), calls.join(' | '));
   assert.match(g.text, /issue body here/);
   assert.equal(g.notes.length, 0);
 });
@@ -131,6 +131,12 @@ test('a configured forge with no adapter names itself and builds no command', ()
   assert.doesNotMatch(g.text, /wrong issue/);
   assert.equal(g.notes.length, 1);
   assert.match(g.notes[0], /no issue adapter for forge: bitbucket/);
+});
+
+test('a github.com remote is read there even when GH_HOST names another host', () => {
+  const { run, calls } = runnerFor('https://github.com/o/r.git', ok('body'));
+  gatherContext({ issue: ['42'] }, { run, readFile: () => null, env: { GH_HOST: 'ghe.example.test' } });
+  assert.ok(calls.includes('gh issue view 42 --repo github.com/o/r'), calls.join(' | '));
 });
 
 test('an unrecognised remote host falls back to github, still bound to its repo', () => {

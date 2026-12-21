@@ -99,6 +99,13 @@ worktree.
    say nothing else about it.
 4. On `holding <S#>`, set the window back to `awaiting clear` and its rows
    `ready to clear`.
+5. When the window answers that its check-in failed — the approval withdrawn,
+   or another condition not met — set the window back to the state it had
+   before the send and record the reason in its rows' note. Where the pool's
+   approval is withdrawn, the rows stay `ready`, their note saying a session
+   must be opened for them, and the prompt is offered and posted as the
+   [starter prompt](sessions.md#starter-prompt) describes. Otherwise repair
+   what failed and send again under these steps.
 
 ## A cleared window
 

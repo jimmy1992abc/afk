@@ -202,7 +202,9 @@ the merge as an unresolved check reading does. A ratification or waiver the
 master relays under a standing key counts only with the key, its grant line
 and the decision id; record them in the ledger. Before relying on one, read
 the key in `## standing` again: it must still stand and still cover the
-finding, and the decision must name the head you report or merge. For a
+finding, and the decision must name the head you report or merge, or the head before a
+commit of yours that only records that sign-off; say which, so the master
+reads that commit's diff. For a
 ratification, also cite that decision id where the project records the
 sign-off. Without all of this the gate's finding bars the merge. Where a
 project gate's finding may fall under a standing key, ask the master for a
