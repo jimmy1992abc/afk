@@ -154,14 +154,6 @@ saying who gave it, when, and the words:
 - `pool-prompt-binds: on` — a prompt the master sends into a pool window starts
   there without your ok.
 - `session-limit: <n>` — how many worker sessions may be live at once.
-- `gate-ratifies: <families>` — where your project's rules need your sign-off
-  on a change's text, a clean pass by the named review families on that head
-  stands as it. A sign-off you must make personally is not covered.
-- `gate-waiver: on` — the master may waive a project-gate finding it verified
-  false on code that gate approved before, and tells you after.
-- `waiver-classes: <classes>` — classes of project-gate finding you grant a
-  waiver for; the master applies one only to a finding it verified is inside
-  a class, and tells you after.
 
 Tell a master in its window that a ruling holds for every later master and it
 writes the key for you. A narrowing or withdrawal, said in any window, binds

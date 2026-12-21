@@ -21,7 +21,7 @@ into the plugin.
 ## What's new in 1.5.0
 
 - **Economy mode, on by default:** sessions leave out optional work — critic rounds past one round and a narrow re-check, unrequested re-runs, long reports, stronger subagent models than the work needs — and never a required review, suite or gate; set `economy: off` to keep the full set. See [the 1.5.0 release notes](docs/releases/1.5.0.md).
-- **Standing operator rulings:** `## standing` keys with their grant lines let every master keep a ruling without asking again — the pool's prompt approval, the session limit, gate ratification and project-gate waivers.
+- **Standing operator rulings:** `## standing` keys with their grant lines let every master keep a ruling without asking again — the pool's prompt approval and the session limit.
 - **Work-in-progress label:** `wip-label:` under `## forge` has the driver and the master add one label to each scoped Issue, add-only and best-effort.
 
 ## What's new in 1.4.2
@@ -479,9 +479,6 @@ economy: on           # on (default) · off
 ## standing
 # pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
 # session-limit:         # positive integer · off
-# gate-ratifies:         # off · role families, comma-separated
-# gate-waiver:           # on · off
-# waiver-classes:        # off · classes, semicolon-separated
 
 ## invariants
 ```

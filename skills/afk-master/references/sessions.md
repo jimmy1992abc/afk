@@ -184,8 +184,9 @@ resend a held message, since the host delivers it once approved.
 Nothing wakes you when a session goes quiet, so check for a stall at the start
 of each of your turns, reading each session's `last heard` on the board. Where
 the host offers a one-shot scheduled wakeup, also set one for the earliest
-`last heard` plus the stall interval, so the check runs when no message
-arrives, and move it when that time moves.
+check time across the live sessions — each one's `last heard` plus the stall
+interval, or the later time economy sets below — so the check runs when no
+message arrives, and move it when that time moves.
 
 A live session is checked when it is neither ready to close nor accepted with
 leave to close, and has sent you nothing for the stall interval: 50 minutes, below
@@ -193,7 +194,7 @@ the host's prompt-cache lifetime (about an hour on Claude Code), so the session
 resumes with its context still cached. The operator's number under
 `## Policy` wins. With economy on, a session in a long step it announced, with
 the time it stated, is not checked before that time passes: record that time
-in its row's note, and set its wakeup for the later of that time and its stall
+in its row's note; its check time is the later of that time and its stall
 time, as [economy mode](../../afk/references/economy.md#master) says. For each such session, once:
 
 1. If you owe it the next message — a landing, an answer, a `go`, an approval

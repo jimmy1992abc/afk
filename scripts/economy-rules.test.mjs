@@ -38,8 +38,8 @@ test('the master trims exactly the four optional kinds the issue lists', () => {
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
-    /No stall check while a session is in a long step it announced, until the time it stated has passed\. Its wakeup is set for the later of that time and its stall time, so the check still comes/,
-    /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require an elevated review of the surface it touches, or where a \[standing ruling\]\(\.\.\/\.\.\/afk-master\/references\/planning\.md#standing-rulings\) turns on what the diff holds/,
+    /No stall check while a session is in a long step it announced, until the time it stated has passed\. Its check time is the later of that time and its stall time, and the one wakeup goes to the earliest check time across sessions, so every check still comes/,
+    /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require an elevated review of the surface it touches\./,
   ]);
 });
 
@@ -80,7 +80,8 @@ test('every consumer routes to the one economy reference', () => {
 
 test('the master routes that a trim changes defer to it where they meet', () => {
   const master = (name, heading) => prose(section(read(`skills/afk-master/references/${name}.md`), heading));
-  assert.match(master('sessions', 'A silent session'), /record that time in its row's note, and set its wakeup for the later of that time and its stall time/);
+  assert.match(master('sessions', 'A silent session'), /record that time in its row's note; its check time is the later of that time and its stall time/);
+  assert.match(master('sessions', 'A silent session'), /set one for the earliest check time across the live sessions — each one's `last heard` plus the stall interval, or the later time economy sets below/);
   assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on, which gets the live-work post/);
   assert.match(master('acceptance', 'Outcome'), /that turn's post is the full list, or the live-work post with economy on/);
   assert.match(master('board', 'Archiving the board'), /about 40 KB with economy on/);

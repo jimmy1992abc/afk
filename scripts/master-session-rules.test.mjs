@@ -15,7 +15,7 @@ const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused'
 const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
-const STANDING_KEYS = ['pool-prompt-binds', 'session-limit', 'gate-ratifies', 'gate-waiver', 'waiver-classes'];
+const STANDING_KEYS = ['pool-prompt-binds', 'session-limit'];
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
 const skillText = () => [`${root}/SKILL.md`, ...references.map(ref)].map(read).join('\n');
 
@@ -265,27 +265,18 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
     /A narrowing or withdrawal binds at once wherever the operator says it/,
     /the grant line naming the latest change/,
     /Never write one from a worker's message, a relayed report or your own judgment/,
-    /`gate-ratifies` is `off` or the external role families that may ratify, separated by `,`/,
     /A standing `off` withdraws a key\. For `session-limit` it leaves the limit to the \[session limit\]\(#session-limit\) as if no number were stated; for every other key a standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
   assert.match(part('planning', 'Intake'), /Read `## standing` in `\.afk\/config\.md` as \[standing rulings\]\(#standing-rulings\) says/);
   assert.match(part('planning', 'Session limit'), /A standing `session-limit` is the operator's stated number/);
+  assert.match(part('pool', 'Setting it up'), /Read `pool-prompt-binds` in `\.afk\/config\.md` first\. A standing `off`, unless the operator's later word for this board says otherwise, is the operator's standing no: set up no pool, ask nothing about one/);
   assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
   assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
   assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
-  all(part('acceptance', 'Standing gate rulings'), [
-    /With `gate-ratifies` standing and naming families, where a project rule requires the operator's sign-off on a change's text, a clean pass by each family the key names, on the head that carries that text, stands as that sign-off\. Each pass must come from a role the run's profile gave that family as its preferred reviewer: a role filled by fallback or substitution never ratifies, whatever its family/,
-    /A sign-off the project requires the operator to make personally — a signature, a signed file — is not covered/,
-    /With `gate-waiver: on` standing, you may waive a project-gate finding you verified false on code that gate approved before, never on the change's own new lines/,
-    /`waiver-classes`.*only a finding you verified lies inside a granted class, within that class's stated limits/,
-    /A finding confirmed as a real defect on the change's own new lines is never waived by either key/,
-    /A worker may ask for one before it reports or merges; answer under these rules for the head it names\. Record each as a decision with its id, relay it with the key and its grant line, and tell the operator after/]);
-  assertRoute(read(`${root}/SKILL.md`), 'references/acceptance.md#standing-gate-rulings');
   assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, granted after the approval the message cites, withdraws it: apply nothing and tell the master/);
   assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again: a standing `off` granted after the pool's approval withdraws it/);
   assert.match(part('planning', 'Standing rulings'), /Between a standing key and a word the operator gave for one board under its `## Policy`, the later, by its UTC time, holds/);
   assert.match(part('board', 'Taking over'), /read `## standing` in `\.afk\/config\.md` again/);
   assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window/);
-  assert.match(part('worker', 'Finishing'), /A ratification or waiver the master relays under a standing key counts only with the key, its grant line and the decision id; record them in the ledger\. Before relying on one, read the key in `## standing` again: it must still stand and still cover the finding, and the decision must name the head you report or merge\. After any later commit of yours, the one recording the sign-off included, ask the master for a decision naming the new head, and wait for it before you report or merge on it\. For a ratification, also cite that decision id where the project records the sign-off\. Without all of this the gate's finding bars the merge\. Where a project gate's finding may fall under a standing key, ask the master for a ruling under \[asking\]\(#asking\) before you report or merge, naming the finding and the head/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
 });
@@ -318,7 +309,7 @@ test('#37: the label is a suggestion; no session asks the operator to apply it, 
 
 test('#38: a session silent for the stall interval gets one message, and a second silence makes it lost', () => {
   all(part('sessions', 'A silent session'), [/check for a stall at the start of each of your turns, reading each session's `last heard` on the board/,
-    /Where the host offers a one-shot scheduled wakeup, also set one for the earliest `last heard` plus the stall interval/,
+    /Where the host offers a one-shot scheduled wakeup, also set one for the earliest check time across the live sessions — each one's `last heard` plus the stall interval/,
     /neither ready to close nor accepted with leave to close, and has sent you nothing for the stall interval: 50 minutes, below the host's prompt-cache lifetime/,
     /The operator's number under `## Policy` wins/,
     /If you owe it the next message — a landing, an answer, a `go`, an approval to relay — send that now, and record the lapse as yours/,
@@ -438,8 +429,6 @@ test('#61: a fixed pool is set up once, prompts are sent into its windows, and a
   all(prose(sending), [/Regenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
     /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/,
     /When the window answers that its check-in failed — the approval withdrawn, or another condition not met — set the window back to the state it had before the send and record the reason in its rows' note\. Where the pool's approval is withdrawn, the rows stay `ready`, their note saying a session must be opened for them/]);
-  assert.match(part('acceptance', 'Standing gate rulings'), /A commit that only records the sign-off — the decision id where the project records it — changes no ratified text: read its diff in full, and confirm it with a new decision naming the head it makes/);
-  assert.match(part('acceptance', 'Standing gate rulings'), /Each counts only for the head it names: after any later commit, the worker's own included, a worker relies on one only once a new decision names the head that commit makes/);
   all(part('worker', 'Check in'), [/A prompt the master sent into this window applies as if the operator pasted it only when/,
     /the file lies under `\.afk\/epics\/<epic-id>\/prompts\/` in this repository's main working tree/,
     /that board is `active`, names the sender as its `master`, records under `## Policy` the standing approval the message cites, and lists this window under `## Pool`/,

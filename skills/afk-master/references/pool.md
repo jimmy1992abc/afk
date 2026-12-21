@@ -14,7 +14,11 @@ where you ask, `/model`. Without a pool, sessions open and close as the
 
 ## Setting it up
 
-Set a pool up once the operator agrees to one at [intake](planning.md#intake):
+Read `pool-prompt-binds` in `.afk/config.md` first. A standing `off`, unless
+the operator's later word for this board says otherwise, is the operator's
+standing no: set up no pool, ask nothing about one, and offer and post prompts
+as the [starter prompt](sessions.md#starter-prompt) describes. Otherwise set a
+pool up once the operator agrees to one at [intake](planning.md#intake):
 
 1. **Size.** Recommend as many windows as the
    [session limit](planning.md#session-limit), and how many on each tier the

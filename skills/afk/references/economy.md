@@ -80,13 +80,12 @@ The driver, the stages it runs, and a master-assigned session:
   wrap-up or the operator's asking; a session finishing gets a live-work
   post.
 - **No stall check while a session is in a long step it announced, until the
-  time it stated has passed.** Its wakeup is set for the later of that time
-  and its stall time, so the check still comes.
+  time it stated has passed.** Its check time is the later of that time and
+  its stall time, and the one wakeup goes to the earliest check time across
+  sessions, so every check still comes.
 - **Read a diff by its counts, hashes and hunk headers, and a log by its
   counts and failing lines; read a full diff only where the project's rules
-  require an elevated review of the surface it touches, or where a
-  [standing ruling](../../afk-master/references/planning.md#standing-rulings)
-  turns on what the diff holds.**
+  require an elevated review of the surface it touches.**
 
 These are level 3 workflow instructions: they name what a session may leave
 out, and nothing here checks that it did.

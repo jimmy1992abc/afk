@@ -18,6 +18,8 @@ required gate (#72).
   as the operator's sign-off on rule text; the master waiving a project-gate
   finding it verified false; standing waiver classes. Each becomes a config key
   with its grant, read at intake, cited by workers, and withdrawn the same way.
+  This PR delivers the first two; the three gate keys were cut at Codex pass
+  5 and stay open on #68 (see "PR gate repairs").
 - **#72.** A key `economy: on|off`, default `on`, read by the driver, the
   worker route and the master. On, it trims the optional extras the Issue
   lists; on or off, it never trims a required gate.
@@ -62,12 +64,10 @@ required gate (#72).
 
 ### #68
 
-- **AC 8.** A `## standing` section holds five keys, each with a `<key>-grant` line —
+- **AC 8.** A `## standing` section holds two keys, each with a `<key>-grant` line —
   who, when (UTC) and the words in English paraphrase, on one line:
-  `pool-prompt-binds` (`on`/`off`), `session-limit` (positive integer),
-  `gate-ratifies` (`off`, or the external role families that may ratify,
-  separated by `,`, for example `codex`), `gate-waiver` (`on`/`off`) and
-  `waiver-classes` (classes separated by `;`). The template carries them
+  `pool-prompt-binds` (`on`/`off`) and `session-limit` (positive integer, or
+  `off`). The template carries them
   commented; an absent key is not standing and today's behaviour holds.
 - **AC 9.** A key is standing only when its value is valid and its grant line is not
   blank. Otherwise the master treats it as unset, asks as it does today, and
@@ -98,32 +98,10 @@ required gate (#72).
   holds. A window whose check-in failed returns to its state before the send;
   with the approval withdrawn its rows go to the manual prompt route.
 - **AC 14.** `session-limit` is the operator's stated number for the session limit.
-- **AC 15.** `gate-ratifies` naming role families: where a project rule requires the
-  operator's sign-off on a change's text, a clean pass by each named family
-  on the head carrying that text stands as that sign-off. Each pass comes from
-  a role the run's profile gave that family as its preferred reviewer; a role
-  filled by fallback or substitution never ratifies, whatever its family. A
-  commit that only records the sign-off needs the master's new decision naming
-  the head it makes, after a full read of its diff. The master records it as a
-  decision with its id; the worker cites that decision where the project
-  records the sign-off. A sign-off the project requires the operator to make
-  personally — a signature, a signed file — is not covered. A later change to
-  that text needs a new clean pass.
-- **AC 16.** `gate-waiver: on`: the master may waive a project-gate finding it verified
-  false on code that gate approved before, never on the change's own new
-  lines. It records the waiver as a decision, relays it to the worker, and
-  tells the operator after.
-- **AC 17.** `waiver-classes`: the master waives only a finding it verified lies inside
-  a granted class, within that class's stated limits, records each use as a
-  decision, relays it, and tells the operator after. A finding confirmed as a
-  real defect on the change's own new lines is never waived by either key.
-- **AC 18.** A worker applies a ratification or waiver only when the master relays it
-  with the key, its grant line and the decision id, after reading the key
-  again and checking the decision names its head; it records them in its
-  ledger and asks the master for one before it reports or merges. A decision
-  counts only for the head it names: after any later commit, the worker's own
-  included, the worker waits for a new decision naming the new head. Without
-  that, the gate's finding bars the merge as today. `off` withdraws any key.
+- **AC 15–18 (cut from this PR).** Gate ratification (`gate-ratifies`) and
+  project-gate waivers (`gate-waiver`, `waiver-classes`), with the worker's
+  relay rule, were taken out at Codex pass 5 and stay open on #68 with the
+  findings that drove the cut. `off` withdraws either remaining key.
 
 ### #72
 
@@ -178,8 +156,7 @@ The acceptance criteria above, with these invariants:
   command; a config with no `## standing` keys behaves as 1.4.2.
 - **Authority does not widen.** A standing key is the operator's recorded
   grant; a master writes one only on the operator's own words in its window
-  that make it standing; a worker applies a waiver or ratification only with
-  key, grant and decision id; a narrowing or withdrawal binds at once. A master's own judgment never becomes a standing key.
+  that make it standing; a narrowing or withdrawal binds at once. A master's own judgment never becomes a standing key.
 - **No project specifics** in any plugin file.
 - **Level vocabulary.** The label helper constrains only runs routed through
   it (level 2 when invoked); everything else is level 3 doctrine.
@@ -258,10 +235,9 @@ testable; a helper beside the forge adapter can, against a fake `gh` on
 reference states the grammar, the valid values and what an invalid line means.
 The master's references change where each ruling is asked or applied today:
 pool setup step 3 (approval), the session limit's cap, intake's policy step,
-the board's `## Policy` row, the starter prompt, acceptance's project gates,
-and the handover prompt's policy line. The worker route changes at check-in
-(the pool approval may be a key) and at finishing (a relayed waiver or
-ratification). One new master reference section owns the keys' grammar and
+the board's `## Policy` row, the starter prompt and the handover prompt's
+policy line. The worker route changes at check-in (the pool approval may be a
+key). One new master reference section owns the keys' grammar and
 rules, so the other references link to it instead of restating it.
 
 ### Economy (#72)
@@ -303,9 +279,9 @@ place.
 | `skills/afk-master/references/board.md` | edit | policy row, archive size, posting |
 | `skills/afk-master/references/sessions.md` | edit | `Standing:` line, label, stall check |
 | `skills/afk-master/references/pool.md` | edit | approval from config |
-| `skills/afk-master/references/acceptance.md` | edit | ratification, waivers, diff reads |
+| `skills/afk-master/references/acceptance.md` | edit | economy diff reads, session-finish post |
 | `skills/afk-master/references/handover.md` | edit | keys not copied |
-| `skills/afk-master/references/worker.md` | edit | check-in key, relayed waiver, reports |
+| `skills/afk-master/references/worker.md` | edit | check-in key, reports |
 | `scripts/economy-rules.test.mjs` | new | #72 selftest |
 | `scripts/master-session-rules.test.mjs` | edit | #68 pins |
 | `docs/master-session.md`, `README.md` | edit | operator guide, config block |
@@ -427,3 +403,19 @@ on a diff's content; a remote path with an empty segment names no
 repository; a configured `github-repository` emptied by removing its userinfo
 is refused, not replaced by the remote; the helper's CLI runs through a
 symlinked plugin root.
+
+Codex pass 5 (CX28–CX32) returned a third P1 in #68's ratification logic:
+recording a ratification's decision id in a tracked file makes a new head
+that needs a new decision, which needs recording again, so the loop never
+converges. Under the coordinating session's standing rule for that case, the
+three gate keys (`gate-ratifies`, `gate-waiver`, `waiver-classes`), the
+master's standing gate rulings and the worker's relay rule were cut from this
+PR together, since they share the decision-per-head mechanism and a pass 5
+P2 (a changed grant did not invalidate an earlier decision) sat there too.
+They stay open on #68 with these findings. The other pass 5 P2s were
+repaired: pool setup reads a standing `pool-prompt-binds: off` before
+allocating windows and asks nothing; an HTTP remote with an explicit port
+names no repository; the one stall wakeup goes to the earliest check time
+across sessions, each adjusted for an announced long step. With no standing
+ruling left that turns on a diff's content, economy's diff-read clause for
+one was removed with them.

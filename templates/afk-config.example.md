@@ -80,13 +80,5 @@ economy: on              # on (default): trim optional work, never a required ga
 # pool-prompt-binds-grant:
 # session-limit:         # positive integer: live worker sessions · off
 # session-limit-grant:
-# gate-ratifies:         # off · role families, separated by `,`, whose clean pass stands as the
-#                        #   operator's sign-off on rule text a project requires it for
-# gate-ratifies-grant:
-# gate-waiver:           # on · off: the master may waive a project-gate finding it verified false
-#                        #   on code that gate approved before
-# gate-waiver-grant:
-# waiver-classes:        # off · classes of project-gate finding the operator granted, separated by `;`
-# waiver-classes-grant:
 
 ## invariants
