@@ -84,9 +84,12 @@ required gate (#72).
   or withdrawal binds at once wherever the operator says it: in a master's
   window that master writes it; in a worker's window the worker reports it
   with the operator's words and the UTC time they were given, and the master
-  writes it. Every write rereads the key and goes in only when the operator's
-  words are later than the grant line's time; otherwise the master records
-  both under `## Policy` and tells the operator. The grant line names the
+  writes it. Every write is made under one lock all masters share
+  (`.afk/standing.lock`, created by an operation that fails if it exists): it
+  rereads the key and goes in only when the operator's words are later than
+  the grant line's time, key and grant line in one write; otherwise the
+  master records both under `## Policy` and tells the operator. A lock that
+  stays ten minutes is left for the operator to remove; nothing is written. The grant line names the
   latest change. Every later master reads it.
 - **AC 12.** A starter prompt carries one `Standing:` line naming the standing keys and
   their values, citing `.afk/config.md`, in place of each ruling's text and
@@ -445,3 +448,15 @@ offers no pool under a standing `off`; a withdrawn approval, found at a send
 or by a failed check-in, takes every `ready to clear` row back to the manual
 route; a worker's long-step notice is a sanctioned one-line report; and the
 helper's CLI guard treats an `argv[1]` naming no file as not this module.
+
+Codex pass 7 (CX39–CX43) returned 1 P1 and 4 P2. The P1 was admitted and
+repaired: two masters could each reread an old grant and write in reverse
+order, so every write to `## standing` now runs under one shared lock around
+the reread, the time comparison and the single write of key and grant line.
+The four P2s lie off that path and, under the operator's rule for this
+review, are recorded on their Issues rather than repaired here: URL
+normalisation can reshape a remote path before the OWNER/REPO check (#67); a
+row that becomes eligible after a withdrawn pool approval has no route
+(#68); a worker is not given the stall interval its long-step notice depends
+on, and economy's master log read can skip a not-evaluated notice that
+acceptance must read (#72).

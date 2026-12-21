@@ -208,10 +208,16 @@ for one board under its `## Policy`, the later, by its UTC time, holds.
   `## Policy` and tell every live session it reaches. It binds every later
   master. A worker's report without that time writes nothing: ask the worker
   for it.
-- **Write only what is newer.** Just before each write there, read the key
-  again: where its grant line gives a time, write only when the operator gave
-  the words after it. Where that line is as new or newer, write nothing;
-  record the words under `## Policy` with both times and tell the operator.
+- **Write under the lock, and only what is newer.** Every write there is
+  made under one lock all masters share: create the directory
+  `.afk/standing.lock` with an operation that fails if it already exists
+  (`mkdir` without `-p`). Holding it, read the key again. Where its grant line
+  gives a time and the operator gave the words no later than it, write
+  nothing: record the words under `## Policy` with both times and tell the
+  operator. Otherwise set the key and its grant line in one write. Remove the
+  lock either way. While another master holds it, try again each minute; one
+  still there after ten minutes stays in place: write nothing, record the
+  words under `## Policy`, and ask the operator to remove it.
 - Show the operator each line you write there.
 
 ## Confirming the plan
