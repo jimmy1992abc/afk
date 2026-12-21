@@ -77,20 +77,18 @@ required gate (#72).
 - **AC 10.** At intake the master reads `## standing` and records each standing key
   under `## Policy` with `.afk/config.md` as its source, and asks nothing a
   standing key already settles. It reads the key again before each use.
-- **AC 11.** A master writes a grant into `## standing` only when the operator's own
-  words in its window make it standing — said once that it holds for every
-  later master, as #53 requires of a standing merge word. A grant without
-  those words is recorded under that board's `## Policy` alone. A narrowing
-  or withdrawal binds at once wherever the operator says it: in a master's
-  window that master writes it; in a worker's window the worker reports it
-  with the operator's words and the UTC time they were given, and the master
-  writes it. Every write is made under one lock all masters share
-  (`.afk/standing.lock`, created by an operation that fails if it exists): it
-  rereads the key and goes in only when the operator's words are later than
-  the grant line's time, key and grant line in one write; otherwise the
-  master records both under `## Policy` and tells the operator. A lock that
-  stays ten minutes is left for the operator to remove; nothing is written. The grant line names the
-  latest change. Every later master reads it.
+- **AC 11.** Only the operator writes `## standing`; no master or worker does. When
+  the operator's own words in a master's window make a ruling standing —
+  said once that it holds for every later master, as #53 requires of a
+  standing merge word — the master records them under `## Policy` with their
+  UTC time and shows the operator the key and grant lines to set. Words
+  without that are recorded under that board's `## Policy` alone. A
+  narrowing or withdrawal binds that board at once wherever the operator
+  says it: in a master's window that master records it; in a worker's window
+  the worker reports it with the operator's words and the UTC time they were
+  given, and its master records it. The master shows the operator the lines
+  that set it for every later master. (Cut at Codex pass 8: masters writing
+  the keys; see "PR gate repairs".)
 - **AC 12.** A starter prompt carries one `Standing:` line naming the standing keys and
   their values, citing `.afk/config.md`, in place of each ruling's text and
   history.
@@ -171,8 +169,9 @@ The acceptance criteria above, with these invariants:
   operator's choice in #72. A config with no `wip-label` runs no label
   command; a config with no `## standing` keys behaves as 1.4.2.
 - **Authority does not widen.** A standing key is the operator's recorded
-  grant; a master writes one only on the operator's own words in its window
-  that make it standing; a narrowing or withdrawal binds at once. A master's own judgment never becomes a standing key.
+  grant, set by the operator; a master records the operator's words and
+  shows the lines to set; a narrowing or withdrawal binds the board it is
+  said for at once. A master's own judgment never becomes a standing key.
 - **No project specifics** in any plugin file.
 - **Level vocabulary.** The label helper constrains only runs routed through
   it (level 2 when invoked); everything else is level 3 doctrine.
@@ -460,3 +459,20 @@ row that becomes eligible after a withdrawn pool approval has no route
 (#68); a worker is not given the stall interval its long-step notice depends
 on, and economy's master log read can skip a not-evaluated notice that
 acceptance must read (#72).
+
+Codex pass 8 (CX44, CX45 and repeats of CX40–CX43) returned a third
+consecutive P1 in the masters' writes of `## standing`: a lock left by a
+crashed master would block a withdrawal's write while other masters and
+workers kept reading the old `on`. Under the same rule as the pass 5 cut, the
+writes were taken out rather than given more mechanism: only the operator
+sets `## standing`; a master records the operator's standing words and any
+narrowing or withdrawal under its board's `## Policy` at once, binding that
+board by the later-word rule, and shows the operator the lines to set. The
+time a worker relays with a withdrawal stays, for that record. The writes
+and the findings behind the cut stay open on #68. The pass 8 P2 on the same
+path was repaired: a pool approved by the key itself is withdrawn once the
+key no longer stands `on`, as is one withdrawn under the board's
+`## Policy`, and a worker's check-in honours both. CX41 lies in the section
+that repair rewrote and was repaired with it: a row that becomes eligible
+while the approval is withdrawn goes to the manual route. CX40, CX42 and
+CX43 stay recorded on their Issues.

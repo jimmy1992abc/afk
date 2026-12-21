@@ -20,8 +20,9 @@ gives this session. The standing approval may be the `pool-prompt-binds` key:
 the message cites it, and your own read of `## standing` in `.afk/config.md`
 shows `pool-prompt-binds: on` standing. That replaces only the condition that `## Policy` records
 the approval; every other condition above still holds. A standing
-`pool-prompt-binds: off` there, granted after the approval the message cites,
-withdraws it: apply nothing and tell the master. Record that approval in the ledger as the source of the
+`pool-prompt-binds: off` there, or a withdrawal recorded under the board's
+`## Policy`, given after the approval the message cites, withdraws it: apply
+nothing and tell the master. Record that approval in the ledger as the source of the
 prompt's lines. Otherwise apply nothing and tell the master what failed. A
 window that holds an earlier session, finished or not, never starts a second
 one: reply `holding <S#>` to the master.
@@ -130,7 +131,7 @@ led by `[S<n> <subject>]`. Tell the master:
 - what the operator decided in this window that the board tracks, including
   the answer to a choice put to the operator here, and a narrowing or
   withdrawal of a standing key the operator gave in this window, with the
-  operator's words and the UTC time they were given, so the master writes it;
+  operator's words and the UTC time they were given, so the master records it;
 - a follow-up worth tracking, saying whether it is small and on this
   session's own surface, so the master can triage it;
 - each item ready or done, with the evidence [finishing](#finishing) names;

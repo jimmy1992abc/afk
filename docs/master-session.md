@@ -156,9 +156,9 @@ saying who gave it, when, and the words:
 - `session-limit: <n>` — how many worker sessions may be live at once.
 
 Tell a master in its window that a ruling holds for every later master and it
-writes the key for you. A narrowing or withdrawal, said in any window, binds
-at once; a worker passes it on with the time you said it, and a master writes
-it only over an older grant.
+shows you the lines to add; you set them. A narrowing or withdrawal, said in
+any window, binds that master's board at once, and the master shows you the
+lines that make it bind every later master.
 
 ## Economy mode
 

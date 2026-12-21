@@ -83,9 +83,9 @@ worktree.
 
 ## Sending a prompt
 
-1. Read `pool-prompt-binds` in `.afk/config.md` again: a standing `off`
-   granted after the pool's approval withdraws it. Then send nothing and apply
-   [a withdrawn approval](#a-withdrawn-approval). Otherwise regenerate the
+1. Read `pool-prompt-binds` in `.afk/config.md` again. Where the pool's
+   approval is [withdrawn](#a-withdrawn-approval), send nothing and apply that
+   section. Otherwise regenerate the
    [starter prompt](sessions.md#starter-prompt) from the board, with `Label`
    naming the window and `Model` the window's model, and save it.
 2. Send the window one message, led by `[S<n> <subject>]`: that this is your
@@ -111,17 +111,21 @@ worktree.
 
 ## A withdrawn approval
 
-A standing `pool-prompt-binds: off` granted after the pool's approval, found
-at a send or reported by a failed check-in, withdraws the approval for every
-window until a later word of the operator restores it, as
+The pool's approval is withdrawn by a later word of the operator — a
+standing `pool-prompt-binds: off` granted after it, or a withdrawal recorded
+under `## Policy` — and an approval that is that key itself is withdrawn once
+the key no longer stands `on`. Found at a send, from a failed check-in, or
+when the operator's words reach you, it holds for every window until a later
+word of the operator restores it, as
 [standing rulings](planning.md#standing-rulings) says. Until then send no
 prompt into a pool window and set no row `ready to clear`. Every
-`ready to clear` row, and the rows of a failed check-in, go `ready`, each
-note saying a session must be opened for it, and their prompts are offered
-and posted as the [starter prompt](sessions.md#starter-prompt) describes. A
-window keeps its state, or the one it had before the send, and a session live
-in it runs on. Record the withdrawal under `## Policy` with its grant, and say
-so once in the next post.
+`ready to clear` row, the rows of a failed check-in, and every row that
+becomes eligible while it holds go `ready`, each note saying a session must
+be opened for it, and their prompts are offered and posted as the
+[starter prompt](sessions.md#starter-prompt) describes. A window keeps its
+state, or the one it had before the send, and a session live in it runs on.
+Record the withdrawal under `## Policy` with its source and time, and say so
+once in the next post.
 
 ## A cleared window
 

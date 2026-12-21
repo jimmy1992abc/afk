@@ -260,11 +260,9 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
     /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time/,
     /treat it as unset, ask as you would without it, and say once which line you could not read/,
     /Read the key again before each use/,
-    /Write a grant into `## standing` only when the operator's own words in this window make it standing: said once that it holds for every later master/,
-    /A grant without those words is recorded under this board's `## Policy` alone/,
-    /A narrowing or withdrawal binds at once wherever the operator says it/,
-    /the grant line naming the latest change/,
-    /Never write one from a worker's message, a relayed report or your own judgment/,
+    /Only the operator writes there\./,
+    /Never write `## standing` yourself, whether from the operator's words, a worker's report or your own judgment\. When the operator's own words in this window make a ruling standing — said once that it holds for every later master, as a standing merge word needs — record them under `## Policy` with their UTC time and show the operator the key and grant lines to set there\. Words without that are recorded under this board's `## Policy` alone/,
+    /A narrowing or withdrawal binds this board at once wherever the operator says it\. Said here, or reported by a worker with the operator's words from its window and the UTC time they were given, record it under `## Policy` with that time, tell every live session it reaches, and show the operator the lines that set it in `## standing` for every later master\. Ask a worker whose report lacks that time for it/,
     /A standing `off` withdraws a key\. For `session-limit` it leaves the limit to the \[session limit\]\(#session-limit\) as if no number were stated; for every other key a standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
   assert.match(part('planning', 'Intake'), /Read `## standing` in `\.afk\/config\.md` as \[standing rulings\]\(#standing-rulings\) says/);
   assert.match(part('planning', 'Session limit'), /A standing `session-limit` is the operator's stated number/);
@@ -272,18 +270,16 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
   assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
   assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
-  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, granted after the approval the message cites, withdraws it: apply nothing and tell the master/);
-  assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again: a standing `off` granted after the pool's approval withdraws it\. Then send nothing and apply \[a withdrawn approval\]\(#a-withdrawn-approval\)/);
-  all(part('pool', 'A withdrawn approval'), [/found at a send or reported by a failed check-in, withdraws the approval for every window until a later word of the operator restores it/,
-    /send no prompt into a pool window and set no row `ready to clear`\. Every `ready to clear` row, and the rows of a failed check-in, go `ready`, each note saying a session must be opened for it, and their prompts are offered and posted as the \[starter prompt\]\(sessions\.md#starter-prompt\) describes/]);
+  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, or a withdrawal recorded under the board's `## Policy`, given after the approval the message cites, withdraws it: apply nothing and tell the master/);
+  assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again\. Where the pool's approval is \[withdrawn\]\(#a-withdrawn-approval\), send nothing and apply that section/);
+  all(part('pool', 'A withdrawn approval'), [/The pool's approval is withdrawn by a later word of the operator — a standing `pool-prompt-binds: off` granted after it, or a withdrawal recorded under `## Policy` — and an approval that is that key itself is withdrawn once the key no longer stands `on`/,
+    /Found at a send, from a failed check-in, or when the operator's words reach you, it holds for every window until a later word of the operator restores it/,
+    /send no prompt into a pool window and set no row `ready to clear`\. Every `ready to clear` row, the rows of a failed check-in, and every row that becomes eligible while it holds go `ready`, each note saying a session must be opened for it, and their prompts are offered and posted as the \[starter prompt\]\(sessions\.md#starter-prompt\) describes/]);
   assert.match(part('planning', 'Intake'), /Where step 5 recorded `pool-prompt-binds` standing at `off`, and the operator has given no later word for this board, offer none and ask nothing about one/);
-  all(part('planning', 'Standing rulings'), [/reported by a worker with the operator's words from its window and the UTC time they were given/,
-    /A worker's report without that time writes nothing: ask the worker for it/,
-    /Write under the lock, and only what is newer\. Every write there is made under one lock all masters share: create the directory `\.afk\/standing\.lock` with an operation that fails if it already exists \(`mkdir` without `-p`\)\. Holding it, read the key again\. Where its grant line gives a time and the operator gave the words no later than it, write nothing: record the words under `## Policy` with both times and tell the operator\. Otherwise set the key and its grant line in one write\. Remove the lock either way/,
-    /While another master holds it, try again each minute; one still there after ten minutes stays in place: write nothing, record the words under `## Policy`, and ask the operator to remove it/]);
+  assert.doesNotMatch(read(ref('planning')), /standing\.lock|set the key to its narrower value/, 'no master writes `## standing`');
   assert.match(part('planning', 'Standing rulings'), /Between a standing key and a word the operator gave for one board under its `## Policy`, the later, by its UTC time, holds/);
   assert.match(part('board', 'Taking over'), /read `## standing` in `\.afk\/config\.md` again/);
-  assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window, with the operator's words and the UTC time they were given, so the master writes it/);
+  assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window, with the operator's words and the UTC time they were given, so the master records it/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
 });

@@ -176,6 +176,7 @@ the operator changes it: its windows are the places live sessions take.
 `## standing` in `.afk/config.md` holds rulings the operator made once for
 every master, so no master asks them again. Each key has a `<key>-grant` line
 on one line: who gave it, when (UTC), and the words in English paraphrase.
+Only the operator writes there.
 
 | Key | Value | What it settles |
 | --- | --- | --- |
@@ -194,31 +195,21 @@ for one board under its `## Policy`, the later, by its UTC time, holds.
 
 - **Record** each standing key under `## Policy` with its grant and
   `.afk/config.md` as its source.
-- **Read the key again before each use**: another master may have narrowed or
+- **Read the key again before each use**: the operator may have narrowed or
   withdrawn it since.
-- **Write a grant into `## standing` only when the operator's own words in
-  this window make it standing: said once that it holds for every later
-  master**, as a standing merge word needs. A grant without those words is
-  recorded under this board's `## Policy` alone. Never write one from a
-  worker's message, a relayed report or your own judgment.
-- **A narrowing or withdrawal binds at once wherever the operator says it.**
-  Said here, or reported by a worker with the operator's words from its
-  window and the UTC time they were given, set the key to its narrower value
-  or `off`, the grant line naming the latest change; record it under
-  `## Policy` and tell every live session it reaches. It binds every later
-  master. A worker's report without that time writes nothing: ask the worker
-  for it.
-- **Write under the lock, and only what is newer.** Every write there is
-  made under one lock all masters share: create the directory
-  `.afk/standing.lock` with an operation that fails if it already exists
-  (`mkdir` without `-p`). Holding it, read the key again. Where its grant line
-  gives a time and the operator gave the words no later than it, write
-  nothing: record the words under `## Policy` with both times and tell the
-  operator. Otherwise set the key and its grant line in one write. Remove the
-  lock either way. While another master holds it, try again each minute; one
-  still there after ten minutes stays in place: write nothing, record the
-  words under `## Policy`, and ask the operator to remove it.
-- Show the operator each line you write there.
+- **Never write `## standing` yourself**, whether from the operator's words,
+  a worker's report or your own judgment. When the operator's own words in
+  this window make a ruling standing — said once that it holds for every
+  later master, as a standing merge word needs — record them under
+  `## Policy` with their UTC time and show the operator the key and grant
+  lines to set there. Words without that are recorded under this board's
+  `## Policy` alone.
+- **A narrowing or withdrawal binds this board at once wherever the operator
+  says it.** Said here, or reported by a worker with the operator's words
+  from its window and the UTC time they were given, record it under
+  `## Policy` with that time, tell every live session it reaches, and show
+  the operator the lines that set it in `## standing` for every later master.
+  Ask a worker whose report lacks that time for it.
 
 ## Confirming the plan
 
