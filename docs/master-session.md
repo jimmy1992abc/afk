@@ -157,7 +157,8 @@ saying who gave it, when, and the words:
 
 Tell a master in its window that a ruling holds for every later master and it
 writes the key for you. A narrowing or withdrawal, said in any window, binds
-at once.
+at once; a worker passes it on with the time you said it, and a master writes
+it only over an older grant.
 
 ## Economy mode
 

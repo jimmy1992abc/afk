@@ -51,8 +51,10 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    again; a gate nobody listed is a gate nobody ran.
 7. **Offer a pool where the host has cross-session messages**: a fixed set of
    worker windows, each kept on one model, that the operator clears and you
-   refill. Once the operator agrees, set it up as
-   [pool](pool.md#setting-it-up) says. A pool master is
+   refill. Where step 5 recorded `pool-prompt-binds` standing at `off`, and
+   the operator has given no later word for this board, offer none and ask
+   nothing about one, as [pool](pool.md#setting-it-up) says. Once the
+   operator agrees, set it up as [pool](pool.md#setting-it-up) says. A pool master is
    [continuous](pool.md#a-continuous-master): the size and compaction steps
    below do not bind it.
 8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
@@ -180,7 +182,8 @@ on one line: who gave it, when (UTC), and the words in English paraphrase.
 | `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
 | `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
 
-A key is standing only when its value is valid and its grant line is not blank.
+A key is standing only when its value is valid and its grant line is not blank
+and gives its UTC time.
 Otherwise treat it as unset, ask as you would without it, and say once which
 line you could not read. An absent key is unset. A standing `off` withdraws a
 key. For `session-limit` it leaves the limit to the
@@ -200,9 +203,15 @@ for one board under its `## Policy`, the later, by its UTC time, holds.
   worker's message, a relayed report or your own judgment.
 - **A narrowing or withdrawal binds at once wherever the operator says it.**
   Said here, or reported by a worker with the operator's words from its
-  window, set the key to its narrower value or `off`, the grant line naming
-  the latest change; record it under `## Policy` and tell every live session
-  it reaches. It binds every later master.
+  window and the UTC time they were given, set the key to its narrower value
+  or `off`, the grant line naming the latest change; record it under
+  `## Policy` and tell every live session it reaches. It binds every later
+  master. A worker's report without that time writes nothing: ask the worker
+  for it.
+- **Write only what is newer.** Just before each write there, read the key
+  again: where its grant line gives a time, write only when the operator gave
+  the words after it. Where that line is as new or newer, write nothing;
+  record the words under `## Policy` with both times and tell the operator.
 - Show the operator each line you write there.
 
 ## Confirming the plan

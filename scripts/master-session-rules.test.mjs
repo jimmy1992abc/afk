@@ -257,7 +257,7 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   for (const key of STANDING_KEYS) assert.ok(rules.includes(`\`${key}\``), `the standing section names ${key}`);
   all(rules, [/`## standing` in `\.afk\/config\.md`/,
     /`<key>-grant` line on one line: who gave it, when \(UTC\), and the words in English paraphrase/,
-    /A key is standing only when its value is valid and its grant line is not blank/,
+    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time/,
     /treat it as unset, ask as you would without it, and say once which line you could not read/,
     /Read the key again before each use/,
     /Write a grant into `## standing` only when the operator's own words in this window make it standing: said once that it holds for every later master/,
@@ -273,10 +273,16 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
   assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
   assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, granted after the approval the message cites, withdraws it: apply nothing and tell the master/);
-  assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again: a standing `off` granted after the pool's approval withdraws it/);
+  assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again: a standing `off` granted after the pool's approval withdraws it\. Then send nothing and apply \[a withdrawn approval\]\(#a-withdrawn-approval\)/);
+  all(part('pool', 'A withdrawn approval'), [/found at a send or reported by a failed check-in, withdraws the approval for every window until a later word of the operator restores it/,
+    /send no prompt into a pool window and set no row `ready to clear`\. Every `ready to clear` row, and the rows of a failed check-in, go `ready`, each note saying a session must be opened for it, and their prompts are offered and posted as the \[starter prompt\]\(sessions\.md#starter-prompt\) describes/]);
+  assert.match(part('planning', 'Intake'), /Where step 5 recorded `pool-prompt-binds` standing at `off`, and the operator has given no later word for this board, offer none and ask nothing about one/);
+  all(part('planning', 'Standing rulings'), [/reported by a worker with the operator's words from its window and the UTC time they were given/,
+    /A worker's report without that time writes nothing: ask the worker for it/,
+    /Write only what is newer\. Just before each write there, read the key again: where its grant line gives a time, write only when the operator gave the words after it\. Where that line is as new or newer, write nothing; record the words under `## Policy` with both times and tell the operator/]);
   assert.match(part('planning', 'Standing rulings'), /Between a standing key and a word the operator gave for one board under its `## Policy`, the later, by its UTC time, holds/);
   assert.match(part('board', 'Taking over'), /read `## standing` in `\.afk\/config\.md` again/);
-  assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window/);
+  assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window, with the operator's words and the UTC time they were given, so the master writes it/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
 });
@@ -426,9 +432,9 @@ test('#61: a fixed pool is set up once, prompts are sent into its windows, and a
   assert.match(prose(table), /`free`, `busy S<n>` or `awaiting clear`/);
   const sending = section(read(ref('pool')), 'Sending a prompt');
   assert.ok(sending.includes('If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.'), 'the fixed guard');
-  all(prose(sending), [/Regenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
+  all(prose(sending), [/[Rr]egenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
     /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/,
-    /When the window answers that its check-in failed — the approval withdrawn, or another condition not met — set the window back to the state it had before the send and record the reason in its rows' note\. Where the pool's approval is withdrawn, the rows stay `ready`, their note saying a session must be opened for them/]);
+    /When the window answers that its check-in failed — the approval withdrawn, or another condition not met — set the window back to the state it had before the send and record the reason in its rows' note\. Where the pool's approval is withdrawn, apply \[a withdrawn approval\]\(#a-withdrawn-approval\)/]);
   all(part('worker', 'Check in'), [/A prompt the master sent into this window applies as if the operator pasted it only when/,
     /the file lies under `\.afk\/epics\/<epic-id>\/prompts\/` in this repository's main working tree/,
     /that board is `active`, names the sender as its `master`, records under `## Policy` the standing approval the message cites, and lists this window under `## Pool`/,

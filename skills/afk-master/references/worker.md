@@ -120,6 +120,9 @@ led by `[S<n> <subject>]`. Tell the master:
 - your check-in;
 - each stage boundary — design frozen, change opened, reviews clean — in one
   line;
+- with economy on, a step you expect to keep you silent past the stall
+  interval — a full suite, an external review — in one line: the step and
+  the UTC time you expect it to end;
 - a question, under [asking](#asking);
 - an item it cannot move on, with what blocks it and what would clear it;
 - before you go idle with work unfinished, what you wait on and who owes the
@@ -127,7 +130,7 @@ led by `[S<n> <subject>]`. Tell the master:
 - what the operator decided in this window that the board tracks, including
   the answer to a choice put to the operator here, and a narrowing or
   withdrawal of a standing key the operator gave in this window, with the
-  operator's words, so the master writes it;
+  operator's words and the UTC time they were given, so the master writes it;
 - a follow-up worth tracking, saying whether it is small and on this
   session's own surface, so the master can triage it;
 - each item ready or done, with the evidence [finishing](#finishing) names;

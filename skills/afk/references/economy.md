@@ -60,7 +60,10 @@ The driver, the stages it runs, and a master-assigned session:
    deviations, and never restates the message it answers. A child stage's
    return keeps every field [delegation](delegation.md#child-return-and-driver-adoption)
    and [stage output](output.md) require, and the evidence an item's finish
-   requires is still given, as locators.
+   requires is still given, as locators. A long step's notice is one line
+   besides these: the step and the UTC time it is expected to end, as
+   [worker](../../afk-master/references/worker.md#reporting) lists it, so the
+   master's stall check waits.
 4. **Subagents.** Search and mechanical work run on the economy tier, a
    reviewer or critic on the standard tier, and the frontier tier only for
    design and risky implementation. The tiers are those of the

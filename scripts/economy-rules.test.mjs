@@ -81,6 +81,9 @@ test('every consumer routes to the one economy reference', () => {
 test('the master routes that a trim changes defer to it where they meet', () => {
   const master = (name, heading) => prose(section(read(`skills/afk-master/references/${name}.md`), heading));
   assert.match(master('sessions', 'A silent session'), /record that time in its row's note; its check time is the later of that time and its stall time/);
+  assert.match(master('sessions', 'A silent session'), /a session in a long step it announced, with the time it stated, as \[worker\]\(worker\.md#reporting\) lists that notice/);
+  assert.match(master('worker', 'Reporting'), /with economy on, a step you expect to keep you silent past the stall interval — a full suite, an external review — in one line: the step and the UTC time you expect it to end/);
+  assert.match(part('Worker'), /A long step's notice is one line besides these: the step and the UTC time it is expected to end, as \[worker\]\(\.\.\/\.\.\/afk-master\/references\/worker\.md#reporting\) lists it, so the master's stall check waits/);
   assert.match(master('sessions', 'A silent session'), /set one for the earliest check time across the live sessions — each one's `last heard` plus the stall interval, or the later time economy sets below/);
   assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on, which gets the live-work post/);
   assert.match(master('acceptance', 'Outcome'), /that turn's post is the full list, or the live-work post with economy on/);

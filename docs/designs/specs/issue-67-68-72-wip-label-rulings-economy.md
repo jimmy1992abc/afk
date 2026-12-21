@@ -38,8 +38,10 @@ required gate (#72).
   `github.com/OWNER/REPO`. A configured `github-repository` without a host while
   `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. The issue
   read shares that selector, so a read and a write of one Issue name one host.
-  A remote names a repository only when its path is exactly OWNER/REPO, and a
-  configured value only as OWNER/REPO or HOST/OWNER/REPO. It never
+  A remote names a repository only when it is a network address (scp form or
+  one of git's network URL schemes) whose path is exactly OWNER/REPO; a local
+  path, `file://` or a one-letter drive host names none. A configured value
+  names one only as OWNER/REPO or HOST/OWNER/REPO. It never
   removes or creates a label.
 - **AC 3.** With no `wip-label` value it runs no command, prints one `SKIPPED` line and
   exits 0.
@@ -70,7 +72,7 @@ required gate (#72).
   `off`). The template carries them
   commented; an absent key is not standing and today's behaviour holds.
 - **AC 9.** A key is standing only when its value is valid and its grant line is not
-  blank. Otherwise the master treats it as unset, asks as it does today, and
+  blank and gives its UTC time. Otherwise the master treats it as unset, asks as it does today, and
   says once which line it could not read.
 - **AC 10.** At intake the master reads `## standing` and records each standing key
   under `## Policy` with `.afk/config.md` as its source, and asks nothing a
@@ -81,8 +83,11 @@ required gate (#72).
   those words is recorded under that board's `## Policy` alone. A narrowing
   or withdrawal binds at once wherever the operator says it: in a master's
   window that master writes it; in a worker's window the worker reports it
-  and the master writes it. The grant line names the latest change. Every
-  later master reads it.
+  with the operator's words and the UTC time they were given, and the master
+  writes it. Every write rereads the key and goes in only when the operator's
+  words are later than the grant line's time; otherwise the master records
+  both under `## Policy` and tells the operator. The grant line names the
+  latest change. Every later master reads it.
 - **AC 12.** A starter prompt carries one `Standing:` line naming the standing keys and
   their values, citing `.afk/config.md`, in place of each ruling's text and
   history.
@@ -95,8 +100,12 @@ required gate (#72).
   `holding <S#>` guard are unchanged. A standing `off` granted after the
   approval a message cites withdraws it, at check-in and when the master sends
   a prompt; between a standing key and a board's own record, the later word
-  holds. A window whose check-in failed returns to its state before the send;
-  with the approval withdrawn its rows go to the manual prompt route.
+  holds. Under a standing `off` with no later word for the board, intake
+  offers no pool. A window whose check-in failed returns to its state before
+  the send. A withdrawn approval, found at a send or by a failed check-in,
+  stops every pool send: no row is set `ready to clear`, and every
+  `ready to clear` row and the failed check-in's rows go `ready` on the manual
+  prompt route.
 - **AC 14.** `session-limit` is the operator's stated number for the session limit.
 - **AC 15–18 (cut from this PR).** Gate ratification (`gate-ratifies`) and
   project-gate waivers (`gate-waiver`, `waiver-classes`), with the worker's
@@ -131,6 +140,10 @@ required gate (#72).
   with its reason. A
   P2 or minor the re-check raises is Deferred with its reason. A supported
   P1 the re-check raises or leaves open means another round.
+- **AC 22a2.** A worker with economy on announces a step it expects to keep it
+  silent past the stall interval in one line: the step and its expected end
+  (UTC). The worker reporting contract lists it, and economy's report limits
+  allow it; the master's stall check waits for that time.
 - **AC 22b.** Tiers are those of the master's model-label table, read host-neutrally:
   economy for search and mechanical work, standard for a reviewer or critic,
   frontier for design and risky implementation. A reviewer of a design-heavy
@@ -419,3 +432,16 @@ names no repository; the one stall wakeup goes to the earliest check time
 across sessions, each adjusted for an announced long step. With no standing
 ruling left that turns on a diff's content, economy's diff-read clause for
 one was removed with them.
+
+Codex pass 6 (CX33–CX38) returned 2 P1, 3 P2 and 1 P3; the PR stopped at a
+checkpoint, and the operator reopened it for up to three more cycles. All six
+were admitted and repaired in one batch: a remote names a forge, repository
+or organization only when it is a network address — git reads a scheme-less
+path, `file://`, an unknown scheme or a drive path as local — swept across
+every parser in `lib/forge.mjs`; a worker relays a standing key's narrowing
+with the UTC time the operator gave it, and every write to `## standing`
+goes in only over an older grant line, which must give its time; intake
+offers no pool under a standing `off`; a withdrawn approval, found at a send
+or by a failed check-in, takes every `ready to clear` row back to the manual
+route; a worker's long-step notice is a sanctioned one-line report; and the
+helper's CLI guard treats an `argv[1]` naming no file as not this module.
