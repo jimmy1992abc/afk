@@ -65,9 +65,11 @@ The driver, the stages it runs, and a master-assigned session:
 
 - **Archive the board once `board.md` passes about 40 KB**, as well as at
   each release, so every reload stays small.
-- **One board write and one post a turn**, holding only open rows. The
-  full-list post waits for plan confirmation, wrap-up or the operator's
-  asking; a session finishing gets a live-work post.
+- **One post a turn, holding only open rows, and board writes batched to one
+  a turn**, save the `checking` write a verification makes first. The board
+  file still keeps every row. The full-list post waits for plan confirmation,
+  wrap-up or the operator's asking; a session finishing gets a live-work
+  post.
 - **No stall check while a session is in a long step it announced, until the
   time it stated has passed.**
 - **Read a diff by its counts, hashes and hunk headers, and a log by its

@@ -23,8 +23,8 @@ These are level 3 workflow instructions, not an automatic loader.
 | Kickoff/config resolution | [Environment](references/environment.md), [kickoff](references/kickoff.md), [external role profile](references/external-review.md), [issue allowance](references/review-convergence.md), [CI mode](references/publication.md), and [economy mode](references/economy.md). |
 | Kickoff, or the ledger a resume reloads, names a master session | [Master-assigned session](../afk-master/references/worker.md); report and ask through the master while this run keeps its own scope, roles and ledger. |
 | Run claim, stage/session handoff or resume | [Continuity](references/continuity.md); keep the current run and authority, including restricted executor handoffs. |
-| Spawning a nested child stage | [Delegation](references/delegation.md); supply the bounded task and retained run, then validate the returned result. |
-| Stage result or execution summary | [Stage output](references/output.md); retain complete source evidence. |
+| Spawning a nested child stage | [Delegation](references/delegation.md); supply the bounded task and retained run, then validate the returned result; with economy on, [its subagent tiers](references/economy.md#worker). |
+| Stage result or execution summary | [Stage output](references/output.md); retain complete source evidence; with economy on, [its report limits](references/economy.md#worker). |
 | Explicit direction-state initialization, check or amendment | [Direction state](references/direction-state.md); no automatic audit activation or dispatch. |
 | Retained direction policy enables a stage/signal audit or endpoint check | [Direction audits](references/direction-audit.md); preserve off/shadow/required behavior and the selected endpoint. |
 | Plan | [Planner](../afk-spec-planner/SKILL.md); obtain its frozen issue contract before implementation. |

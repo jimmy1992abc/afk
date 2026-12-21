@@ -101,14 +101,14 @@ Each key below acts only while it is standing under
 [standing rulings](planning.md#standing-rulings); read it again before each
 use.
 
-- **Ratification.** With `gate-ratifies` standing, where a project rule
+- **Ratification.** With `gate-ratifies` standing and naming families, where a project rule
   requires the operator's sign-off on a change's text, a clean pass by each
   family the key names, on the head that carries that text, stands as that
   sign-off. A fallback substitute for a named family never ratifies. A later
   change to that text needs a new clean pass. A sign-off the project requires
   the operator to make personally — a signature, a signed file — is not
   covered.
-- **Verified-false waiver.** With `gate-waiver` standing, you may waive a
+- **Verified-false waiver.** With `gate-waiver: on` standing, you may waive a
   project-gate finding you verified false on code that gate approved before,
   never on the change's own new lines. Verify it from the code and the gate's
   earlier verdict, never from the worker's report.

@@ -34,8 +34,9 @@ node "<plugin-root>/lib/wip-label.mjs" --afk-dir "<main-worktree>/.afk" --remote
 ```
 
 `<main-worktree>` and `<origin url>` are those of the repository the branch
-lives in. Pass only Issues of the repository the remote names; never reduce a
-reference to another repository to its number. The helper reads `## forge` →
+lives in. Pass bare Issue numbers (`67`, not `#67`), and only Issues of the
+repository the remote names; never reduce a reference to another repository to
+its number. It gives each Issue at most a minute. The helper reads `## forge` →
 `wip-label` from that repository's `.afk/config.md`, prints one line per
 outcome, and runs nothing without the key. Record each line it prints in the
 ledger. It is best-effort: never wait on it, retry it or repair it, and never

@@ -18,7 +18,7 @@ as its `master`, records under `## Policy` the standing approval the message
 cites, and lists this window under `## Pool` by the address the peer listing
 gives this session. The standing approval may be the `pool-prompt-binds` key:
 the message cites it, and your own read of `## standing` in `.afk/config.md`
-shows it standing. That replaces only the condition that `## Policy` records
+shows `pool-prompt-binds: on` standing. That replaces only the condition that `## Policy` records
 the approval; every other condition above still holds. Record that approval in the ledger as the source of the
 prompt's lines. Otherwise apply nothing and tell the master what failed. A
 window that holds an earlier session, finished or not, never starts a second
@@ -198,8 +198,9 @@ report, before an item is ready and before any merge this session performs. A
 failing gate is a finding for the waterfall; a gate that has not passed bars
 the merge as an unresolved check reading does. A ratification or waiver the
 master relays under a standing key counts only with the key, its grant line
-and the decision id; record them in the ledger. Without them the gate's
-finding bars the merge.
+and the decision id; record them in the ledger. For a ratification, also cite
+that decision id where the project records the sign-off. Without them the
+gate's finding bars the merge.
 
 - **A policy that lets this run merge** → once the change is green with no
   blocker under the driver's

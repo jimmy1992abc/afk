@@ -188,7 +188,8 @@ separated by `,`, each a family the
 [external review](../../afk/references/external-review.md) profile knows. A
 key is standing only when its value is valid and its grant line is not blank.
 Otherwise treat it as unset, ask as you would without it, and say once which
-line you could not read. An absent key is unset.
+line you could not read. An absent key is unset. A standing `off` is the
+operator's standing no: it settles the question, and nothing acts on it.
 
 - **Record** each standing key under `## Policy` with its grant and
   `.afk/config.md` as its source.

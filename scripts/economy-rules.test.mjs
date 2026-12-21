@@ -36,7 +36,7 @@ test('the worker trims exactly the five optional kinds the issue lists', () => {
 test('the master trims exactly the four optional kinds the issue lists', () => {
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
-    /One board write and one post a turn/,
+    /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
     /No stall check while a session is in a long step it announced, until the time it stated has passed/,
     /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require/,
   ]);
@@ -59,6 +59,7 @@ test('every consumer routes to the one economy reference', () => {
   const routes = [
     ['skills/afk/SKILL.md', 'references/economy.md'],
     ['skills/afk/references/kickoff.md', 'economy.md#resolving-the-mode'],
+    ['skills/afk/SKILL.md', 'references/economy.md#worker'],
     ['skills/afk/references/design-review.md', 'economy.md#worker'],
     ['skills/afk-internal-review/SKILL.md', '../afk/references/economy.md#worker'],
     ['skills/afk-implementation-pilot/SKILL.md', '../afk/references/economy.md#worker'],
