@@ -40,18 +40,22 @@ The driver, the stages it runs, and a master-assigned session:
 1. **Critic rounds.** A design debate and the implementation self-review run
    one round, then one narrow re-check of that round's repairs. A further
    round runs only when the last round found a supported P1. After the
-   re-check the debate ends when no finding is untriaged, no supported P1 is
-   open and no claim the design depends on is unverified. A P2 or minor the
-   re-check raises is Deferred with its reason.
+   re-check the debate ends when no finding is untriaged or contested, no
+   supported P1 is open and no claim the design depends on is unverified; a
+   contested finding is first settled by the focused verification
+   [review convergence](review-convergence.md#finding-admission) requires. A
+   P2 or minor the re-check raises is Deferred with its reason.
 2. **Optional extras.** No extra history dump where a locator serves; no
    mutation set beyond the changed functions; no re-run of a replay or
    comparison whose code under test has not changed since its last result;
    no re-run of a failing-first test nobody asked for.
-3. **Reports.** A status is at most five lines. A test result is one line:
-   the counts, the log locator and the next step. A stage report lists only
-   findings, decisions asked and deviations, and never restates the message
-   it answers. The evidence an item's finish requires is still given, as
-   locators.
+3. **Reports.** A status to the master or the operator is at most five
+   lines. A test result is one line: the counts, the log locator and the next
+   step. A stage report to the master lists only findings, decisions asked and
+   deviations, and never restates the message it answers. A child stage's
+   return keeps every field [delegation](delegation.md#child-return-and-driver-adoption)
+   and [stage output](output.md) require, and the evidence an item's finish
+   requires is still given, as locators.
 4. **Subagents.** Search and mechanical work run on the economy tier, a
    reviewer or critic on the standard tier, and the frontier tier only for
    design and risky implementation. The tiers are those of the

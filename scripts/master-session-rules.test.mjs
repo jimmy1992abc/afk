@@ -266,7 +266,7 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
     /the grant line naming the latest change/,
     /Never write one from a worker's message, a relayed report or your own judgment/,
     /`gate-ratifies` is `off` or the external role families that may ratify, separated by `,`/,
-    /A standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
+    /A standing `off` withdraws a key\. For `session-limit` it leaves the limit to the \[session limit\]\(#session-limit\) as if no number were stated; for every other key a standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
   assert.match(part('planning', 'Intake'), /Read `## standing` in `\.afk\/config\.md` as \[standing rulings\]\(#standing-rulings\) says/);
   assert.match(part('planning', 'Session limit'), /A standing `session-limit` is the operator's stated number/);
   assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
@@ -278,10 +278,11 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
     /With `gate-waiver: on` standing, you may waive a project-gate finding you verified false on code that gate approved before, never on the change's own new lines/,
     /`waiver-classes`.*only a finding you verified lies inside a granted class, within that class's stated limits/,
     /A finding confirmed as a real defect on the change's own new lines is never waived by either key/,
-    /Record each as a decision with its id, relay it with the key and its grant line, and tell the operator after/]);
+    /A worker may ask for one before it reports or merges; answer under these rules for the head it names\. Record each as a decision with its id, relay it with the key and its grant line, and tell the operator after/]);
+  assertRoute(read(`${root}/SKILL.md`), 'references/acceptance.md#standing-gate-rulings');
   assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds/);
   assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window/);
-  assert.match(part('worker', 'Finishing'), /A ratification or waiver the master relays under a standing key counts only with the key, its grant line and the decision id; record them in the ledger\. For a ratification, also cite that decision id where the project records the sign-off\. Without them the gate's finding bars the merge/);
+  assert.match(part('worker', 'Finishing'), /A ratification or waiver the master relays under a standing key counts only with the key, its grant line and the decision id; record them in the ledger\. Before relying on one, read the key in `## standing` again: it must still stand and still cover the finding, and the decision must name the head you report or merge\. For a ratification, also cite that decision id where the project records the sign-off\. Without all of this the gate's finding bars the merge\. Where a project gate's finding may fall under a standing key, ask the master for a ruling under \[asking\]\(#asking\) before you report or merge, naming the finding and the head/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
 });
@@ -296,7 +297,7 @@ test('#67: the driver and the master add a configured work-in-progress label thr
     /Record each line it prints in the ledger/, /It is best-effort: never wait on it, retry it or repair it/,
     /With `remote-ci: off`, do not run it unless the operator's explicit publication instructions cover it/,
     /It never removes a label/,
-    /Pass bare Issue numbers \(`67`, not `#67`\), and only Issues of the repository the remote names; never reduce a reference to another repository to its number\. It gives each Issue at most a minute/]);
+    /Pass bare Issue numbers \(`67`, not `#67`\), and only Issues of the tracker the helper writes to: `## forge` → `github-repository` when it is set, otherwise the remote's repository\. Never reduce a reference to another repository to its number\. It gives each Issue at most a minute/]);
   assertRoute(read('skills/afk/SKILL.md'), 'references/publication.md#work-in-progress-label');
   assert.match(part('sessions', 'Starter prompt'), /When a session checks in, run the \[work-in-progress label\]\(\.\.\/\.\.\/afk\/references\/publication\.md#work-in-progress-label\) helper for the Issues its scope names, under the same repository and `remote-ci: off` rules as the driver/);
 });

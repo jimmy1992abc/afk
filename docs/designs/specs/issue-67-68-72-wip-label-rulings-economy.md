@@ -32,7 +32,8 @@ required gate (#72).
   is given through the resolved forge: on GitHub
   `gh issue edit <id> --repo <repo> --add-label=<label>`, with `GH_HOST` and
   `GH_REPO` removed from the child's environment so the selector alone names
-  the repository. A configured `github-repository` without a host while
+  the repository, and a host-less selector is written as
+  `github.com/OWNER/REPO`. A configured `github-repository` without a host while
   `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. It never
   removes or creates a label.
 - **AC 3.** With no `wip-label` value it runs no command, prints one `SKIPPED` line and
@@ -46,8 +47,9 @@ required gate (#72).
 - **AC 6.** The driver runs the helper when the run creates an Issue's branch and when
   it opens that Issue's PR, for the Issues that branch or PR covers, records
   each printed line in the ledger, and never waits on or repairs its result.
-  It passes only Issues of the repository the remote names; a reference to
-  another repository is never reduced to its number. With `remote-ci: off` it
+  It passes only bare numbers of Issues in the tracker the helper writes to
+  (`github-repository` when set, else the remote's); a reference to another
+  repository is never reduced to its number. With `remote-ci: off` it
   does not run it unless the operator's explicit publication instructions
   cover it, because a label is a tracker write that can start a repository
   workflow; this narrows #67's acceptance text on purpose.
@@ -106,8 +108,10 @@ required gate (#72).
   decision, relays it, and tells the operator after. A finding confirmed as a
   real defect on the change's own new lines is never waived by either key.
 - **AC 18.** A worker applies a ratification or waiver only when the master relays it
-  with the key, its grant line and the decision id; it records them in its
-  ledger. Without that, the gate's finding bars the merge as today.
+  with the key, its grant line and the decision id, after reading the key
+  again and checking the decision names its head; it records them in its
+  ledger and asks the master for one before it reports or merges. Without
+  that, the gate's finding bars the merge as today. `off` withdraws any key.
 
 ### #72
 
@@ -365,3 +369,13 @@ Round 2 (narrow re-check, economy) on e150232: C1–C11 resolved by name. New:
 
 The debate ends under the economy exit (AC 22a): no untriaged finding, no open
 supported P1, no unverified claim the design depends on.
+
+## PR gate repairs
+
+Internal review r1 (IR1–IR7) and Codex pass 1 (CX1–CX9) were admitted and
+repaired; the run ledger keeps each finding and its verification. Contract
+changes they made: AC 2 writes name the host; AC 6 passes Issues of the
+tracker the helper writes to; AC 18 rereads the key and binds the decision to
+the head, with a pre-merge request route; `off` withdraws every key; the
+economy exit also excludes contested findings; economy report limits keep a
+child stage's required return fields.

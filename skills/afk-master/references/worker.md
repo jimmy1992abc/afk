@@ -198,9 +198,14 @@ report, before an item is ready and before any merge this session performs. A
 failing gate is a finding for the waterfall; a gate that has not passed bars
 the merge as an unresolved check reading does. A ratification or waiver the
 master relays under a standing key counts only with the key, its grant line
-and the decision id; record them in the ledger. For a ratification, also cite
-that decision id where the project records the sign-off. Without them the
-gate's finding bars the merge.
+and the decision id; record them in the ledger. Before relying on one, read
+the key in `## standing` again: it must still stand and still cover the
+finding, and the decision must name the head you report or merge. For a
+ratification, also cite that decision id where the project records the
+sign-off. Without all of this the gate's finding bars the merge. Where a
+project gate's finding may fall under a standing key, ask the master for a
+ruling under [asking](#asking) before you report or merge, naming the finding
+and the head.
 
 - **A policy that lets this run merge** → once the change is green with no
   blocker under the driver's

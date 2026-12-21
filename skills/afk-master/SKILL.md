@@ -31,7 +31,7 @@ workflow instructions, not an automatic loader.
 | Economy mode at intake; archiving, posting, a stall check, or a diff or log read while it is on | [Economy mode](../afk/references/economy.md). |
 | Writing, posting or reloading the board; taking an epic over | [Board](references/board.md). |
 | Starter prompts, session identity, talking to a session, relaying an approval, a confirmation in a worker's window, a silent or paused session | [Sessions](references/sessions.md). |
-| A question or a decision from a worker | [Decisions](references/decisions.md). |
+| A question or a decision from a worker | [Decisions](references/decisions.md); a request for a ratification or waiver, [standing gate rulings](references/acceptance.md#standing-gate-rulings). |
 | A worker reports an item ready or done | [Acceptance](references/acceptance.md). |
 | A window pool: setting it up, placing work, sending a prompt into a window, a cleared window, waking, a continuous master's compaction | [Pool](references/pool.md). |
 | A new or oversized item, a defect in an accepted item, a next master started early, a handover in place | [Handover](references/handover.md). |

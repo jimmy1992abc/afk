@@ -478,10 +478,10 @@ economy: on           # on (default) · off
 
 ## standing
 # pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
-# session-limit:         # positive integer
+# session-limit:         # positive integer · off
 # gate-ratifies:         # off · role families, comma-separated
 # gate-waiver:           # on · off
-# waiver-classes:        # classes, semicolon-separated
+# waiver-classes:        # off · classes, semicolon-separated
 
 ## invariants
 ```

@@ -24,9 +24,9 @@ test('a new config writes economy on, and the reference resolves absent, blank a
 test('the worker trims exactly the five optional kinds the issue lists', () => {
   all(part('Worker'), [
     /Critic rounds\. A design debate and the implementation self-review run one round, then one narrow re-check of that round's repairs\. A further round runs only when the last round found a supported P1/,
-    /the debate ends when no finding is untriaged, no supported P1 is open and no claim the design depends on is unverified\. A P2 or minor the re-check raises is Deferred with its reason/,
+    /the debate ends when no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified; a contested finding is first settled by the focused verification \[review convergence\]\(review-convergence\.md#finding-admission\) requires\. A P2 or minor the re-check raises is Deferred with its reason/,
     /Optional extras\. No extra history dump.*no mutation set beyond the changed functions.*no re-run of a replay or comparison whose code under test has not changed.*no re-run of a failing-first test nobody asked for/,
-    /Reports\. A status is at most five lines\. A test result is one line: the counts, the log locator and the next step\. A stage report lists only findings, decisions asked and deviations, and never restates the message it answers/,
+    /Reports\. A status to the master or the operator is at most five lines\. A test result is one line: the counts, the log locator and the next step\. A stage report to the master lists only findings, decisions asked and deviations, and never restates the message it answers\. A child stage's return keeps every field \[delegation\]\(delegation\.md#child-return-and-driver-adoption\) and \[stage output\]\(output\.md\) require/,
     /Subagents\. Search and mechanical work run on the economy tier, a reviewer or critic on the standard tier, and the frontier tier only for design and risky implementation/,
     /A reviewer of a design-heavy or high-blast-radius change keeps its stage's own model line/,
     /Reading\. No re-read of a file to verify an edit the tool already confirmed; a log is read as its counts and failing lines/,
@@ -80,7 +80,7 @@ test('every consumer routes to the one economy reference', () => {
 test('kickoff restates economy, the debate names its economy exit, and quality calls it an operator setting', () => {
   assert.match(prose(read('skills/afk/references/kickoff.md')), /Resolve the economy mode \(\[economy\]\(economy\.md#resolving-the-mode\)\) and record it with its source.*the economy mode with its source \(`config` \/ `default`\)/);
   assert.match(prose(section(read('skills/afk/references/design-review.md'), 'Adversarial debate')),
-    /With economy on, the narrow re-check that \[economy mode\]\(economy\.md#worker\) defines ends the debate once no finding is untriaged, no supported P1 is open and no claim the design depends on is unverified\. A P2 or minor it raises is Deferred with its reason; a supported P1 means another round.*had a clean round, or, with economy on, that economy exit\?/);
+    /With economy on, the narrow re-check that \[economy mode\]\(economy\.md#worker\) defines ends the debate once no finding is untriaged or contested, no supported P1 is open and no claim the design depends on is unverified\. A P2 or minor it raises is Deferred with its reason; a supported P1 means another round.*had a clean round, or, with economy on, that economy exit\?/);
   assert.match(prose(section(read('skills/afk/SKILL.md'), 'Quality and proportionality')),
     /Economy mode is such an operator setting: it trims only the optional work its reference names, never a required gate/);
   assert.match(prose(read('skills/afk-internal-review/SKILL.md')), /With economy on, the standard tier/);

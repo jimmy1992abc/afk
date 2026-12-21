@@ -76,9 +76,9 @@ closure — an omitted finding is unexamined, not resolved. Then one of:
   and reports it resolved.
 - **With economy on**, the narrow re-check that
   [economy mode](economy.md#worker) defines ends the debate once no finding is
-  untriaged, no supported P1 is open and no claim the design depends on is
-  unverified. A P2 or minor it raises is Deferred with its reason; a supported
-  P1 means another round.
+  untriaged or contested, no supported P1 is open and no claim the design
+  depends on is unverified. A P2 or minor it raises is Deferred with its
+  reason; a supported P1 means another round.
 
 **Exit criteria — verified closure within the allowance.** Ask only: has the
 design in front of you had a clean round, or, with economy on, that economy

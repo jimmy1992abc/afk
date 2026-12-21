@@ -178,18 +178,21 @@ on one line: who gave it, when (UTC), and the words in English paraphrase.
 | Key | Value | What it settles |
 | --- | --- | --- |
 | `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
-| `session-limit` | a positive integer | The operator's number for the [session limit](#session-limit). |
+| `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
 | `gate-ratifies` | `off`, or role families | Which external roles' clean pass stands as the operator's sign-off where a project rule needs it, under [standing gate rulings](acceptance.md#standing-gate-rulings). |
 | `gate-waiver` | `on` or `off` | Whether you may waive a project-gate finding you verified false, under [standing gate rulings](acceptance.md#standing-gate-rulings). |
-| `waiver-classes` | classes separated by `;` | Classes of project-gate finding the operator granted a waiver for, each with its limits, under [standing gate rulings](acceptance.md#standing-gate-rulings). |
+| `waiver-classes` | `off`, or classes separated by `;` | Classes of project-gate finding the operator granted a waiver for, each with its limits, under [standing gate rulings](acceptance.md#standing-gate-rulings). |
 
 `gate-ratifies` is `off` or the external role families that may ratify,
 separated by `,`, each a family the
 [external review](../../afk/references/external-review.md) profile knows. A
 key is standing only when its value is valid and its grant line is not blank.
 Otherwise treat it as unset, ask as you would without it, and say once which
-line you could not read. An absent key is unset. A standing `off` is the
-operator's standing no: it settles the question, and nothing acts on it.
+line you could not read. An absent key is unset. A standing `off` withdraws a
+key. For `session-limit` it leaves the limit to the
+[session limit](#session-limit) as if no number were stated; for every other
+key a standing `off` is the operator's standing no: it settles the question,
+and nothing acts on it.
 
 - **Record** each standing key under `## Policy` with its grant and
   `.afk/config.md` as its source.

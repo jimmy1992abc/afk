@@ -117,8 +117,9 @@ use.
 - A finding confirmed as a real defect on the change's own new lines is never
   waived by either key.
 
-Record each as a decision with its id, relay it with the key and its grant
-line, and tell the operator after. Each counts for the head it names. A waiver
+A worker may ask for one before it reports or merges; answer under these
+rules for the head it names. Record each as a decision with its id, relay it
+with the key and its grant line, and tell the operator after. Each counts for the head it names. A waiver
 covers a project gate's finding only; it never closes a finding of the run's
 own reviews.
 
