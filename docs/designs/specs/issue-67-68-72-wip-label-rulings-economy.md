@@ -32,7 +32,9 @@ required gate (#72).
    is given through the resolved forge: on GitHub
    `gh issue edit <id> --repo <repo> --add-label=<label>`, with `GH_HOST` and
    `GH_REPO` removed from the child's environment so the selector alone names
-   the repository. It never removes or creates a label.
+   the repository. A configured `github-repository` without a host while
+   `GH_HOST` names another host is ambiguous: `SKIPPED`, no command. It never
+   removes or creates a label.
 3. With no `wip-label` value it runs no command, prints one `SKIPPED` line and
    exits 0.
 4. A failed, refused or timed-out command prints one `FAILED` line for that
@@ -353,4 +355,13 @@ Round 1 (critic: Claude Opus subagent, read-only) on 71d626a; all admitted:
 - C10 minor: project replay rule → release note (frozen contract).
 - C11 minor: `=` form marked unverified; `remote-ci: off` narrowing recorded.
 
-Round 2: the narrow re-check of these repairs (economy).
+Round 2 (narrow re-check, economy) on e150232: C1–C11 resolved by name. New:
+
+- N1 P2: stripping `GH_HOST` sends a configured host-less
+  `github-repository` meant for an Enterprise host to github.com → Deferred
+  from the debate under the economy exit; the implementation adopts the
+  critic's minimal fix (AC 2), which internal review and the external role
+  read.
+
+The debate ends under the economy exit (AC 22a): no untriaged finding, no open
+supported P1, no unverified claim the design depends on.
