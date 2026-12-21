@@ -109,8 +109,8 @@ use.
   ratifies, whatever its family. A later
   change to that text needs a new clean pass. A commit that only records the
   sign-off — the decision id where the project records it — changes no
-  ratified text: once you have read its diff, the decision holds for the head
-  it makes. A sign-off the project requires
+  ratified text: read its diff in full, and confirm it with a new decision
+  naming the head it makes. A sign-off the project requires
   the operator to make personally — a signature, a signed file — is not
   covered.
 - **Verified-false waiver.** With `gate-waiver: on` standing, you may waive a
@@ -124,7 +124,10 @@ use.
 
 A worker may ask for one before it reports or merges; answer under these
 rules for the head it names. Record each as a decision with its id, relay it
-with the key and its grant line, and tell the operator after. Each counts for the head it names. A waiver
+with the key and its grant line, and tell the operator after. Each counts
+only for the head it names: after any later commit, the worker's own
+included, a worker relies on one only once a new decision names the head that
+commit makes. A waiver
 covers a project gate's finding only; it never closes a finding of the run's
 own reviews.
 

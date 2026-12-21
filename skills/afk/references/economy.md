@@ -84,7 +84,9 @@ The driver, the stages it runs, and a master-assigned session:
   and its stall time, so the check still comes.
 - **Read a diff by its counts, hashes and hunk headers, and a log by its
   counts and failing lines; read a full diff only where the project's rules
-  require an elevated review of the surface it touches.**
+  require an elevated review of the surface it touches, or where a
+  [standing ruling](../../afk-master/references/planning.md#standing-rulings)
+  turns on what the diff holds.**
 
 These are level 3 workflow instructions: they name what a session may leave
 out, and nothing here checks that it did.

@@ -103,8 +103,8 @@ required gate (#72).
   on the head carrying that text stands as that sign-off. Each pass comes from
   a role the run's profile gave that family as its preferred reviewer; a role
   filled by fallback or substitution never ratifies, whatever its family. A
-  commit that only records the sign-off keeps the decision, once the master
-  has read its diff. The master records it as a
+  commit that only records the sign-off needs the master's new decision naming
+  the head it makes, after a full read of its diff. The master records it as a
   decision with its id; the worker cites that decision where the project
   records the sign-off. A sign-off the project requires the operator to make
   personally — a signature, a signed file — is not covered. A later change to
@@ -120,7 +120,9 @@ required gate (#72).
 - **AC 18.** A worker applies a ratification or waiver only when the master relays it
   with the key, its grant line and the decision id, after reading the key
   again and checking the decision names its head; it records them in its
-  ledger and asks the master for one before it reports or merges. Without
+  ledger and asks the master for one before it reports or merges. A decision
+  counts only for the head it names: after any later commit, the worker's own
+  included, the worker waits for a new decision naming the new head. Without
   that, the gate's finding bars the merge as today. `off` withdraws any key.
 
 ### #72
@@ -415,3 +417,13 @@ check-in failed returns to its prior state, and with the approval withdrawn
 its rows go to the manual route; a commit that only records a sign-off keeps
 the ratification decision; and the economy exit gives every repaired finding
 a disposition.
+
+Codex pass 4 (CX22–CX27) was admitted and repaired: a commit that only
+records a sign-off is covered only by the master's new decision naming its
+head, and, swept across every key a worker relies on, any later commit of the
+worker's own needs a new decision before it reports or merges on it;
+economy's diff-read trim yields to a full read where a standing ruling turns
+on a diff's content; a remote path with an empty segment names no
+repository; a configured `github-repository` emptied by removing its userinfo
+is refused, not replaced by the remote; the helper's CLI runs through a
+symlinked plugin root.

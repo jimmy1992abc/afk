@@ -39,7 +39,7 @@ test('the master trims exactly the four optional kinds the issue lists', () => {
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
     /No stall check while a session is in a long step it announced, until the time it stated has passed\. Its wakeup is set for the later of that time and its stall time, so the check still comes/,
-    /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require/,
+    /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require an elevated review of the surface it touches, or where a \[standing ruling\]\(\.\.\/\.\.\/afk-master\/references\/planning\.md#standing-rulings\) turns on what the diff holds/,
   ]);
 });
 
