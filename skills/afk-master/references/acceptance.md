@@ -89,6 +89,10 @@ rule and retain the full output as `verify/S<n>-<revision>.log` in the epic
 directory. Establish every step that applies before answering, so one `rework`
 carries every failure.
 
+With economy on, read diffs and logs as
+[economy mode](../../afk/references/economy.md#master) says; every step above
+still runs.
+
 ## Outcome
 
 - **Pass on done** → set `done` and tell the session `accepted`, naming the
@@ -121,7 +125,8 @@ close yours, and your window shows the block only at
 [wrap-up](board.md#ending-the-epic), never while a worker session is live, a
 suite holds the host, or a change you must verify or merge is open. The
 session then no longer counts toward the session limit, and that turn's post
-is the full list.
+is the full list, or the live-work post with economy on, as
+[posting the board](board.md#posting-the-board) says.
 
 Once a change is confirmed landed, tell every live session that shares files
 with it, targets the same branch and has not landed its own change: the

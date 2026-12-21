@@ -111,6 +111,8 @@ delegation is written on the `Merge word` line only, never in
 master records it under `## Policy` with its source without asking again.
 Where the operator withdrew or narrowed it, the line carries it as the
 operator last left it, and a withdrawn one is written as not carried.
+Standing keys in `.afk/config.md` are not copied: the next master reads them
+there at [intake](planning.md#intake), so `Policy last stated` leaves them out.
 
 The `Backlog` line counts the follow-ups opened in this epic, how many of them
 closed and how many are still held, and the total held: every `next` row the

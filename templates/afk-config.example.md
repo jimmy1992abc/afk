@@ -47,6 +47,10 @@ mode: off
 # github-repository:     # [HOST/]OWNER/REPO. The same, for a github forge whose
                          # origin is elsewhere: gh would otherwise pick the
                          # repository from the checkout or its environment.
+# wip-label:             # one label the driver adds to each scoped Issue when it
+                         # creates the Issue's branch or opens its PR, and the
+                         # master when the session checks in; add-only, best-effort.
+                         # No comma, double quote or `#` in it. Blank: no label.
 
 ## checks
 # remote-ci:             # expected (default) · detect · absent · off. Enabled modes govern
@@ -63,5 +67,19 @@ policy: leave-open       # leave-open · merge-to-unblock · merge-when-green
 ## resume
 auto-resume: notify      # off: silent · notify (default): surface a paused run · auto: resume one
                          # acts when a window opens; a pause inside an open window is not resumed
+
+## economy
+economy: on              # on (default): trim optional work, never a required gate · off
+                         # absent or blank reads as on; any other value is reported and read as on
+
+## standing
+# Standing operator rulings every master reads at intake. A key stands only with
+# a valid value and its `-grant` line: who, when (UTC), the words in English
+# paraphrase, on one line with no `#`. You set them; a master shows the lines.
+# Absent: each master asks as before.
+# pool-prompt-binds:     # on · off: a starter prompt the master sends into a pool window binds there
+# pool-prompt-binds-grant:
+# session-limit:         # positive integer: live worker sessions · off
+# session-limit-grant:
 
 ## invariants

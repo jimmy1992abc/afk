@@ -38,7 +38,11 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    prompt's `Merge word` line, with its source and time, without asking again.
    Without a handover prompt, read `## Policy` on every board under
    `.afk/epics/`: the latest standing grant recorded there is yours, as any
-   later withdrawal or narrowing left it; record it the same way.
+   later withdrawal or narrowing left it; record it the same way. Read
+   `## standing` in `.afk/config.md` as [standing rulings](#standing-rulings)
+   says, and resolve the economy mode as
+   [economy](../../afk/references/economy.md#resolving-the-mode) says; record
+   both under `## Policy`.
 6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each
@@ -47,8 +51,10 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    again; a gate nobody listed is a gate nobody ran.
 7. **Offer a pool where the host has cross-session messages**: a fixed set of
    worker windows, each kept on one model, that the operator clears and you
-   refill. Once the operator agrees, set it up as
-   [pool](pool.md#setting-it-up) says. A pool master is
+   refill. Where step 5 recorded `pool-prompt-binds` standing at `off`, and
+   the operator has given no later word for this board, offer none and ask
+   nothing about one, as [pool](pool.md#setting-it-up) says. Once the
+   operator agrees, set it up as [pool](pool.md#setting-it-up) says. A pool master is
    [continuous](pool.md#a-continuous-master): the size and compaction steps
    below do not bind it.
 8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
@@ -153,7 +159,8 @@ planning and again before offering any new session.
    while each runs its full suite at the same time. Without a measured basis
    the cap is 3 on a
    16 GB host, and fewer when each session's suite uses many workers. The
-   operator's stated number wins.
+   operator's stated number wins. A standing `session-limit` is the operator's
+   stated number: record it with its grant and do not ask again.
 3. **Defer.** When the cap is reached, the load is high, or the operator says
    there are too many sessions, offer no new session. Recommend instead which
    sessions to defer, the order in which the waiting ones open later, and which
@@ -163,6 +170,46 @@ planning and again before offering any new session.
 
 A [pool](pool.md) is sized to this limit once, at its setup, and again when
 the operator changes it: its windows are the places live sessions take.
+
+## Standing rulings
+
+`## standing` in `.afk/config.md` holds rulings the operator made once for
+every master, so no master asks them again. Each key has a `<key>-grant` line
+on one line: who gave it, when (UTC), and the words in English paraphrase.
+Only the operator writes there.
+
+| Key | Value | What it settles |
+| --- | --- | --- |
+| `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
+| `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
+
+A key is standing only when its value is valid and its grant line is not blank
+and gives its UTC time.
+Otherwise treat it as unset, ask as you would without it, and say once which
+line you could not read. An absent key is unset. A standing `off` withdraws a
+key. For `session-limit` it leaves the limit to the
+[session limit](#session-limit) as if no number were stated; for every other
+key a standing `off` is the operator's standing no: it settles the question,
+and nothing acts on it. Between a standing key and a word the operator gave
+for one board under its `## Policy`, the later, by its UTC time, holds.
+
+- **Record** each standing key under `## Policy` with its grant and
+  `.afk/config.md` as its source.
+- **Read the key again before each use**: the operator may have narrowed or
+  withdrawn it since.
+- **Never write `## standing` yourself**, whether from the operator's words,
+  a worker's report or your own judgment. When the operator's own words in
+  this window make a ruling standing — said once that it holds for every
+  later master, as a standing merge word needs — record them under
+  `## Policy` with their UTC time and show the operator the key and grant
+  lines to set there. Words without that are recorded under this board's
+  `## Policy` alone.
+- **A narrowing or withdrawal binds this board at once wherever the operator
+  says it.** Said here, or reported by a worker with the operator's words
+  from its window and the UTC time they were given, record it under
+  `## Policy` with that time, tell every live session it reaches, and show
+  the operator the lines that set it in `## standing` for every later master.
+  Ask a worker whose report lacks that time for it.
 
 ## Confirming the plan
 

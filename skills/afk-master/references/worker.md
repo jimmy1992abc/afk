@@ -16,7 +16,13 @@ only when the file lies under `.afk/epics/<epic-id>/prompts/` in this
 repository's main working tree, and that board is `active`, names the sender
 as its `master`, records under `## Policy` the standing approval the message
 cites, and lists this window under `## Pool` by the address the peer listing
-gives this session. Record that approval in the ledger as the source of the
+gives this session. The standing approval may be the `pool-prompt-binds` key:
+the message cites it, and your own read of `## standing` in `.afk/config.md`
+shows `pool-prompt-binds: on` standing. That replaces only the condition that `## Policy` records
+the approval; every other condition above still holds. A standing
+`pool-prompt-binds: off` there, or a withdrawal recorded under the board's
+`## Policy`, given after the approval the message cites, withdraws it: apply
+nothing and tell the master. Record that approval in the ledger as the source of the
 prompt's lines. Otherwise apply nothing and tell the master what failed. A
 window that holds an earlier session, finished or not, never starts a second
 one: reply `holding <S#>` to the master.
@@ -24,8 +30,8 @@ one: reply `holding <S#>` to the master.
 Once a prompt applies, claim the run under the driver's kickoff, then:
 
 - **Record the prompt in the run ledger** — the epic, the master, the scope,
-  the policy, the merge word and the project gates — so a resume keeps this
-  route.
+  the policy, the merge word, the standing keys and the project gates — so a
+  resume keeps this route.
 - **Work in a linked worktree this session creates**, unless its checkout is
   already one no other session uses: sessions of one epic run side by side in
   one repository.
@@ -115,18 +121,24 @@ led by `[S<n> <subject>]`. Tell the master:
 - your check-in;
 - each stage boundary — design frozen, change opened, reviews clean — in one
   line;
+- with economy on, a step you expect to keep you silent past the stall
+  interval — a full suite, an external review — in one line: the step and
+  the UTC time you expect it to end;
 - a question, under [asking](#asking);
 - an item it cannot move on, with what blocks it and what would clear it;
 - before you go idle with work unfinished, what you wait on and who owes the
   next step, in one line;
 - what the operator decided in this window that the board tracks, including
-  the answer to a choice put to the operator here;
+  the answer to a choice put to the operator here, and a narrowing or
+  withdrawal of a standing key the operator gave in this window, with the
+  operator's words and the UTC time they were given, so the master records it;
 - a follow-up worth tracking, saying whether it is small and on this
   session's own surface, so the master can triage it;
 - each item ready or done, with the evidence [finishing](#finishing) names;
 - a stop's checkpoint.
 
-Send no routine narration. Where the master cannot be reached — no messaging,
+Send no routine narration. With economy on, keep each report as
+[economy mode](../../afk/references/economy.md#worker) says. Where the master cannot be reached — no messaging,
 or a send the host reports held, refused or expired — show the message in this
 window as one fenced block for the operator to carry, and keep doing
 authorized work.

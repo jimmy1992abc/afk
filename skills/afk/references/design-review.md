@@ -74,9 +74,17 @@ closure — an omitted finding is unexamined, not resolved. Then one of:
   fixes are themselves claims nobody has checked yet. A supported P1 is not
   discharged by editing the doc — only by a round that revalidates it by name
   and reports it resolved.
+- **With economy on**, the narrow re-check that
+  [economy mode](economy.md#worker) defines ends the debate once no finding is
+  untriaged or contested, no supported P1 is open and no claim the design
+  depends on is unverified, and it has given each finding the round repaired
+  a disposition: Fixed when closed, and a P2 or minor it does not close
+  Deferred with its reason. A P2 or minor it raises is Deferred with its reason; a
+  supported P1 it raises or leaves open means another round.
 
 **Exit criteria — verified closure within the allowance.** Ask only: has the
-design in front of you had a clean round? If yes, advance. If no — an untriaged
+design in front of you had a clean round, or, with economy on, that economy
+exit? If yes, advance. If no — an untriaged
 finding or admitted P1 is open, a claim the design depends on remains unverified,
 or the design was revised after its last clean round — **do not start
 implementing**. Continue repairs only within the shared allowance and the [net

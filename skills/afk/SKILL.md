@@ -20,19 +20,20 @@ These are level 3 workflow instructions, not an automatic loader.
 
 | Stage | Read before proceeding |
 | --- | --- |
-| Kickoff/config resolution | [Environment](references/environment.md), [kickoff](references/kickoff.md), [external role profile](references/external-review.md), [issue allowance](references/review-convergence.md), and [CI mode](references/publication.md). |
+| Kickoff/config resolution | [Environment](references/environment.md), [kickoff](references/kickoff.md), [external role profile](references/external-review.md), [issue allowance](references/review-convergence.md), [CI mode](references/publication.md), and [economy mode](references/economy.md). |
 | Kickoff, or the ledger a resume reloads, names a master session | [Master-assigned session](../afk-master/references/worker.md); report and ask through the master while this run keeps its own scope, roles and ledger. |
 | Run claim, stage/session handoff or resume | [Continuity](references/continuity.md); keep the current run and authority, including restricted executor handoffs. |
-| Spawning a nested child stage | [Delegation](references/delegation.md); supply the bounded task and retained run, then validate the returned result. |
-| Stage result or execution summary | [Stage output](references/output.md); retain complete source evidence. |
+| Spawning a nested child stage | [Delegation](references/delegation.md); supply the bounded task and retained run, then validate the returned result; with economy on, [its subagent tiers](references/economy.md#worker). |
+| Stage result or execution summary | [Stage output](references/output.md); retain complete source evidence; with economy on, [its report limits](references/economy.md#worker). |
 | Explicit direction-state initialization, check or amendment | [Direction state](references/direction-state.md); no automatic audit activation or dispatch. |
 | Retained direction policy enables a stage/signal audit or endpoint check | [Direction audits](references/direction-audit.md); preserve off/shadow/required behavior and the selected endpoint. |
 | Plan | [Planner](../afk-spec-planner/SKILL.md); obtain its frozen issue contract before implementation. |
-| Design debate or optional design gate | [Design review](references/design-review.md) and [common convergence](references/review-convergence.md). |
-| Implementation/self-review | [Implementation pilot](../afk-implementation-pilot/SKILL.md) and [common convergence](references/review-convergence.md). |
+| Design debate or optional design gate | [Design review](references/design-review.md) and [common convergence](references/review-convergence.md); with economy on, [its critic rounds](references/economy.md#worker). |
+| Implementation/self-review | [Implementation pilot](../afk-implementation-pilot/SKILL.md) and [common convergence](references/review-convergence.md); with economy on, [its trims](references/economy.md#worker). |
 | Internal review | [Internal review](../afk-internal-review/SKILL.md) and [common convergence](references/review-convergence.md). |
 | External role | [External review](references/external-review.md), [common convergence](references/review-convergence.md), and the selected gate below. |
 | Context, receipts or receipt reuse | [Review evidence](references/review-evidence.md) before supplying or reusing those artifacts. |
+| Creating an issue's branch or opening its PR | [Work-in-progress label](references/publication.md#work-in-progress-label). |
 | Publication, local completion or final report | [Publication](references/publication.md) and [continuity](references/continuity.md). |
 
 External gate entry points: [afk-codex-review](../afk-codex-review/SKILL.md),
@@ -95,6 +96,8 @@ Complete every accepted requirement with appropriate context, capable models,
 relevant failure-path and regression checks, and the configured independent
 reviews. Do not invent token, call, cost or whole-task time ceilings merely to
 save money. Explicit operator limits still apply; an unset limit is not zero.
+Economy mode is such an operator setting: it trims only the optional work its
+reference names, never a required gate.
 Retain isolation, credential, transport and cancellation controls for their actual
 technical purpose, with enough capacity for complete evidence.
 

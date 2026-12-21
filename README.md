@@ -18,6 +18,12 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.0
+
+- **Economy mode, on by default:** sessions leave out optional work — critic rounds past one round and a narrow re-check, unrequested re-runs, long reports, stronger subagent models than the work needs — and never a required review, suite or gate; set `economy: off` to keep the full set. See [the 1.5.0 release notes](docs/releases/1.5.0.md).
+- **Standing operator rulings:** `## standing` keys with their grant lines let every master keep a ruling without asking again — the pool's prompt approval and the session limit.
+- **Work-in-progress label:** `wip-label:` under `## forge` has the driver and the master add one label to each scoped Issue, add-only and best-effort.
+
 ## What's new in 1.4.2
 
 - **One close-window block, checked:** a finished session's last message copies the block from `pool.mjs close-block` instead of writing it from memory, and a new `Stop` hook asks once for the end again when a confirmed closing message does not end with it exactly. The sentence is unchanged. See the [release notes](docs/releases/1.4.2.md).
@@ -456,6 +462,7 @@ priority: codex > claude > kimi > glm
 # forge:                 # github · azure-devops
 # azure-organization:    # https://dev.azure.com/<org>, for a cross-host setup
 # github-repository:     # [HOST/]OWNER/REPO, likewise
+# wip-label:             # one label added to each scoped Issue; blank: none
 
 ## checks
 # remote-ci:             # expected (default) · detect · absent · off
@@ -465,6 +472,13 @@ policy: leave-open
 
 ## resume
 auto-resume: notify   # off · notify (default) · auto — on window open only
+
+## economy
+economy: on           # on (default) · off
+
+## standing
+# pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
+# session-limit:         # positive integer · off
 
 ## invariants
 ```
@@ -484,6 +498,22 @@ They remain opt-in and do not alter the built-in sequence or fallback pool.
 An optional `design-gate:` key runs one external role over the *design doc*
 before any code is written — `off` (default), `risky` (design-heavy or
 high-blast-radius issues only), or `on` (every issue).
+
+`wip-label:` names one label the driver adds to each scoped Issue when it
+creates the Issue's branch or opens its PR, and the master when a session
+checks in, through `lib/wip-label.mjs`. It is add-only and best-effort, and
+nothing runs without it, or under `remote-ci: off` unless the operator's
+publication instructions cover it.
+
+`economy:` is `on` unless set to `off`: sessions leave out optional extras —
+further critic rounds, unrequested re-runs, long reports, a stronger model
+than the work needs — and never a required review, suite or gate. The one
+list is [`skills/afk/references/economy.md`](skills/afk/references/economy.md).
+
+`## standing` holds rulings an operator gives once for every master session:
+each key with its `-grant` line (who, when, the words). The master reads them
+at intake instead of asking; see
+[standing rulings](skills/afk-master/references/planning.md#standing-rulings).
 
 ## Credentials
 

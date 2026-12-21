@@ -99,6 +99,8 @@ export function gatherContext(sources = {}, opts = {}) {
     readFile,
     logTailLines = 200,
     configPath = null,
+    // The environment the issue read runs in; the selector checks its GH_HOST.
+    env = process.env,
     cwd = process.cwd(),
     repoRoot = null,
   } = opts;
@@ -184,7 +186,7 @@ export function gatherContext(sources = {}, opts = {}) {
     const organization = fields['azure-organization'];
     const repository = fields['github-repository'];
     for (const n of sources.issue) {
-      const cmd = issueCommand(forge, n, { remoteUrl, organization, repository });
+      const cmd = issueCommand(forge, n, { remoteUrl, organization, repository, env });
       if (cmd.unsupported) {
         notes.push(`[skip: issue ${n} not read — ${cmd.unsupported}]`);
         continue;

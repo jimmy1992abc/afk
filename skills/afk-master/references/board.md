@@ -46,7 +46,7 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows, this window's own key, whether clear markers arrive, and each compaction with its time; and the project's own gates. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows, this window's own key, whether clear markers arrive, and each compaction with its time; each standing key of `.afk/config.md` with its grant, and the economy mode with its source; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
 | `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, and `last heard`, the UTC time of its latest message to the master. |
 | `## Pool` | One row per pool window, as [the pool table](pool.md#the-pool-table) lists. |
@@ -134,7 +134,8 @@ A post takes one of two forms:
   a `done` row whose session has closed is left out. Post it when a session
   finishes — you told it every item it holds is accepted and it showed its
   close-window block — when the plan is confirmed, at wrap-up, and when the
-  operator asks.
+  operator asks. With economy on, a session finishing gets a live-work post
+  instead, as [economy mode](../../afk/references/economy.md#master) says.
 
 The board file keeps every row; only the post is shorter. The task list has
 one row per row shown:
@@ -180,7 +181,8 @@ not shown again.
 
 Post it:
 
-- the full list at the four points above;
+- the full list at the four points above, save a session finishing with
+  economy on, which gets the live-work post;
 - otherwise the live-work post at the end of any turn in which a row was
   added, a status changed or `## Needs operator` changed — once, however many
   reports that turn handled.
@@ -197,7 +199,9 @@ post it: a board repeated without news trains the operator to skip it.
 
 A master whose context is spent leaves the board `active`. Take an `active`
 epic over only when the operator names it to this session and its master has
-stood down. Reload the board and set `master` to this session. A worker reports
+stood down. Reload the board, read `## standing` in `.afk/config.md` again as
+[standing rulings](planning.md#standing-rulings) says, and set `master` to
+this session. A worker reports
 to you once the operator agrees to it in that worker's window, so send each
 live session the request to put that to the operator there as a
 [choice](sessions.md#asking-in-a-workers-window), and bring its row up to date
@@ -218,7 +222,9 @@ the master was handed over in place and how the merge word now stands.
 
 A board that keeps every row grows with each session, and every reload after
 a compaction pays for it. Archive it right after the operator cuts a release
-of the host project, or sooner once `board.md` passes about 100 KB:
+of the host project, or sooner once `board.md` passes about 100 KB, or about
+40 KB with economy on, as [economy mode](../../afk/references/economy.md#master)
+says:
 
 - **Move** to `archive/board-<YYYY-MM-DD>.md` in the epic directory, adding
   `-2`, `-3` for a second archive that day: every `done` row, every closed

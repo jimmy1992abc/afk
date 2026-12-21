@@ -68,7 +68,8 @@ result, including no finding. Record findings and dispositions before editing.
 Apply [review convergence](../afk/references/review-convergence.md) for admission,
 minimal repair batches, focused re-review and the shared allowance. No extra
 clean-only full sweep is required; finish the current cycle's validation even
-when further repairs remain outstanding.
+when further repairs remain outstanding. With economy on, its rounds and checks follow
+[economy mode](../afk/references/economy.md#worker).
 
 - **Spec:** every acceptance criterion met; nothing out-of-scope added.
 - **Correctness:** edge cases, error paths, off-by-one, concurrency.

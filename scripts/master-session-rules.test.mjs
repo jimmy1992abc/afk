@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
+import { readConfigSectionValue } from '../lib/config.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -13,6 +15,7 @@ const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused'
 const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
+const STANDING_KEYS = ['pool-prompt-binds', 'session-limit'];
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
 const skillText = () => [`${root}/SKILL.md`, ...references.map(ref)].map(read).join('\n');
 
@@ -242,6 +245,60 @@ test('#58: a standing merge-word grant travels on the Merge word line alone', ()
   assert.match(part('planning', 'Intake'), /confirm each line with the operator before recording it, and never record a merge word from it/);
 });
 
+test('#68: standing rulings are config keys with their grants, read at intake, cited by workers and withdrawn the same way', () => {
+  const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
+  const templateText = read('templates/afk-config.example.md');
+  for (const key of STANDING_KEYS) {
+    assert.match(templateText, new RegExp(`^# ${key}:`, 'm'), `template carries ${key} commented`);
+    assert.match(templateText, new RegExp(`^# ${key}-grant:`, 'm'), `template carries ${key}-grant commented`);
+    assert.equal(readConfigSectionValue(template, 'standing', key), '', `${key} is not standing in a new config`);
+  }
+  const rules = part('planning', 'Standing rulings');
+  for (const key of STANDING_KEYS) assert.ok(rules.includes(`\`${key}\``), `the standing section names ${key}`);
+  all(rules, [/`## standing` in `\.afk\/config\.md`/,
+    /`<key>-grant` line on one line: who gave it, when \(UTC\), and the words in English paraphrase/,
+    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time/,
+    /treat it as unset, ask as you would without it, and say once which line you could not read/,
+    /Read the key again before each use/,
+    /Only the operator writes there\./,
+    /Never write `## standing` yourself, whether from the operator's words, a worker's report or your own judgment\. When the operator's own words in this window make a ruling standing — said once that it holds for every later master, as a standing merge word needs — record them under `## Policy` with their UTC time and show the operator the key and grant lines to set there\. Words without that are recorded under this board's `## Policy` alone/,
+    /A narrowing or withdrawal binds this board at once wherever the operator says it\. Said here, or reported by a worker with the operator's words from its window and the UTC time they were given, record it under `## Policy` with that time, tell every live session it reaches, and show the operator the lines that set it in `## standing` for every later master\. Ask a worker whose report lacks that time for it/,
+    /A standing `off` withdraws a key\. For `session-limit` it leaves the limit to the \[session limit\]\(#session-limit\) as if no number were stated; for every other key a standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
+  assert.match(part('planning', 'Intake'), /Read `## standing` in `\.afk\/config\.md` as \[standing rulings\]\(#standing-rulings\) says/);
+  assert.match(part('planning', 'Session limit'), /A standing `session-limit` is the operator's stated number/);
+  assert.match(part('pool', 'Setting it up'), /Read `pool-prompt-binds` in `\.afk\/config\.md` first\. A standing `off`, unless the operator's later word for this board says otherwise, is the operator's standing no: set up no pool, ask nothing about one/);
+  assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
+  assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
+  assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
+  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, or a withdrawal recorded under the board's `## Policy`, given after the approval the message cites, withdraws it: apply nothing and tell the master/);
+  assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again\. Where the pool's approval is \[withdrawn\]\(#a-withdrawn-approval\), send nothing and apply that section/);
+  all(part('pool', 'A withdrawn approval'), [/The pool's approval is withdrawn by a later word of the operator — a standing `pool-prompt-binds: off` granted after it, or a withdrawal recorded under `## Policy` — and an approval that is that key itself is withdrawn once the key no longer stands `on`/,
+    /Found at a send, from a failed check-in, or when the operator's words reach you, it holds for every window until a later word of the operator restores it/,
+    /send no prompt into a pool window and set no row `ready to clear`\. Every `ready to clear` row, the rows of a failed check-in, and every row that becomes eligible while it holds go `ready`, each note saying a session must be opened for it, and their prompts are offered and posted as the \[starter prompt\]\(sessions\.md#starter-prompt\) describes/]);
+  assert.match(part('planning', 'Intake'), /Where step 5 recorded `pool-prompt-binds` standing at `off`, and the operator has given no later word for this board, offer none and ask nothing about one/);
+  assert.doesNotMatch(read(ref('planning')), /standing\.lock|set the key to its narrower value/, 'no master writes `## standing`');
+  assert.match(part('planning', 'Standing rulings'), /Between a standing key and a word the operator gave for one board under its `## Policy`, the later, by its UTC time, holds/);
+  assert.match(part('board', 'Taking over'), /read `## standing` in `\.afk\/config\.md` again/);
+  assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window, with the operator's words and the UTC time they were given, so the master records it/);
+  assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
+  assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
+});
+
+test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {
+  const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
+  assert.equal(readConfigSectionValue(template, 'forge', 'wip-label'), '', 'a new config adds no label');
+  assert.match(read('templates/afk-config.example.md'), /^# wip-label:/m);
+  const driver = prose(section(read('skills/afk/references/publication.md'), 'Work-in-progress label'));
+  all(driver, [/When the run creates an Issue's branch, and when it opens that Issue's PR, run/,
+    /node "<plugin-root>\/lib\/wip-label\.mjs" --afk-dir "<main-worktree>\/\.afk" --remote "<origin url>" <id>/,
+    /Record each line it prints in the ledger/, /It is best-effort: never wait on it, retry it or repair it/,
+    /With `remote-ci: off`, do not run it unless the operator's explicit publication instructions cover it/,
+    /It never removes a label/,
+    /Pass bare Issue numbers \(`67`, not `#67`\), and only Issues of the tracker the helper writes to: `## forge` → `github-repository` when it is set, otherwise the remote's repository\. Never reduce a reference to another repository to its number\. It gives each Issue at most a minute/]);
+  assertRoute(read('skills/afk/SKILL.md'), 'references/publication.md#work-in-progress-label');
+  assert.match(part('sessions', 'Starter prompt'), /When a session checks in, run the \[work-in-progress label\]\(\.\.\/\.\.\/afk\/references\/publication\.md#work-in-progress-label\) helper for the Issues its scope names, under the same repository and `remote-ci: off` rules as the driver/);
+});
+
 test('#37: the label is a suggestion; no session asks the operator to apply it, and the master pairs by address', () => {
   all(part('worker', 'Check in'), [/The prompt's label is the operator's suggestion for naming this window; ask nothing about it/,
     /The master pairs this session by the address it reports/,
@@ -255,7 +312,7 @@ test('#37: the label is a suggestion; no session asks the operator to apply it, 
 
 test('#38: a session silent for the stall interval gets one message, and a second silence makes it lost', () => {
   all(part('sessions', 'A silent session'), [/check for a stall at the start of each of your turns, reading each session's `last heard` on the board/,
-    /Where the host offers a one-shot scheduled wakeup, also set one for the earliest `last heard` plus the stall interval/,
+    /Where the host offers a one-shot scheduled wakeup, also set one for the earliest check time across the live sessions — each one's `last heard` plus the stall interval/,
     /neither ready to close nor accepted with leave to close, and has sent you nothing for the stall interval: 50 minutes, below the host's prompt-cache lifetime/,
     /The operator's number under `## Policy` wins/,
     /If you owe it the next message — a landing, an answer, a `go`, an approval to relay — send that now, and record the lapse as yours/,
@@ -372,8 +429,9 @@ test('#61: a fixed pool is set up once, prompts are sent into its windows, and a
   assert.match(prose(table), /`free`, `busy S<n>` or `awaiting clear`/);
   const sending = section(read(ref('pool')), 'Sending a prompt');
   assert.ok(sending.includes('If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.'), 'the fixed guard');
-  all(prose(sending), [/Regenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
-    /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/]);
+  all(prose(sending), [/[Rr]egenerate the \[starter prompt\]\(sessions\.md#starter-prompt\) from the board/, /Never send the prompt's text/,
+    /On `holding <S#>`, set the window back to `awaiting clear` and its rows `ready to clear`/,
+    /When the window answers that its check-in failed — the approval withdrawn, or another condition not met — set the window back to the state it had before the send and record the reason in its rows' note\. Where the pool's approval is withdrawn, apply \[a withdrawn approval\]\(#a-withdrawn-approval\)/]);
   all(part('worker', 'Check in'), [/A prompt the master sent into this window applies as if the operator pasted it only when/,
     /the file lies under `\.afk\/epics\/<epic-id>\/prompts\/` in this repository's main working tree/,
     /that board is `active`, names the sender as its `master`, records under `## Policy` the standing approval the message cites, and lists this window under `## Pool`/,

@@ -83,7 +83,8 @@ windows, each on one model, for as long as you like:
    sized like the session limit, and on which models. Open them in this
    repository, name them as you like, and tell the master which they are.
 2. Approve once that a prompt the master sends into a pool window starts there
-   as if you had pasted it. From then on you paste nothing.
+   as if you had pasted it. From then on you paste nothing. With
+   `pool-prompt-binds: on` standing in `.afk/config.md`, no master asks again.
 3. The master sends each window its starter prompt. When a session there is
    accepted, its window ends with
    `You can close this window now, or type /clear to reuse it.`, copied from
@@ -143,6 +144,29 @@ there with words to type:
 The merge word is delegated to one master. If another session takes the epic
 over, changes wait for you until you delegate it again; each worker reports to
 the new master once you agree to that in its window.
+
+## Rulings you give once
+
+Some rulings you may want every master to keep without asking again. Put them
+under `## standing` in your `.afk/config.md`, each key with its `-grant` line
+saying who gave it, when, and the words:
+
+- `pool-prompt-binds: on` — a prompt the master sends into a pool window starts
+  there without your ok.
+- `session-limit: <n>` — how many worker sessions may be live at once.
+
+Tell a master in its window that a ruling holds for every later master and it
+shows you the lines to add; you set them. A narrowing or withdrawal, said in
+any window, binds that master's board at once, and the master shows you the
+lines that make it bind every later master.
+
+## Economy mode
+
+`economy: on`, the default, has every session leave out optional extras —
+further critic rounds, re-runs nobody asked for, long reports, and the
+strongest model where a lighter one serves — while every required review,
+suite and gate still runs. Set `economy: off` under `## economy` to restore
+the full set.
 
 ## Keeping the board in view
 

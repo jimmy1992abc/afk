@@ -14,8 +14,11 @@ installed revision already read and still in context; otherwise reread it.
 The final **internal** review before merge — a rigorous, high-stakes read whose
 job is to protect production. It runs **before** the ordered external roles:
 internal review first, outer through any later configured roles afterward. Use the strongest available reasoning
-model; if the session runs a lighter one, flag it before proceeding. If no PR or
-branch is given, ask for one.
+model; if the session runs a lighter one, flag it before proceeding. With
+economy on, the standard tier serves, as
+[economy mode](../afk/references/economy.md#worker) says, save for a
+design-heavy or high-blast-radius change; the lenses and closure do not
+change. If no PR or branch is given, ask for one.
 
 This review is not the last gate, so its routine output is a **cheap, structured
 handoff** the fixing agent and ordered external roles can act on — not a long report.

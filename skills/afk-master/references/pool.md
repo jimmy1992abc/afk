@@ -14,7 +14,11 @@ where you ask, `/model`. Without a pool, sessions open and close as the
 
 ## Setting it up
 
-Set a pool up once the operator agrees to one at [intake](planning.md#intake):
+Read `pool-prompt-binds` in `.afk/config.md` first. A standing `off`, unless
+the operator's later word for this board says otherwise, is the operator's
+standing no: set up no pool, ask nothing about one, and offer and post prompts
+as the [starter prompt](sessions.md#starter-prompt) describes. Otherwise set a
+pool up once the operator agrees to one at [intake](planning.md#intake):
 
 1. **Size.** Recommend as many windows as the
    [session limit](planning.md#session-limit), and how many on each tier the
@@ -28,7 +32,10 @@ Set a pool up once the operator agrees to one at [intake](planning.md#intake):
    starter prompt you send into a pool window binds there as if the operator
    pasted it. Record the operator's words, source and time under `## Policy`,
    with a decision id. Without it there is no pool: prompts are offered and
-   posted as the [starter prompt](sessions.md#starter-prompt) describes.
+   posted as the [starter prompt](sessions.md#starter-prompt) describes. A
+   standing `pool-prompt-binds: on` is that approval: record it with its grant
+   as the source and do not ask, under
+   [standing rulings](planning.md#standing-rulings).
 4. **Markers.** Create `pool/cleared/` in the epic directory, record this
    window's own key under `## Policy`, and arm the
    [watcher](#a-cleared-window).
@@ -76,13 +83,17 @@ worktree.
 
 ## Sending a prompt
 
-1. Regenerate the [starter prompt](sessions.md#starter-prompt) from the board,
-   with `Label` naming the window and `Model` the window's model, and save it.
+1. Read `pool-prompt-binds` in `.afk/config.md` again. Where the pool's
+   approval is [withdrawn](#a-withdrawn-approval), send nothing and apply that
+   section. Otherwise regenerate the
+   [starter prompt](sessions.md#starter-prompt) from the board, with `Label`
+   naming the window and `Model` the window's model, and save it.
 2. Send the window one message, led by `[S<n> <subject>]`: that this is your
    starter prompt for this window; the prompt file's absolute path and its
    first line; the board's absolute path; the standing approval's decision id,
-   with the operator's words and their source; and the guard, as written
-   here. Never send the prompt's text.
+   with the operator's words and their source, or, where the approval is the
+   `pool-prompt-binds` key, the key with its grant line; and the guard, as
+   written here. Never send the prompt's text.
 
    ```text
    If this window holds an earlier session, finished or not, do not start: reply `holding <S#>`.
@@ -92,6 +103,29 @@ worktree.
    say nothing else about it.
 4. On `holding <S#>`, set the window back to `awaiting clear` and its rows
    `ready to clear`.
+5. When the window answers that its check-in failed — the approval withdrawn,
+   or another condition not met — set the window back to the state it had
+   before the send and record the reason in its rows' note. Where the pool's
+   approval is withdrawn, apply [a withdrawn approval](#a-withdrawn-approval).
+   Otherwise repair what failed and send again under these steps.
+
+## A withdrawn approval
+
+The pool's approval is withdrawn by a later word of the operator — a
+standing `pool-prompt-binds: off` granted after it, or a withdrawal recorded
+under `## Policy` — and an approval that is that key itself is withdrawn once
+the key no longer stands `on`. Found at a send, from a failed check-in, or
+when the operator's words reach you, it holds for every window until a later
+word of the operator restores it, as
+[standing rulings](planning.md#standing-rulings) says. Until then send no
+prompt into a pool window and set no row `ready to clear`. Every
+`ready to clear` row, the rows of a failed check-in, and every row that
+becomes eligible while it holds go `ready`, each note saying a session must
+be opened for it, and their prompts are offered and posted as the
+[starter prompt](sessions.md#starter-prompt) describes. A window keeps its
+state, or the one it had before the send, and a session live in it runs on.
+Record the withdrawal under `## Policy` with its source and time, and say so
+once in the next post.
 
 ## A cleared window
 
