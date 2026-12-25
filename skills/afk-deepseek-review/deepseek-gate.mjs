@@ -3,8 +3,9 @@
 import { runOpenAiSnapshotGate } from '../../lib/gate/openai-snapshot-gate.mjs';
 import { deepseekUsage, makeOpenAiProvider } from '../../lib/http/openai-provider.mjs';
 import { isGateDisabled } from '../../lib/gate/env.mjs';
+import { MODEL_DEFAULTS } from '../../lib/gate/model-select.mjs';
 
-const MODEL_DEFAULT = 'deepseek-flash';
+const MODEL_DEFAULT = MODEL_DEFAULTS.deepseek;
 
 const provider = makeOpenAiProvider({
   name: 'DeepSeek',

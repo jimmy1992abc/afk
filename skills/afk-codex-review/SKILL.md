@@ -77,7 +77,7 @@ never a partial verdict; it follows the role's transient retry rule.
 interactive session tuned for speed or cost would otherwise decide the gate's
 model, and a downgraded reviewer reads exactly like a thorough one.
 `CODEX_REVIEW_MODEL=<id>` pins an explicitly assigned model for the call,
-including `gpt-6.1-sol` when requested;
+including `gpt-6.2-sol` when requested;
 `CODEX_REVIEW_MODEL=inherit` restores inheritance — the escape hatch when the
 installed CLI is too old for the pinned id and rejects it outright. `--print-args`
 reports the resolved model without spending a call.

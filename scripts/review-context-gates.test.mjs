@@ -59,7 +59,7 @@ if (${JSON.stringify(family)} === 'kimi') {
   prompt = JSON.parse(fs.readFileSync(0, 'utf8')).message.content;
 } else prompt = fs.readFileSync(0, 'utf8');
 fs.writeFileSync(${JSON.stringify(capture)}, JSON.stringify({ args, prompt }));
-if (${JSON.stringify(family)} === 'claude') console.log(JSON.stringify({ is_error: false, result: 'F96-001 verified.\\nAPPROVE', modelUsage: { 'claude-opus-5-5': {} } }));
+if (${JSON.stringify(family)} === 'claude') console.log(JSON.stringify({ is_error: false, result: 'F96-001 verified.\\nAPPROVE', modelUsage: { 'claude-opus-5-6': {} } }));
 else if (${JSON.stringify(family)} === 'codex') fs.writeFileSync(args[args.indexOf('-o') + 1], 'F96-001 verified.\\nSOUND');
 else if (${JSON.stringify(family)} === 'gemini') {
   console.log(JSON.stringify({ event: 'init', init: { model: args[args.indexOf('--model') + 1] } }));

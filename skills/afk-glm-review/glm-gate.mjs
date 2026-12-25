@@ -16,10 +16,11 @@
 import { runOpenAiSnapshotGate } from '../../lib/gate/openai-snapshot-gate.mjs';
 import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
 import { readCredential } from '../../lib/gate/credential.mjs';
+import { MODEL_DEFAULTS } from '../../lib/gate/model-select.mjs';
 import { makeAnthropicProvider } from '../../lib/http/anthropic-provider.mjs';
 import { makeOpenAiProvider } from '../../lib/http/openai-provider.mjs';
 
-const modelDefault = 'glm-5.3';
+const modelDefault = MODEL_DEFAULTS.glm;
 const keyEnvs = ['ZAI_API_KEY', 'GLM_API_KEY'];
 const receiptContext = createReceiptProtocol({ label: 'GLM', slug: 'glm-gate', family: 'glm',
   argv: process.argv.slice(2), credential: readCredential(keyEnvs) });

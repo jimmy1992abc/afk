@@ -15,7 +15,7 @@ mkdirSync(join(cwd, '.afk', 'runs', 'receipt-run'), { recursive: true });
 writeFileSync(join(cwd, '.git', 'info', 'exclude'), '.afk/\n');
 writeFileSync(join(cwd, '.afk', 'design.md'), '# Fixture design\nRequired behavior is explicit.\n');
 const gate = (family) => fileURLToPath(new URL(`../skills/afk-${family}-review/${family}-gate.mjs`, import.meta.url));
-const models = { claude: 'claude-opus-5-5', codex: 'gpt-6.3-astra', kimi: null,
+const models = { claude: 'claude-opus-5-6', codex: 'gpt-6.3-astra', kimi: null,
   glm: 'glm-5.3', deepseek: 'deepseek-flash', mimo: 'mimo-v2.5-pro', gemini: 'gemini-4-argon-high' };
 let sequence = 0;
 function attempt(family, overrides = {}) {
@@ -42,7 +42,7 @@ if(args.includes('login')){console.log('Logged in');process.exit(0);}
 if(args.some(x=>x.startsWith('--review-receipt'))) throw new Error('receipt flag leaked');
 if(process.env.RECEIPT_STUB_NONZERO==='1'){console.log('SOUND');process.exit(1);}
 if(process.env.RECEIPT_STUB_HANG==='1') {process.stderr.write('fixture waiting\\n');setInterval(()=>{},1000);}
-else if(${JSON.stringify(family)}==='claude')console.log(JSON.stringify({is_error:false,result:'Fixture review.\\nSOUND',modelUsage:{[process.env.RECEIPT_STUB_MODEL||'claude-opus-5-5']:{}}}));
+else if(${JSON.stringify(family)}==='claude')console.log(JSON.stringify({is_error:false,result:'Fixture review.\\nSOUND',modelUsage:{[process.env.RECEIPT_STUB_MODEL||'claude-opus-5-6']:{}}}));
 else if(${JSON.stringify(family)}==='codex')fs.writeFileSync(args[args.indexOf('-o')+1],'Fixture review.\\nSOUND');
 else if(${JSON.stringify(family)}==='gemini'){fs.readFileSync(0);console.log(JSON.stringify({event:'init',init:{model:process.env.RECEIPT_STUB_MODEL||args[args.indexOf('--model')+1]}}));console.log(JSON.stringify({event:'result',result:{status:'SUCCESS',response:'Fixture review.\\nSOUND'}}));}
 else console.log('Fixture review.\\nSOUND');
@@ -123,7 +123,7 @@ test('Claude mismatched observed identity stays separate from the requested mode
   const result = run('claude', receipt.args, { ...stub('claude'), RECEIPT_STUB_MODEL: 'claude-opus-4' });
   assert.notEqual(result.status, 0);
   const terminal = receipt.terminal();
-  assert.equal(terminal.model.requested.model, 'claude-opus-5-5');
+  assert.equal(terminal.model.requested.model, 'claude-opus-5-6');
   assert.deepEqual(terminal.model.observed, ['claude-opus-4']);
   assert.equal(terminal.model.verification, 'mismatch');
   assert.equal(terminal.outcome.kind, 'error');
