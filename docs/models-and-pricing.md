@@ -5,15 +5,16 @@ AFK reports provider usage where available; it does not calculate an invoice.
 
 ## Current selections
 
-Plugin defaults below reflect 1.4.1. Provider and pricing notes retain the
+Plugin defaults below reflect 1.5.1. Provider and pricing notes retain the
 2026-09-10 source check, except the Claude lineup and rates, refreshed on
-2026-12-01, the GPT-6.3 Astra and GPT-6.1 Sol rows, added on 2026-12-13, and
-the Gemini row, checked on 2026-11-15.
+2026-12-01, the GPT-6.3 Astra row, added on 2026-12-13, the GPT-6.2 Sol, Opus
+5.6 and Sonnet 5.6 entries, added on 2026-12-25, and the Gemini row, checked on
+2026-11-15.
 
 | Role | Selection | Release decision |
 | --- | --- | --- |
-| Codex review | `gpt-6.3-astra`, high effort | Fixed default; `astra` and `sol` (`gpt-6.1-sol`) are explicit AFK shortcuts |
-| Claude review | `claude-opus-5-5`, high effort | Fixed default; `fable`, `sonnet` and `haiku` select Fable 5.2, Sonnet 5.5 and Haiku 5.5 |
+| Codex review | `gpt-6.3-astra`, high effort | Fixed default; `astra` and `sol` (`gpt-6.2-sol`) are explicit AFK shortcuts |
+| Claude review | `claude-opus-5-6`, high effort | Fixed default; `fable`, `sonnet` and `haiku` select Fable 5.2, Sonnet 5.6 and Haiku 5.5 |
 | GLM review | `glm-5.3` | Updated from GLM-5.1 |
 | DeepSeek review/relay | `deepseek-flash` | Default; explicit `deepseek-v4-pro` remains supported |
 | MiMo review/relay | `mimo-v2.5-pro` | Retained |
@@ -21,15 +22,15 @@ the Gemini row, checked on 2026-11-15.
 | Kimi review | Installed CLI selection | Preserve account/CLI selection; no invented API model default |
 | Kimi/OpenAI API relay | Explicit model configuration | Preserve the endpoint-specific choice |
 
-GPT-6.3 Astra is the Codex default; Sol 6.1 is an explicit option. The Codex
+GPT-6.3 Astra is the Codex default; Sol 6.2 is an explicit option. The Codex
 gate runs on the CLI's own sign-in, so the choice does not depend on API token
 allowances. No quality-improvement claim is made for this plugin without
 task-level evaluations.
 [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model),
 [Codex models](https://learn.chatgpt.com/docs/models).
 
-Claude's current lineup is Fable 5.2 (`claude-fable-5-2`), Opus 5.5
-(`claude-opus-5-5`), Sonnet 5.5 (`claude-sonnet-5-5`), and Haiku 5.5
+Claude's current lineup is Fable 5.2 (`claude-fable-5-2`), Opus 5.6
+(`claude-opus-5-6`), Sonnet 5.6 (`claude-sonnet-5-6`), and Haiku 5.5
 (`claude-haiku-5-5`). Full model IDs remain usable when an account or gateway
 does not support the new AFK shortcut target. A master session places Fable,
 Opus and Sonnet on its session tiers as its
@@ -54,7 +55,7 @@ processing, regional processing, tools, and taxes may change the total.
 | Model | Uncached input | Cached input | Cache write | Output |
 | --- | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra | $8.00 | $0.40 | $10.00 | $40.00 |
-| GPT-6.1 Sol | $2.00 | $0.10 | $2.50 | $10.00 |
+| GPT-6.2 Sol | $2.00 | $0.10 | $2.50 | $10.00 |
 | GPT-6 Astra | $10.00 | $1.00 | $12.50 | $50.00 |
 | GPT-5.6 Sol | $4.00 | $0.40 | $5.00 | $20.00 |
 | GPT-5.6 Terra | $2.00 | $0.20 | $2.50 | $12.00 |
@@ -69,8 +70,8 @@ subscription percentages. [OpenAI pricing](https://developers.openai.com/api/doc
 | Model | Uncached input | Cached input | Output |
 | --- | ---: | ---: | ---: |
 | Claude Fable 5.2 | $8.00 | See provider cache pricing | $40.00 |
-| Claude Opus 5.5 | $4.00 | See provider cache pricing | $20.00 |
-| Claude Sonnet 5.5 | $2.00 | See provider cache pricing | $10.00 |
+| Claude Opus 5.6 | $4.00 | See provider cache pricing | $20.00 |
+| Claude Sonnet 5.6 | $2.00 | See provider cache pricing | $10.00 |
 | Claude Haiku 5.5 | $0.10 | See provider cache pricing | $0.50 |
 
 Haiku 5.5 rates apply to prompts up to 100K tokens; longer prompts are $0.50
