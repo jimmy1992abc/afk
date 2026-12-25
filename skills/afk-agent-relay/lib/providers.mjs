@@ -9,6 +9,7 @@
 // under the AGENT_RELAY_* namespace; only provider config lives under DEV_*.
 
 import { makeOpenAiProvider, deepseekUsage } from '../../../lib/http/openai-provider.mjs';
+import { MODEL_DEFAULTS } from '../../../lib/gate/model-select.mjs';
 import { makeCodexProvider } from './codex_provider.mjs';
 import { isOff, relayError } from './relay.mjs';
 
@@ -28,7 +29,7 @@ export function buildRegistry() {
       baseUrlEnv: 'DEV_DEEPSEEK_BASE_URL',
       baseUrlDefault: 'https://api.deepseek.com',
       modelEnv: 'DEV_DEEPSEEK_MODEL',
-      modelDefault: 'deepseek-flash',
+      modelDefault: MODEL_DEFAULTS.deepseek,
       tokenParam: 'max_tokens',
       // DeepSeek dual-mode: send `thinking` explicitly (default enabled) so a
       // server-side default flip can't silently change behaviour. Disable via
@@ -45,7 +46,7 @@ export function buildRegistry() {
       baseUrlEnv: 'DEV_MIMO_BASE_URL',
       baseUrlDefault: 'https://token-plan-cn.xiaomimimo.com/v1',
       modelEnv: 'DEV_MIMO_MODEL',
-      modelDefault: 'mimo-v2.5-pro',
+      modelDefault: MODEL_DEFAULTS.mimo,
       tokenParam: 'max_completion_tokens',
       buildHeaders: (key) => ({ 'api-key': key }),
     }),

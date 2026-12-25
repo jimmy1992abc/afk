@@ -49,6 +49,7 @@ import { isGeminiModelId } from '../../lib/gate/model-identity.mjs';
 import { buildDesignReviewPrompt, buildReviewPrompt } from '../../lib/gate/prompt.mjs';
 import { createReceiptProtocol } from '../../lib/gate/review-receipt.mjs';
 import { loadReviewContext } from '../../lib/gate/review-context.mjs';
+import { MODEL_DEFAULTS } from '../../lib/gate/model-select.mjs';
 import { gateWorkDir } from '../../lib/gate/workdir.mjs';
 import {
   resolveCliBin, shellReportsMissing, spawnCli, UNSAFE_SHELL_ARG,
@@ -56,7 +57,7 @@ import {
 import { NOT_UTF8, readNewFile, strictGit, strictUtf8 } from '../../lib/gate/strict-text.mjs';
 import { collectDiff, parseTarget, readDesign, validateTarget } from '../../lib/gate/target.mjs';
 
-const MODEL_DEFAULT = 'gemini-4-argon-high';
+const MODEL_DEFAULT = MODEL_DEFAULTS.gemini;
 // The step types a review was observed to produce. Delegation surfaced as
 // `subagent`; anything unobserved fails visible rather than passing as Gemini.
 const ALLOWED_STEPS = new Set(['user_input', 'agent_response', 'tool']);
