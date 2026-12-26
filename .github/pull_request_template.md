@@ -12,6 +12,9 @@
 - [ ] No personal, project, or non-public information
 - [ ] `node scripts/sync-marketplace.mjs --check` is clean
 - [ ] `node --test` is green
-- [ ] Plugin `version` bumped if `skills/` or a bundled script changed
-- [ ] Release notes prepared and post-merge GitHub Release publication assigned
-      if the plugin version changed
+- [ ] Into `release/next`: user-visible changes added to the notes of the next
+      release, plugin `version` unchanged unless this PR sets the number the
+      maintainer named
+- [ ] The issue to close by hand after the merge into `release/next` is named above
+- [ ] Release PR into `main` only: the maintainer's version is set and post-merge
+      GitHub Release publication assigned

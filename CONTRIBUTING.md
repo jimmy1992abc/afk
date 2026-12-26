@@ -13,17 +13,22 @@ guide; this is the short human version.
 ## Making a change
 
 1. Open an issue describing the change, or comment on an existing one.
-2. Branch off `main` (never commit to `main` directly); keep one topic per branch.
+2. Branch off `release/next` (never commit to `main` directly); keep one topic
+   per branch.
 3. For anything non-trivial, add a design spec under `docs/designs/specs/`.
 4. Write or update tests, then the code.
 5. Run the local checks below until clean.
-6. Open a Draft PR using the template. Bump the plugin `version` if you changed
-   `skills/` or a bundled script. Keep repair batches Draft until local validation
-   and the required reviews are clean, then mark Ready for review to trigger CI.
-   Wait for the current revision's required CI runs before declaring merge-ready.
-7. If the plugin version changes, prepare release notes in the PR and complete
-   [Publishing a version](AGENTS.md#publishing-a-version) after merge and
-   successful CI.
+6. Open a Draft PR into `release/next` using the template. Leave the plugin
+   `version` as it is and add what a user would notice to the notes of the next
+   release, as [Publishing a version](AGENTS.md#publishing-a-version) says. Keep
+   repair batches Draft until local validation and the required reviews are
+   clean, then mark Ready for review to trigger CI. Wait for the current
+   revision's CI runs before declaring merge-ready.
+7. After the merge, close the issue by hand with the PR's link: `Closes` acts
+   only on the default branch.
+
+The maintainer sets the version once per release, for the release PR from
+`release/next` into `main`, and says when that is.
 
 ## Adding or editing a skill
 
