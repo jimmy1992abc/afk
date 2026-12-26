@@ -124,17 +124,23 @@ operator asks for it, or a standing approval for it stands under `## Policy`.
 - **Host rules.** Repeat in the item's prompt every rule of this host the
   window's old conversation knew, each with its purpose: the subagent knows
   none of them, and a rule without its purpose is kept to the letter only.
-- **After it.** Its window stays `awaiting clear`, so the operator still clears
-  it later. [Accept](acceptance.md) its result like any other session's.
+- **Route.** The subagent reaches you only through the window. Say so in the
+  item's prompt: what the window brings it is your message, a `go` or a
+  `rework` included, and it ends its turn with each report or question.
+- **State.** The window is `busy S<n>` while the item runs, so that nobody
+  clears it then, and `awaiting clear` again after it, so that the operator
+  still clears it later. [Accept](acceptance.md) the item like any other
+  session's.
 
-Save the item's prompt as for any session, and in step 2 of
-[sending a prompt](#sending-a-prompt) put this in place of the guard:
+Save the item's prompt as for any session. In step 2 of
+[sending a prompt](#sending-a-prompt) leave out that it is this window's starter
+prompt, and put this in place of the guard:
 
 ```text
 [S<n> <subject>] Act as a shell for this item. The session this window held is finished and accepted.
 Start one fresh subagent on <model> with this line alone: "Read <absolute path of prompts/S<n>.md> whole and do what it says."
-Send me its result word for word. If it asks something, send me the question word for word, and give the same subagent my answer word for word.
-Use at most four calls for the item, and two more for each question. Read no file of the item, review nothing, add nothing and start no second subagent.
+Send me each report and question of it word for word. Give the same subagent every later message of mine for this item word for word, a `go` included, and send me what it answers.
+Use at most four calls for the item, and two more for each later message. Read no file of the item, review nothing, add nothing and start no second subagent.
 ```
 
 ## A withdrawn approval

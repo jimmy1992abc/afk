@@ -558,13 +558,17 @@ test('#77: a window nobody can clear runs a small item as a shell around one fre
     /only where the operator asks for it, or a standing approval for it stands under `## Policy`/,
     /only a \[small\]\(planning\.md#session-plan\) item that asks for no more than the prompt cache's lifetime/,
     /Repeat in the item's prompt every rule of this host the window's old conversation knew, each with its purpose/,
-    /Its window stays `awaiting clear`/, /\[Accept\]\(acceptance\.md\) its result like any other session's/]);
+    /The subagent reaches you only through the window\. Say so in the item's prompt: what the window brings it is your message, a `go` or a `rework` included/,
+    /The window is `busy S<n>` while the item runs, so that nobody clears it then, and `awaiting clear` again after it/,
+    /\[Accept\]\(acceptance\.md\) the item like any other session's/,
+    /leave out that it is this window's starter prompt/]);
   const template = shell.match(/```text\n([\s\S]*?)```/)[1];
   all(prose(template), [/^\[S<n> <subject>\] Act as a shell/, /one fresh subagent on <model>/,
     /Read <absolute path of prompts\/S<n>\.md> whole and do what it says/,
-    /at most four calls for the item, and two more for each question/,
+    /Give the same subagent every later message of mine for this item word for word, a `go` included/,
+    /at most four calls for the item, and two more for each later message/,
     /Read no file of the item, review nothing, add nothing and start no second subagent/]);
-  assert.equal(count(template, 'word for word'), 3, 'result, question and answer pass unchanged');
+  assert.equal(count(template, 'word for word'), 2, 'what goes out and what comes in pass unchanged');
   assert.match(part('pool', 'Placing work'), /or run the item there as \[a shell\]\(#a-shell-in-a-window-not-cleared\)/);
   assert.match(part('worker', 'Check in'), /A message to act as \[a shell\]\(pool\.md#a-shell-in-a-window-not-cleared\) starts no session here: check it against the same conditions/);
 });
