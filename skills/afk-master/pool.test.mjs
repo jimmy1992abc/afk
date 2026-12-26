@@ -224,7 +224,7 @@ test('self-clear master writes the request with the line to end on, or says what
     const { afkDir, now } = quietMaster(dir, { writtenAt: new Date() });
     const request = join(dir, 'data', 'window-77.json');
     const ask = (facts, ...args) => spawnSync(process.execPath, [HELPER, 'self-clear', 'master', ...args], { cwd: dir, encoding: 'utf8', env: env({ CLAUDE_PROJECT_DIR: undefined, CLAUDE_PID: '77', AFK_WINDOW_REQUEST: request, AFK_WINDOW_FACTS: facts && JSON.stringify(facts) }) });
-    const facts = { tokens: 200_000, arrivedAt: Date.now() - 60_000 };
+    const facts = { tokens: 200_000, arrivedAt: Date.now() - 60_000, spokeAt: Date.now() - 3_600_000 };
     const r = ask(facts);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, 'asked: end this turn now with the line below as your whole message; the window clears itself 20 seconds later and goes on from its two files\nThis window clears itself now and goes on from its two files.\n');

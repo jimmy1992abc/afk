@@ -20,7 +20,7 @@ into the plugin.
 
 ## What's new in 1.5.9
 
-- **A master clears its own window at a quiet point, off until you set it:** with `master-self-clear: on` under `## standing`, a master with a window pool clears its conversation once it holds 150k tokens and nothing is open, and goes on by itself from its two files. Its wakeups, its watcher and its address stay. A compaction reads the whole old conversation once more; a clear does not. Any message in the 20 seconds before it keeps the window. See the [release notes](docs/releases/1.5.9.md).
+- **A master clears its own window at a quiet point, off until you set it:** with `master-self-clear: on` under `## standing`, a master with a window pool clears its conversation once it holds 150k tokens and nothing waits for its word, and goes on by itself from its two files. Its wakeups, its watcher and its address stay. A compaction reads the whole old conversation once more; a clear does not. Any message in the 20 seconds before it keeps the window. See the [release notes](docs/releases/1.5.9.md).
 
 ## What's new in 1.5.8
 

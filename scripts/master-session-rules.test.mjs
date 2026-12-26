@@ -674,16 +674,20 @@ test('#88: continue starts a master from the files, never beside a live one', ()
 test('#88: a master clears its own window only at a quiet point, and its first turn knows only the files', () => {
   all(part('continuous', 'A clear of its own'), [/Where `master-self-clear` is \[standing\]\(planning\.md#standing-rulings\) and no later word of the operator withdraws it/,
     /Answer each worker that waits for your word/,
+    /each message, instruction, decision, approval, promise and session change that is in no file yet/,
     /each question that is open to the operator, with its options in full/,
+    /each piece of news this window gave the operator since they last wrote here, and what this turn's post would say/,
     /each running background command, subagent and scheduled wakeup with its id under `Job` in `## Wakeups`/,
     /`pending: none`, once it is true/,
     /end the turn with the line it prints as your whole message/,
+    /It takes the place of the \[post\]\(board\.md#posting-the-board\) this turn owes/,
     /never end a job, hurry a worker or put off a message to reach a quiet point/]);
   assert.ok(section(read(ref('continuous')), 'A clear of its own').includes('node "<plugin-root>/skills/afk-master/pool.mjs" self-clear master'));
   all(part('continuous', 'After a clear of its own'), [/Read the guide and the state file whole, and \[the skill\]\(\.\.\/SKILL\.md\) again/,
     /Read the peer listing once and compare it with `## Pool` and `## Sessions`/,
     /never start a second watcher beside the first/,
-    /each open question in one line with its options, as one already asked/]);
+    /each `news:` line, each open question in one line with its options, as one already asked, everything else under `## Needs operator`/]);
+  assert.match(part('board', 'Posting the board'), /A turn that ends with \[a clear of its own\]\(continuous\.md#a-clear-of-its-own\) posts nothing: the first turn after the clear posts for it/);
   assert.match(part('continuous', 'The state file'), /`pending`, each `go` given and not yet reported landed and each message of a worker that waits for your word, with its session, else `none`/);
   assert.match(part('planning', 'Standing rulings'), /\| `master-self-clear` \| `on` or `off` \|/);
   assert.match(read('docs/master-session.md'), new RegExp(`from ${LEAST_TOKENS / 1000}k tokens on`), 'the floor in the text and in the code agree');

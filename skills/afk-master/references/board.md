@@ -193,6 +193,9 @@ Post it:
   added, a status changed or `## Needs operator` changed — once, however many
   reports that turn handled.
 
+A turn that ends with [a clear of its own](continuous.md#a-clear-of-its-own)
+posts nothing: the first turn after the clear posts for it.
+
 Post it in the operator's language: translate the briefs and entries, the
 session table's topics and progress included, and keep ids, titles, models and
 the shown statuses as written, because the operator matches them against the

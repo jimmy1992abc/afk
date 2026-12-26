@@ -68,7 +68,7 @@ sections, each `- None` when empty:
 | `## Pool` | [The pool table](pool.md#the-pool-table). |
 | `## Sessions` | A table with the columns `Session`, `Window`, `Items`, `Run` and `State`: one row a session, from the prompt sent to it until its window is no longer `busy` with it. `Window` names its row under `## Pool`, or `outside` and the address for a session opened outside the pool. `Run` names the run-id, the worktree, the branch and the files shared with another session. `State` opens with its [status](board.md#status) and names the revision, what it waits for with what ends the wait, and the UTC times it was last heard and last sent to. |
 | `## Queue` | Every row not started or held, in order, each with its title, model tier, status and note. |
-| `## Needs operator` | Each open question with its options in full, each led by its letter (`a.`, `b.`), and the recommended answer. |
+| `## Needs operator` | Each open question with its options in full, each led by its letter (`a.`, `b.`), and the recommended answer; and the `news:` lines of [a clear](#a-clear-of-its-own). |
 | `## Due later` | What an accepted item still owes, with its date or event. |
 
 It holds no finished row, no rule, no source and no history.
@@ -170,13 +170,23 @@ waits, never in every turn, and never end a job, hurry a worker or put off a
 message to reach a quiet point:
 
 1. Answer each worker that waits for your word.
-2. Write into the state file what only this conversation knows: each question
-   that is open to the operator, with its options in full, because the operator
-   may answer with a letter to a window that no longer shows them; each running
-   background command, subagent and scheduled wakeup with its id under `Job` in
-   `## Wakeups`, and no row whose job has ended; and `pending: none`, once it is
-   true. This is the turn's last write: the ask is refused when a message arrived
-   after it.
+2. Write down what only this conversation knows. No summary follows a clear, so
+   what is not written is lost:
+   - each message, instruction, decision, approval, promise and session change
+     that is in no file yet, in the file it belongs to: the guide, the log or
+     the state file;
+   - under `## Needs operator`, each question that is open to the operator, with
+     its options in full, because the operator may answer with a letter to a
+     window that no longer shows them;
+   - there too, on a line that opens with `news:`, each piece of news this window
+     gave the operator since they last wrote here, and what this turn's post
+     would say: a finished session, a landed change, a change to look at;
+   - each running background command, subagent and scheduled wakeup with its id
+     under `Job` in `## Wakeups`, and no row whose job has ended;
+   - `pending: none`, once it is true.
+
+   The state file is the turn's last write: the ask is refused when a message
+   arrived after it.
 3. Run:
 
    ```text
@@ -184,7 +194,9 @@ message to reach a quiet point:
    ```
 
 4. Where it prints `asked`, end the turn with the line it prints as your whole
-   message. Otherwise it names each thing in the way: the size of the
+   message. It takes the place of the [post](board.md#posting-the-board) this
+   turn owes, and nothing else in the turn is for the operator: it would be gone
+   20 seconds later. Otherwise it names each thing in the way: the size of the
    conversation, a person who wrote here a short time ago, or something to
    repair. Repair what takes no more than a write, or go on and ask again at a
    later quiet point.
@@ -213,9 +225,13 @@ other work.
 4. Record the clear in the log.
 5. Now do what the notice or message asks that started this turn, where it was
    not the plugin's own.
-6. Tell the operator in one short post that this window cleared itself and goes
-   on, with each open question in one line with its options, as one already
-   asked. Send no worker a message about it.
+6. Post the [live work](board.md#posting-the-board), whether or not a status
+   changed, with the session table where a session finished. It opens with one
+   sentence: this window cleared itself and goes on. Below the list stand each
+   `news:` line, each open question in one line with its options, as one already
+   asked, everything else under `## Needs operator`, and all the operator's acts.
+   A `news:` line leaves the state file once the operator has written here after
+   it was posted. Send no worker a message about the clear.
 
 ## Starting with `continue`
 

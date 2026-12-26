@@ -55,7 +55,7 @@ async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', C
   const raise = (event, e) => (hooks[event] ? hooks[event]($, Object.freeze(e), async (passed) => passed) : e);
   Object.assign(host, {
     prompt: async (prompt) => { await raise('prompt.submit', { text: 'x', wait: false, ...prompt }); },
-    command: async (command) => { await raise('command.run', { command, args: '', origin: { kind: 'sdk' } }); },
+    command: async (command, origin = { kind: 'sdk' }) => { await raise('command.run', { command, args: '', origin }); },
     end: async (reason) => { await raise('session.end', { reason, sessionId: 's' }); },
     turn: async ({ prompt, during, agentId, reason = 'answer', lasts = 0 } = {}) => {
       const turnId = `t${turns += 1}`;
@@ -90,7 +90,7 @@ describe('the window module', () => {
 
 test('the module tells its helper where to ask, and drops what an earlier process left', async () => {
   const host = await standIn({ left: { command: 'clear', args: '' } });
-  assert.deepEqual(host.env, { AFK_WINDOW_REQUEST: PATH });
+  assert.deepEqual(host.env, { AFK_WINDOW_REQUEST: PATH, AFK_WINDOW_FACTS: '{"spokeAt":0}' });
   assert.equal(host.asking(), false);
   await host.turn();
   await host.advance(60);

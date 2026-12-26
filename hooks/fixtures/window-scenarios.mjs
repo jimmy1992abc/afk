@@ -311,6 +311,16 @@ export const SCENARIOS = {
     await host.end('clear');
     is(host.facts().tokens, undefined);
   },
+  'a person counts from the start, by a typed command, and never by a call of a plugin': async (host, is) => {
+    const { spokeAt } = host.facts();
+    is(Number.isFinite(spokeAt), true);
+    await host.advance(10);
+    await host.command('model');
+    is(host.facts(), { spokeAt: spokeAt + 10000 });
+    await host.advance(10);
+    await host.command('model', { kind: 'plugin', name: 'p' });
+    is(host.facts(), { spokeAt: spokeAt + 10000 });
+  },
   'a window that ends drops the wait': async (host, is) => {
     await closes(host);
     await host.end('clear');

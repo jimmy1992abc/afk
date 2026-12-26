@@ -204,7 +204,8 @@ saying who gave it, when, and the words:
   its word and you have not written there for 30 minutes. It says so and waits
   20 seconds; any message keeps the window. Its earlier posts are then in the
   host's session history, not in the window: its first post after the clear
-  names each open question again with its options.
+  shows the live work, what happened since you last wrote there, and each open
+  question again with its options.
 
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing` shows which keys
 stand and why another does not, for example a grant line without its time in the

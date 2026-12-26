@@ -31,8 +31,10 @@ function setup(change = {}) {
 
 test('an ask stands while the state file and the running jobs name each other', () => {
   const { path, stop } = setup();
+  const before = JSON.parse(readFileSync(path, 'utf8'));
   const r = stop(JOBS);
-  assert.deepEqual([r.status, r.stdout, r.stderr, existsSync(path)], [0, '', '', true]);
+  assert.deepEqual([r.status, r.stdout, r.stderr], [0, '', '']);
+  assert.deepEqual(JSON.parse(readFileSync(path, 'utf8')), { ...before, jobsCompared: true });
 });
 
 test('a difference takes the ask back and tells the master why', () => {
@@ -50,7 +52,7 @@ test('a difference takes the ask back and tells the master why', () => {
 test('every other stop passes unread', () => {
   const worker = setup({ session: 'S12' });
   assert.equal(worker.stop({}).status, 0);
-  assert.equal(existsSync(worker.path), true);
+  assert.equal(JSON.parse(readFileSync(worker.path, 'utf8')).jobsCompared, undefined);
   const { path, stop } = setup();
   assert.equal(stop({}, { CLAUDE_PID: '78' }).status, 0, 'a session started from this one');
   assert.equal(existsSync(path), true);

@@ -39,7 +39,7 @@ function stir($, why) {
   if (waiting) keep($, why)
 }
 
-// Without them the helper refuses a master's ask, and nothing else needs them.
+// What it does not tell counts against a master's ask; nothing else needs it.
 async function share($, news) {
   try {
     Object.assign(facts, await news())
@@ -165,6 +165,8 @@ export const register = on => {
     try {
       const { CLAUDE_PLUGIN_DATA: data, CLAUDE_PID: pid } = await $.process.hookEnv()
       await $.env.set('AFK_WINDOW_REQUEST', `${data}/window-${pid}.json`)
+      // Who wrote before the module started is not known: a person may have.
+      await share($, async () => ({ spokeAt: facts.spokeAt ?? await $.clock.now() }))
       await drop($)
     } catch {
       // Without the variable `pool.mjs` says that no module runs here.
@@ -186,8 +188,9 @@ export const register = on => {
     return next(e)
   })
 
-  on('command.run', ($, e, next) => {
+  on('command.run', async ($, e, next) => {
     stir($, 'a command was typed')
+    if (e.origin?.kind !== 'plugin') await share($, async () => ({ spokeAt: await $.clock.now() }))
     return next(e)
   })
 

@@ -39,7 +39,8 @@ flat between 130k and 220k, hence the floor of 150k.
 1. The master asks with `pool.mjs self-clear master` and ends its turn with one
    fixed line as its whole message.
 2. The `Stop` hook compares the jobs the host lists with `## Wakeups`, both ways.
-   A difference takes the ask back and tells the master.
+   It marks the ask as compared; a difference takes the ask back and tells the
+   master. An ask without the mark clears nothing.
 3. The window module has the checks run, says that the window clears in 20
    seconds, has them run once more, runs `/clear` and submits the prompt that
    starts the next turn.
@@ -67,6 +68,10 @@ Everything is off without `master-self-clear` and its grant line.
   after a notice; a master's may not be quiet any more.
 - **An open question does not block.** It would block for a whole night. Its
   options must be in the file, because a person may answer with a letter.
+- **The post of the asking turn moves to the turn after the clear.** The best
+  moment to ask, a session just accepted, is also one that owes the operator a
+  post, and that post would stand in the window for 20 seconds. The master writes
+  the news into the state file, where it stays until the operator writes again.
 
 ## Invariants
 
@@ -75,17 +80,19 @@ Everything is off without `master-self-clear` and its grant line.
 | Off without its key and grant; neither self-clear key stands for the other | `keyBlocker` | `lib/window-request.test.mjs` |
 | Only the window an active epic's state file names | `masterOfWindow` | same |
 | Never with a file out of form, a `pending:` that is not `none`, or an open question without `a.` and `b.` | `masterBlockers`, `openFindings` | same, `lib/master-files.test.mjs` |
-| Never under 150k tokens, after an unwritten message, or within 30 minutes of a person's message; a host that does not say so counts as no | `factBlockers` | `lib/window-request.test.mjs` |
-| Never with a job the file does not name, or a wakeup whose job is gone | `jobFindings` | `lib/master-files.test.mjs`, `hooks/afk-master-jobs.test.mjs` |
-| Nothing a person should read goes with the conversation in that turn | the fixed line as the whole message | `lib/window-request.test.mjs` |
+| Never under 150k tokens, after an unwritten message, or within 30 minutes of a person's message or typed command; a host that does not say so counts as no | `factBlockers`, `hooks/afk-window.mjs` | `lib/window-request.test.mjs`, `hooks/fixtures/window-scenarios.mjs` |
+| Never with a job the file does not name, or a wakeup whose job is gone, and never where they were not compared | `jobFindings`, the mark `decide` asks for | `lib/master-files.test.mjs`, `hooks/afk-master-jobs.test.mjs`, `lib/window-request.test.mjs` |
+| No question or news stands in the last message of that turn | the fixed line as the whole message | `lib/window-request.test.mjs` |
 | The next turn starts, and only after a master's own clear | `hooks/afk-window.mjs` | `hooks/fixtures/window-scenarios.mjs`, on both hosts |
 | A turn that comes first knows the files | `hooks/afk-master-compact.mjs` | its test |
 | The compaction side of that hook is unchanged | — | its earlier tests, unchanged |
 
 ## Limits
 
-- That `pending: none` is true, that a question's options are whole, and that
-  the file holds everything the conversation knew is level 3.
+- That `pending: none` is true, that a question's options are whole, that the
+  file holds everything the conversation knew, the news included, and that the
+  master wrote nothing for the operator earlier in that turn is level 3.
+- The 30 minutes start again when the process or the module does.
 - A question written without a question mark is not recognised as one.
 - An answer a person gives in a host dialog is no message, so the 30 minutes do
   not count from it.

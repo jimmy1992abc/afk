@@ -47,7 +47,7 @@ async function engineHost($, on) {
 
   const presentation = { isFullscreen: false, columns: 80 }
   host.prompt = prompt => $.prompt.submit({ text: 'x', wait: false, ...prompt })
-  host.command = command => $.command.run({ command, args: '', origin: { kind: 'sdk' }, presentation })
+  host.command = (command, origin = { kind: 'sdk' }) => $.command.run({ command, args: '', origin, presentation })
   host.end = reason => $.session.end({ reason, sessionId: 's', resume: {} })
   host.advance = seconds => clock.advance(seconds * 1000)
   host.turn = async ({ prompt, during, agentId, reason = 'answer', lasts = 0 }: any = {}) => {
