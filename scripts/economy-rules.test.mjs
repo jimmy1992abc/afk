@@ -30,7 +30,7 @@ test('the worker trims exactly the five optional kinds the issue lists', () => {
     /Reports\. A status to the master or the operator is at most five lines\. A test result is one line: the counts, the log locator and the next step\. A stage report to the master lists only findings, decisions asked and deviations, and never restates the message it answers\. A child stage's return keeps every field \[delegation\]\(delegation\.md#child-return-and-driver-adoption\) and \[stage output\]\(output\.md\) require/,
     /Subagents\. Search and mechanical work run on the economy tier, a reviewer or critic on the standard tier, and the frontier tier only for design and risky implementation/,
     /A reviewer of a design-heavy or high-blast-radius change keeps its stage's own model line/,
-    /Reading\. No re-read of a file to verify an edit the tool already confirmed; a log is read as its counts and failing lines/,
+    /Reading\. No re-read of a file to verify an edit the tool already confirmed; a log is read as its counts, its failing lines and every notice of a skipped, not evaluated or incomplete check, and in full where a verdict needs more/,
   ]);
 });
 
@@ -39,7 +39,7 @@ test('the master trims exactly the three optional kinds that leave the stall che
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
-    /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require an elevated review of the surface it touches\./,
+    /Read a diff by its counts, hashes and hunk headers, and a log by its counts, its failing lines and every notice of a skipped, not evaluated or incomplete check; read a log in full where a verdict needs more, and a full diff only where the project's rules require an elevated review of the surface it touches\./,
   ]);
 });
 

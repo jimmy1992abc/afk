@@ -73,7 +73,9 @@ The driver, the stages it runs, and a master-assigned session:
    placed on whatever models the host offers. A reviewer of a design-heavy or
    high-blast-radius change keeps its stage's own model line.
 5. **Reading.** No re-read of a file to verify an edit the tool already
-   confirmed; a log is read as its counts and failing lines.
+   confirmed; a log is read as its counts, its failing lines and every notice
+   of a skipped, not evaluated or incomplete check, and in full where a verdict
+   needs more.
 
 ## Master
 
@@ -86,8 +88,10 @@ The driver, the stages it runs, and a master-assigned session:
   [session table](../../afk-master/references/board.md#the-session-table) in
   the task list's place.
 - **Read a diff by its counts, hashes and hunk headers, and a log by its
-  counts and failing lines; read a full diff only where the project's rules
-  require an elevated review of the surface it touches.**
+  counts, its failing lines and every notice of a skipped, not evaluated or
+  incomplete check; read a log in full where a verdict needs more, and a full
+  diff only where the project's rules require an elevated review of the surface
+  it touches.**
 
 These are level 3 workflow instructions: they name what a session may leave
 out, and nothing here checks that it did.

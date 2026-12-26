@@ -72,6 +72,7 @@ Merge word: <the master, in the operator's words with their source, naming the s
 Approvals: the operator's approvals given in the master's window bind this session when the master relays them with the operator's words and their source.
 Standing: <each standing key of `.afk/config.md` with its value; or none>
 Project gates: <each gate the board's policy lists, with its source; or none>
+Stall interval: <minutes: the number under the board's policy, or 50>
 Decided: <each operator decision recorded for these items, with its id and source; or none>
 Master's suggestions: <advice that is the master's own, or none>
 Protocol: this is a master-assigned session; follow that route of the afk driver.
@@ -120,6 +121,7 @@ line. What a worker hears from you:
 - that a change touching its shared files landed, with the revision, the
   branch and the files;
 - a project gate found after its prompt was issued, with its source;
+- a changed stall interval;
 - that full suites take turns while the host is loaded, and when its turn
   comes, under the [session limit](planning.md#session-limit);
 - `rework`, with the failing evidence;
