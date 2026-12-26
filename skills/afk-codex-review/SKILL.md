@@ -76,8 +76,8 @@ never a partial verdict; it follows the role's transient retry rule.
 `~/.codex/config.toml`: an
 interactive session tuned for speed or cost would otherwise decide the gate's
 model, and a downgraded reviewer reads exactly like a thorough one.
-Choose `gpt-6.3-astra` for a pass whose clean result stands as the operator's
-signature; it costs four times as much per token.
+Choose `gpt-6.3-astra` only where the operator has said that a clean pass stands
+as their signature; it costs four times as much per token.
 `CODEX_REVIEW_MODEL=<id>` pins an explicitly assigned model for the call;
 `CODEX_REVIEW_MODEL=inherit` restores inheritance — the escape hatch when the
 installed CLI is too old for the pinned id and rejects it outright. `--print-args`

@@ -89,7 +89,7 @@ names no master is unchanged.
 
 ## What's new in 1.2.0
 
-- **Review defaults:** Codex uses `gpt-6.2-sol` and Claude uses `claude-opus-5-6`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
+- **Review defaults:** Codex uses `gpt-6.1-sol` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
 - **Safer review boundaries:** quoted credential redaction, redirect refusal, trusted Windows executable lookup, repository-wide untracked inputs, and exact Claude minor-version verification.
 - **Reliable continuation:** deliberate yield markers support session takeover; direction results retain dispatch observations and can be finalized after a runtime upgrade without another request.
 - **Current review decisions:** contributor authorization evaluates each reviewer's latest decisive state across all pages. Owner review still controls merge.

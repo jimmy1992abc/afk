@@ -11,8 +11,8 @@ a **single Codex review**; ordered multi-role sequences — e.g. Codex as
 **outer**, then Kimi as **final** — run only when explicitly selected by
 handoff role flags or a config `gates` value. Every required clean result must
 cover the same final revision. Each actual reviewer is a current-generation
-mainstream frontier model, differs from the implementer, and differs from
-every other role in the sequence.
+mainstream model, as each gate's own default is, differs from the implementer,
+and differs from every other role in the sequence.
 
 ## PR gate profile and compatibility
 
