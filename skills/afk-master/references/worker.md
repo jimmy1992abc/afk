@@ -121,13 +121,13 @@ led by `[S<n> <subject>]`. Tell the master:
 - your check-in;
 - each stage boundary — design frozen, change opened, reviews clean — in one
   line;
-- with economy on, a step you expect to keep you silent past the stall
-  interval — a full suite, an external review — in one line: the step and
-  the UTC time you expect it to end;
 - a question, under [asking](#asking);
 - an item it cannot move on, with what blocks it and what would clear it;
-- before you go idle with work unfinished, what you wait on and who owes the
-  next step, in one line;
+- with economy on or off, before you go idle with work unfinished or start a
+  step that will keep you silent past the stall interval, your
+  [stated wait](sessions.md#a-stated-wait) in one line: what you wait on, who
+  owes the next step, and the event or the UTC time that ends it, with a time
+  beside any event the master cannot see for itself;
 - what the operator decided in this window that the board tracks, including
   the answer to a choice put to the operator here, and a narrowing or
   withdrawal of a standing key the operator gave in this window, with the

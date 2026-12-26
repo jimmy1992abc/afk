@@ -176,12 +176,13 @@ waits for a clear with a row ready for it.
 ## Waking
 
 Wake on events: a worker's message, the operator, the watcher, or a one-shot
-wakeup set for a [stall check](sessions.md#a-silent-session), a probe or a due
+wakeup set for the earliest check time across the live sessions, as
+[the next check](sessions.md#the-next-check) says, for a probe or for a due
 time. A recurring self-wake runs only where no watcher can, and only while a
-session is live or a row waits for a window. When neither holds, delete it and
-say once, in the next post, that waking stopped and what restarts it: a cleared
-window, the operator's word or a worker's message. Create it again when a
-session goes live.
+session is live or a row waits for a window; it never stands in for that
+wakeup. When neither holds, delete it and say once, in the next post, that
+waking stopped and what restarts it: a cleared window, the operator's word or a
+worker's message. Create it again when a session goes live.
 
 ## A continuous master
 
