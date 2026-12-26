@@ -5,7 +5,7 @@ AFK reports provider usage where available; it does not calculate an invoice.
 
 ## Current selections
 
-Plugin defaults below reflect 1.5.4. Provider and pricing notes retain the
+Plugin defaults below reflect 1.6.0. Provider and pricing notes retain the
 2026-09-10 source check, except the Claude lineup and rates, refreshed on
 2026-12-01, the Opus 5.6 and Sonnet 5.6 entries, added on 2026-12-25, the
 GPT-6.3 Astra, GPT-6.2 Sol and MiMo entries, checked on 2026-12-26, and the

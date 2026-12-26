@@ -18,46 +18,18 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
-## What's new in 1.5.9
-
-- **A master clears its own window at a quiet point, off until you set it:** with `master-self-clear: on` under `## standing`, a master with a window pool clears its conversation once it holds 150k tokens and nothing waits for its word, and goes on by itself from its two files. Its wakeups, its watcher and its address stay. A compaction reads the whole old conversation once more; a clear does not. Any message in the 20 seconds before it keeps the window. See the [release notes](docs/releases/1.5.9.md).
-
-## What's new in 1.5.8
-
-- **A pool master goes on from two files:** it keeps your standing rules in `.afk/master/guide.md` and the current state in `.afk/master/now.md`, and reads both after a compaction. In a new window, type `/afk-master continue`: no handover is written or pasted. A hook names the files after each compaction.
-- **The merge word in one place:** one line in the guide holds it for every master of the project, and `pool.mjs state` prints how it stands, how large the files are and what in them is out of form. See the [release notes](docs/releases/1.5.8.md).
-
-## What's new in 1.5.7
-
-- **A finished pool window clears itself, off until you set it:** with `pool-self-clear: on` under `## standing`, a worker window says after its closing message that it clears in 20 seconds, and does, so the master starts the next item there without you. Any message you send in that time keeps it. It never touches a window without a master, with an unwritten ledger or with uncommitted work nobody handed over in a worktree the session named.
-- **A waiting worker compacts itself, off until you set it:** with `pool-self-compact: on`, a long session compacts its conversation while it waits and reads its ledger again afterwards. Both need a recent Claude Code; an older one leaves the window as it is and says so. See the [release notes](docs/releases/1.5.7.md).
-
-## What's new in 1.5.6
-
-- **Standing rulings, one reader:** `pool.mjs standing` shows which keys under `## standing` stand and why another does not; the master and each worker decide by it, so a key without a valid grant line approves nothing. See the [release notes](docs/releases/1.5.6.md).
-
-## What's new in 1.5.5
-
-- **Master session, work in a window nobody can clear:** with your approval, a finished pool window can run its next small item as a shell around one fresh subagent, so the finished conversation is not carried into the work. `/clear` stays the rule. See the [release notes](docs/releases/1.5.5.md).
-
-## What's new in 1.5.4
+## What's new in 1.6.0
 
 - **The Codex gate's default changed:** it reviews on `gpt-6.2-sol` instead of `gpt-6.3-astra`, at a quarter of the price per token. To keep Astra, set `CODEX_REVIEW_MODEL=gpt-6.3-astra` in the environment, or pass `--model astra` for one review. A model you already pin stays as it is.
-- **MiMo on V2.6 Pro:** the MiMo reviewer and relay default to `mimo-v2.6-pro`. See the [release notes](docs/releases/1.5.4.md).
+- **Newer review models:** the Claude reviewer defaults to `claude-opus-5-6`, the MiMo reviewer and relay to `mimo-v2.6-pro`; the `opus`, `sonnet` and `sol` shortcuts select `claude-opus-5-6`, `claude-sonnet-5-6` and `gpt-6.2-sol`. Every default model is now named in one place.
+- **A pool master goes on from two files:** it keeps your standing rules in `.afk/master/guide.md` and the current state in `.afk/master/now.md`, and a hook names both after each compaction. In a new window, type `/afk-master continue`: no handover is written or pasted. One line in the guide holds the merge word for every master of the project, and `pool.mjs state` prints how it stands and what in the files is out of form.
+- **Windows that clear or compact themselves, off until you set it:** with `pool-self-clear: on` under `## standing`, a finished pool window clears itself and its master starts the next item there; with `pool-self-compact: on`, a waiting worker compacts its conversation; with `master-self-clear: on`, a master with a window pool clears its own window at a quiet point and goes on from its two files. A window says that it clears in 20 seconds, and any message you send in that time keeps it. They need Claude Code 2.1.327 or later; an older one leaves the window as it is and says so.
+- **Standing rulings, one reader:** `pool.mjs standing` shows which keys under `## standing` stand and why another does not; the master and each worker decide by it, so a key without a valid grant line approves nothing.
+- **Quiet sessions and a session table:** a worker silent for 50 minutes is asked where it stands, with economy mode on or off, unless it said which event or time ends its wait. Each time a session finishes, the post shows every session with its topic, model and progress; ask for it at any time.
+- **Work in a window nobody can clear:** with your approval, a finished pool window can run its next small item as a shell around one fresh subagent, so the finished conversation is not carried into the work. `/clear` stays the rule.
+- **Remotes and logs:** a remote that git may read differently from the URL parser names no repository, so no Issue is read or labelled in another one; set `github-repository` under `## forge` where that applies to you. A log read keeps every notice of a skipped or not evaluated check.
 
-## What's new in 1.5.3
-
-- **Remotes read as git reads them:** a remote whose path the URL parser would rewrite, and a `<transport>::<address>` remote, name no repository, so no Issue is read or labelled in another one. Set `github-repository` under `## forge` where that applies to you.
-- **Economy notices:** a worker is told the stall interval in its starter prompt, and a log read keeps every notice of a skipped or not evaluated check. See the [release notes](docs/releases/1.5.3.md).
-
-## What's new in 1.5.2
-
-- **Master session, a stall check with one exception:** a worker silent for 50 minutes is asked where it stands, with economy mode on or off, unless it said what it waits for: an event or a time. When that has come and the worker is still quiet, the master asks at once.
-- **Master session, a session table:** each time a session finishes, the post shows every session with its topic, model and progress; ask for it at any time. See the [release notes](docs/releases/1.5.2.md).
-
-## What's new in 1.5.1
-
-- **New review models:** the Claude reviewer defaults to `claude-opus-5-6`; the `opus`, `sonnet` and `sol` shortcuts select `claude-opus-5-6`, `claude-sonnet-5-6` and `gpt-6.2-sol`. Every default model is now named in one place. See the [release notes](docs/releases/1.5.1.md).
+See the [release notes](docs/releases/1.6.0.md) for the upgrade from 1.5.0.
 
 ## What's new in 1.5.0
 
@@ -775,9 +747,10 @@ Refresh generated manifests after changing the skill set:
 npm run sync
 ```
 
-Bump the plugin version in any PR that changes `skills/`, `scripts/`, `lib/`,
-`hooks/`, `templates/`, or the manifests. Host install caches use the version as
-the update key.
+A PR goes into `release/next`, changes no plugin version and adds its lines to
+the notes of the next release. The maintainer sets the number once, for the
+release PR into `main`: host install caches use it as the update key. See
+[Publishing a version](AGENTS.md#publishing-a-version).
 
 ## Contributing
 

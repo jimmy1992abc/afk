@@ -16,9 +16,15 @@ project supplies its own via a gitignored `.afk/` directory.
 - **No personal, project, or non-public information** in any file, ever.
 - **English only** for all repository content.
 - **Every PR is reviewed by the owner/maintainer before merge.** Never commit to
-  `main`; one topic per branch; squash-merge.
-- **Bump the plugin `version`** in any PR that changes `skills/` or a bundled
-  script — it is the install cache key, and hosts ignore changes without it.
+  `main`; branch off `release/next` and open the PR into it; one topic per
+  branch; squash-merge.
+- **A PR into `release/next` changes no plugin `version`** and adds its lines to
+  the notes of the next release. The maintainer sets the number once, for the
+  release PR into `main`: it is the install cache key, and hosts ignore changes
+  without it. See [Publishing a version](#publishing-a-version).
+- **An Issue closes when its PR is merged into `release/next`**, not at the
+  release: close it by hand with the PR's link, because `Closes` acts only on
+  the default branch.
 - **Secrets live in the environment only** — a shell env var or a gitignored
   `.env`, never a committed file and never `.afk/config.md`.
 
@@ -116,14 +122,24 @@ but not sufficient; the owner's review is the merge gate.
 
 ## Publishing a version
 
-Every plugin version bump includes a matching GitHub Release so users can
-identify the shipped revision and its upgrade impact. Publication is a
+One release takes everything gathered on `release/next` into `main`, and only
+when the maintainer calls it. Every release includes a matching GitHub Release so
+users can identify the shipped revision and its upgrade impact. Publication is a
 maintainer/agent workflow step; CI does not create releases automatically.
 
-- Prepare release notes with the version change, covering user-visible changes,
-  compatibility, and upgrade steps.
-- After owner review, merge, and successful required CI on the release commit,
-  create the tag and publish the GitHub Release against that full commit SHA.
+- **Notes.** Each PR adds its user-visible changes, compatibility and upgrade
+  steps by subject: to `docs/releases/<version>.md` while `release/next` carries
+  a higher version than `main`, else to `docs/releases/next.md`.
+- **Number.** When the maintainer names it, one change sets it in
+  `.claude-plugin/marketplace.json`, runs `npm run sync`, renames `next.md` to it
+  and writes README's "What's new" for it. Until then README keeps the last
+  number on top; from then on a PR adds its headline there too. `node --test`
+  fails while the version, its notes file and README disagree.
+- **Check.** CI runs `check-version-bump.mjs` on a PR into `main` alone: shipped
+  changes need a higher version there.
+- After owner review, merge of the release PR into `main`, and successful
+  required CI on the release commit, create the tag and publish the GitHub
+  Release against that full commit SHA.
 - Read the version from `.claude-plugin/marketplace.json` → `plugins[0].version`;
   the tag is `v<version>` and all mirrored manifests must agree.
 - Verify any existing tag or release against the intended commit before reuse.
@@ -131,7 +147,7 @@ maintainer/agent workflow step; CI does not create releases automatically.
 - Verify the published release and tag target, then report the release URL.
   If publication is unavailable or unauthorized, report it as pending rather
   than declaring the version released.
-- Documentation-only changes that do not bump the plugin version need no new
+- Documentation-only changes that do not change the plugin version need no new
   tag or release.
 
 ## What this plugin can and cannot enforce
