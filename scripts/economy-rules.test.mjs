@@ -35,6 +35,7 @@ test('the worker trims exactly the five optional kinds the issue lists', () => {
 });
 
 test('the master trims exactly the three optional kinds that leave the stall check alone', () => {
+  assert.equal(section(read(ECONOMY), 'Master').match(/^- \*\*/gm).length, 3);
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
@@ -79,7 +80,7 @@ test('every consumer routes to the one economy reference', () => {
 test('the master routes that a trim changes defer to it where they meet', () => {
   const master = (name, heading) => prose(section(read(`skills/afk-master/references/${name}.md`), heading));
   assert.match(part('Worker'), /A \[stated wait\]\(\.\.\/\.\.\/afk-master\/references\/worker\.md#reporting\) is one line besides these/);
-  assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on, which gets the session table in the task list's place/);
+  assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on before wrap-up, which gets the session table in the task list's place/);
   assert.match(master('acceptance', 'Outcome'), /above the full list or, with economy on, in its place/);
   assert.match(master('board', 'Archiving the board'), /about 40 KB with economy on/);
 });
