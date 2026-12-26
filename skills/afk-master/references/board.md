@@ -48,7 +48,7 @@ Then these sections, in order, each `- None` when empty:
 | --- | --- |
 | `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows, this window's own key, whether clear markers arrive, and each compaction with its time; each standing key of `.afk/config.md` with its grant, and the economy mode with its source; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
-| `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, and `last heard`, the UTC time of its latest message to the master. |
+| `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, `last heard`, the UTC time of its latest message to the master, and `last sent`, that of the master's latest message to it. |
 | `## Pool` | One row per pool window, as [the pool table](pool.md#the-pool-table) lists. |
 | `## Needs operator` | What only the operator can do. |
 | `## Decisions` | Each decision: id, session, question, outcome, source, time. |
@@ -183,7 +183,8 @@ not shown again.
 Post it:
 
 - the full list at the four points above, save a session finishing with
-  economy on, which gets the session table in the task list's place;
+  economy on before wrap-up, which gets the session table in the task list's
+  place;
 - otherwise the live-work post at the end of any turn in which a row was
   added, a status changed or `## Needs operator` changed — once, however many
   reports that turn handled.
@@ -201,18 +202,18 @@ post it: a board repeated without news trains the operator to skip it.
 When a session finishes, the post shows every session, so the operator sees in
 one look who is running, on what and how far. One row per session that is live
 or has finished since the last table; in a pool, also one row for every other
-window, whatever its state. Take it from `## Sessions`, `## Pool` and the rows'
-notes, with no peer listing and no question to a worker.
+window, whatever its state. Take it from the board's `## Sessions`, `## Pool`
+and `## Items`, with no peer listing and no question to a worker.
 
 | Column | Shows |
 | --- | --- |
-| Session | The window and the session id; a window without a session, its name alone. |
+| Session | The window and the session id; for a window without a session of this table, its name alone. |
 | Topic | The subject in a few plain words, not the label and not issue numbers alone. |
 | Model | The model the window reported. |
 | Progress | Where it stands, in one short clause: the work in hand, what a waiting session waits for, done, `ready to clear` or free. |
 
 It stands above the task list; with economy on it takes the task list's place
-in that turn. The operator's section and the acts block stay as they are. Post
+in that turn, save at wrap-up, where the full list stays. The operator's section and the acts block stay as they are. Post
 it also when the operator asks for it. No other post carries it.
 
 ## Taking over

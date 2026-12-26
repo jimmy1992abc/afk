@@ -31,8 +31,8 @@ Once a prompt applies, claim the run under the driver's kickoff, then:
 
 - **Record the prompt in the run ledger** — the epic, the master, the scope,
   the policy, the merge word, the standing keys, the project gates and the
-  stall interval, 50 minutes where the prompt names none — so a resume keeps
-  this route.
+  stall interval, 50 minutes where the prompt names none, with any later one the
+  master sends — so a resume keeps this route.
 - **Work in a linked worktree this session creates**, unless its checkout is
   already one no other session uses: sessions of one epic run side by side in
   one repository.

@@ -153,7 +153,7 @@ Tool output scrolls the board out of view, so spend tool calls deliberately.
 - Read state with the quietest tool that answers. Send a noisy verification to
   one child where the host has one, or save its output under the epic directory
   and read only the exit status, the failing lines and every notice of a
-  skipped, not evaluated or incomplete check.
+  skipped, not evaluated or incomplete check, and more where a verdict needs it.
 - Batch: several reports in one turn get one board update and one post.
 - Re-post the board under the [posting rule](references/board.md#posting-the-board).
 
