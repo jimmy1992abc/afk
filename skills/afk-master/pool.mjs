@@ -4,6 +4,7 @@
 //   list  <epic-dir>    the clear markers waiting in that epic's pool
 //   watch <epic-dir>    block until a marker arrives, the pool closes or the watch expires
 //   close-block         the close-window block, so a window never writes it from memory
+//   state               a continuous master's two files: sizes, the merge word, and what is out of form
 //   standing [<key>]    which operator rulings under `## standing` stand, and why another does not
 //   self-clear S<n>     ask that this finished window clears itself after the closing message
 //   self-compact        ask that this waiting window compacts its conversation after this turn
@@ -14,12 +15,13 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
+import { GUIDE_LIMIT, STATE_LIMIT, guideFindings, inKb, mergeWord, readGuide, readStateFiles, stateFindings } from '../../lib/master-files.mjs';
 import { POOL_DIR, hookAfkDir, listClearMarkers, windowKey } from '../../lib/pool.mjs';
 import { STANDING_KEYS, readStanding } from '../../lib/standing.mjs';
 import { WAIT_SECONDS, blockersOf, requestPath, writeRequest } from '../../lib/window-request.mjs';
 
 const USAGE = [
-  'usage: pool.mjs key | close-block | standing [<key>] | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]',
+  'usage: pool.mjs key | close-block | state | standing [<key>] | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]',
   '       pool.mjs self-clear S<n> --ledger <path> --worktree <path> [--worktree <path>]... | --worktree none',
   '       pool.mjs self-compact --ledger <path> --keep "branch: <name>; head: <sha>; open: <findings or none>; awaits: <what>"',
 ].join('\n');
@@ -62,6 +64,33 @@ function standing(key) {
   const lines = read.rulings.filter((ruling) => key === undefined || ruling.key === key).map(describeRuling);
   if (key === undefined) lines.push(...read.unknown.map((line) => `unknown line under ## standing: ${line}`));
   return lines.join('\n');
+}
+
+// The findings make the exit status, so nobody has to read the sizes for them.
+function state() {
+  const afkDir = hookAfkDir(process.cwd());
+  if (!afkDir) fail('no .afk/ found from this directory');
+  const lines = [];
+  const findings = [];
+  try {
+    const files = readStateFiles(afkDir);
+    const guide = readGuide(afkDir);
+    if (!guide && !files.length) fail('no guide and no state file in .afk/master/: no continuous master keeps its files here');
+    if (guide) {
+      lines.push(`${guide.name}: ${inKb(guide.bytes)} of ${GUIDE_LIMIT / 1024} KB`);
+      findings.push(...guideFindings(guide).map((finding) => `- ${guide.name}: ${finding}`));
+    }
+    const word = mergeWord(afkDir);
+    lines.push(`merge word: ${word.inForce ? word.value : `give no go: ${word.reason}`}`);
+    for (const file of files) {
+      lines.push(`${file.name} (${file.epicId || 'no epic'}): ${inKb(file.bytes)} of ${STATE_LIMIT / 1024} KB`);
+      findings.push(...stateFindings(file).map((finding) => `- ${file.name}: ${finding}`));
+    }
+  } catch (error) {
+    fail(error.message);
+  }
+  process.stdout.write(`${[...lines, ...findings].join('\n')}\n`);
+  process.exitCode = findings.length ? 1 : 0;
 }
 
 // Each `--name value` pair, in order; only `many` may come more than once.
@@ -140,6 +169,9 @@ if (command === 'key') {
 } else if (command === 'close-block') {
   if (target !== undefined || rest.length) usage('close-block takes no arguments');
   process.stdout.write(`${CLOSE_BLOCK}\n`);
+} else if (command === 'state') {
+  if (target !== undefined) usage('state takes no arguments');
+  state();
 } else if (command === 'standing') {
   if (rest.length) usage('standing takes one key at most');
   process.stdout.write(`${standing(target)}\n`);

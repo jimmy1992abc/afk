@@ -98,11 +98,40 @@ windows, each on one model, for as long as you like:
 4. A window waiting for your `/clear` shows in the task list as
    `ready to clear`. What you need to type in worker windows comes in one
    fenced block at the end of a post, and only when it changed.
-5. The master keeps going across compactions, because its board, not its
-   conversation, holds the epic. It archives the board at each release of
-   your project. When it needs replacing, it gives you a take-over prompt: type
-   `/clear` in the master's window and paste it. Every window keeps its
-   address, so the workers keep reporting.
+5. The master keeps going across compactions, because its
+   [two files](#two-files-instead-of-a-handover), not its conversation, hold
+   the epic. There is no handover to write or paste.
+
+## Two files instead of a handover
+
+A pool master keeps its epic in `.afk/master/`:
+
+- `guide.md`, one for the project: your standing rules, one line each, and the
+  merge word on one line of its own. It changes on your word, or for a lesson
+  the master marks as its own. Limit: 15 KB.
+- `now.md`, the state of this hour: windows, live sessions, the queue, your open
+  questions, each wakeup with its time, and what is due later. A finished row
+  leaves at once. Limit: 20 KB.
+
+What is finished, and the source of every rule, goes to
+`.afk/epics/<epic-id>/log.md`, which is searched and never loaded whole. The
+epic's `board.md` keeps only its header and says where the rest is.
+
+- **After a compaction** the master reads both files and goes on. A hook names
+  them in its window, and asks the summary for what the state file does not
+  hold yet.
+- **In a new window**, after a crash, a restart or a change of model, type
+  `/afk-master continue`. Nothing has to be prepared. The new master tells the
+  live workers its address; a worker asks you first unless
+  `pool-prompt-binds: on` [stands](#rulings-you-give-once).
+- **To take the merge word back**, say so in any master's window: it is written
+  on the guide's line first, and every master of the project reads that line
+  before each `go`.
+
+`node "<plugin-root>/skills/afk-master/pool.mjs" state` shows how the merge word
+stands, how large the files are, and what in them is out of form. `.afk/` is not
+in git, so the guide exists on this machine only; a copy elsewhere is yours to
+make.
 
 ## When a session goes quiet
 
@@ -146,9 +175,11 @@ there with words to type:
 - **A prompt the host shows there itself**, such as a permission prompt or a
   held message. No message from another session answers one of those.
 
-The merge word is delegated to one master. If another session takes the epic
-over, changes wait for you until you delegate it again; each worker reports to
-the new master once you agree to that in its window.
+The merge word is delegated to one master, unless you say that it passes to
+every next one. If another session takes the epic over without that, changes
+wait for you until you delegate it again; each worker reports to the new master
+once you agree to that in its window, or as
+[two files](#two-files-instead-of-a-handover) says for a pool.
 
 ## Rulings you give once
 
@@ -186,8 +217,8 @@ the full set.
 
 ## Keeping the board in view
 
-The board is a file, `.afk/epics/<epic-id>/board.md`. Keep it open beside the
-conversation: it updates as the master writes it, whatever the transcript is
+The board is a file, `.afk/epics/<epic-id>/board.md`, or with a pool
+`.afk/master/now.md`. Keep it open beside the conversation: it updates as the master writes it, whatever the transcript is
 doing. The master also re-posts it at the end of any turn in which a status
 changed. A routine post lists only the live sessions' items; the full list
 comes at the plan, at the end, and when you ask. When a session finishes, a
@@ -234,6 +265,12 @@ Established by running it:
   way of running a session. 2.1.300 loads it without the call it needs, 2.1.250
   refuses it and 2.1.120 ignores it; all three leave the window as it is and run
   the plugin's other hooks. It was not tried in a terminal.
+- `PreCompact` hooks run before a compaction, typed or automatic, and what they
+  print is followed by the summary; `SessionStart` hooks with the source
+  `compact` run after it, and their context reaches the next turn. Both get
+  `CLAUDE_PID`. No hook can have a file written first. Tried on 2.1.327 and
+  2.1.358 in the VS Code extension's way of running a session, automatic
+  compaction on 2.1.358 only.
 
 Stated by the host's documentation and not exercised by this repository:
 

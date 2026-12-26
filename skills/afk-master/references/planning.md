@@ -5,7 +5,8 @@ epic. Read [board](board.md) before recording the result.
 
 ## Intake
 
-Run the [kickoff](../SKILL.md#kickoff) checks first.
+Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
+[`continue`](continuous.md#starting-with-continue) has no intake.
 
 1. **Require the item set and its horizon.** The operator names the items and
    whether they are for the day or the whole cycle. Record the item set in the
@@ -38,7 +39,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    prompt's `Merge word` line, with its source and time, without asking again.
    Without a handover prompt, read `## Policy` on every board under
    `.afk/epics/`: the latest standing grant recorded there is yours, as any
-   later withdrawal or narrowing left it; record it the same way. Read
+   later withdrawal or narrowing left it; record it the same way. Where
+   `.afk/master/guide.md` exists, read its rules, and take the merge word from
+   [its line](continuous.md#the-merge-word) alone. Read
    `## standing` in `.afk/config.md` as [standing rulings](#standing-rulings)
    says, and resolve the economy mode as
    [economy](../../afk/references/economy.md#resolving-the-mode) says; record
@@ -55,7 +58,7 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    the operator has given no later word for this board, offer none and ask
    nothing about one, as [pool](pool.md#setting-it-up) says. Once the
    operator agrees, set it up as [pool](pool.md#setting-it-up) says. A pool master is
-   [continuous](pool.md#a-continuous-master): the size and compaction steps
+   [continuous](continuous.md): the size and compaction steps
    below do not bind it.
 8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
    A PBI is one `## Items` row with its own delivery; small items bundled into
@@ -203,7 +206,8 @@ and nothing acts on it. Between a standing key and a word the operator gave
 for one board under its `## Policy`, the later, by its UTC time, holds.
 
 - **Record** each standing key under `## Policy` with its grant and
-  `.afk/config.md` as its source.
+  `.afk/config.md` as its source; a [guide](continuous.md#the-guide) only points
+  there.
 - **Read the key again before each use**: the operator may have narrowed or
   withdrawn it since.
 - **Never write `## standing` yourself**, whether from the operator's words,

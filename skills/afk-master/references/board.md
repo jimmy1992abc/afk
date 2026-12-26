@@ -5,6 +5,10 @@ posting or reloading it, and before taking an epic over. Read
 [environment](../../afk/references/environment.md) for the shared `.afk/`
 location.
 
+A [continuous](continuous.md) master keeps only the header fields in `board.md`.
+Its [files](continuous.md#the-files) hold every other part this reference and
+the others name, and those rules apply to a part wherever it stands.
+
 ## Where it lives
 
 ```text
@@ -17,8 +21,9 @@ location.
   archive/board-<date>.md
 ```
 
-`pool/` exists only while this master keeps a [pool](pool.md), and `archive/`
-holds what [archiving](#archiving-the-board) moved.
+`pool/` exists only while this master keeps a [pool](pool.md), whose master has
+a `log.md` here and no `handover.md`; `archive/` holds what
+[archiving](#archiving-the-board) moved.
 
 Epics live apart from `runs/`: a worker's collision check reads every run
 ledger, and the master is not a run. Name the epic `<YYYY-MM-DD>-<slug>` — the
@@ -46,10 +51,9 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows, this window's own key, whether clear markers arrive, and each compaction with its time; each standing key of `.afk/config.md` with its grant, and the economy mode with its source; and the project's own gates. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows and whether clear markers arrive; each standing key of `.afk/config.md` with its grant, and the economy mode with its source; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
 | `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, `last heard`, the UTC time of its latest message to the master, and `last sent`, that of the master's latest message to it. |
-| `## Pool` | One row per pool window, as [the pool table](pool.md#the-pool-table) lists. |
 | `## Needs operator` | What only the operator can do. |
 | `## Decisions` | Each decision: id, session, question, outcome, source, time. |
 | `## Due later` | What an accepted item still owes: the check, when or on what event it can be read, its source. |
@@ -101,8 +105,8 @@ has opened.
 ## Keeping it current
 
 Write the file first, then speak. A chat copy is a view; after a resume or
-compaction reload the file and never rebuild the board from the conversation.
-Refresh `updated` on every write, and write the board in English: workers and
+[compaction](continuous.md#after-a-compaction) reload the file and never rebuild
+the board from the conversation. Refresh `updated` on every write, and write the board in English: workers and
 the next master read it.
 
 A status changes only on evidence: a worker's report, a verification result,
@@ -218,6 +222,9 @@ it also when the operator asks for it. No other post carries it.
 
 ## Taking over
 
+An epic with a state file is taken over with
+[`continue`](continuous.md#starting-with-continue), not with these steps.
+
 A master whose context is spent leaves the board `active`. Take an `active`
 epic over only when the operator names it to this session and its master has
 stood down. Reload the board, read `## standing` in `.afk/config.md` again as
@@ -234,16 +241,12 @@ the owner. Once it is yours, standing or restated, relay it as an
 report to you. Regenerate the saved starter prompt of every `ready` row, and
 tell the operator to discard any copy posted earlier.
 
-A master [handed over in place](handover.md#handing-over-in-place) keeps the
-earlier master's address, which every worker's prompt names, so its workers
-keep reporting without that choice. Tell each live session in one line that
-the master was handed over in place and how the merge word now stands.
-
 ## Archiving the board
 
 A board that keeps every row grows with each session, and every reload after
-a compaction pays for it. Archive it right after the operator cuts a release
-of the host project, or sooner once `board.md` passes about 100 KB, or about
+a compaction pays for it. A [continuous](continuous.md#writing-them) master has
+no rows here: its files have their own limits. Archive any other board right
+after the operator cuts a release of the host project, or sooner once `board.md` passes about 100 KB, or about
 40 KB with economy on, as [economy mode](../../afk/references/economy.md#master)
 says:
 
@@ -251,9 +254,9 @@ says:
   `-2`, `-3` for a second archive that day: every `done` row, every closed
   session, and every decision no live row or standing rule cites. Never delete
   any of it.
-- **Keep** the header, `## Policy`, `## Pool`, `## Due later`, the live, held
-  and `handover` rows, the sessions still live or waiting for a clear, and the
-  decisions a live row or a standing rule still cites.
+- **Keep** the header, `## Policy`, `## Due later`, the live, held and
+  `handover` rows, the live sessions, and the decisions a live row or a standing
+  rule still cites.
 - **Numbering continues.** D and S numbers never restart, so an old reference
   stays unambiguous; a reference to an archived decision names the archive
   file.
@@ -275,8 +278,8 @@ hand them on.
 
 A master at its [size](planning.md#intake), or compacted, starts the wrap-up
 itself once its last live session closes, and hands the rest to a new master.
-A [continuous](pool.md#a-continuous-master) master ends only at the operator's
-wrap-up.
+A [continuous](continuous.md#at-the-wrap-up) master ends only at the operator's
+wrap-up, and leaves its open rows in its state file.
 
 When the operator wraps up with rows short of that:
 
@@ -317,7 +320,7 @@ nothing after it.
 
 Once per master, after the last of its sessions has closed and before its
 final post, whether the epic is complete or hands rows on. A continuous master
-also runs it at each [archive](#archiving-the-board), for what no live session
+also runs it at each release of the host project, for what no live session
 uses. Clean up directly what is clean and pushed or merged; stop and ask where
 anything is dirty or unpushed.
 

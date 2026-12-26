@@ -18,6 +18,11 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.8
+
+- **A pool master goes on from two files:** it keeps your standing rules in `.afk/master/guide.md` and the current state in `.afk/master/now.md`, and reads both after a compaction. In a new window, type `/afk-master continue`: no handover is written or pasted. A hook names the files after each compaction.
+- **The merge word in one place:** one line in the guide holds it for every master of the project, and `pool.mjs state` prints how it stands, how large the files are and what in them is out of form. See the [release notes](docs/releases/1.5.8.md).
+
 ## What's new in 1.5.7
 
 - **A finished pool window clears itself, off until you set it:** with `pool-self-clear: on` under `## standing`, a worker window says after its closing message that it clears in 20 seconds, and does, so the master starts the next item there without you. Any message you send in that time keeps it. It never touches a window without a master, with an unwritten ledger or with uncommitted work nobody handed over in a worktree the session named.
@@ -461,9 +466,13 @@ The consuming repository may contain a local, gitignored `.afk/` directory:
     <run-id>/
       ledger.md
       PR#<n>-<title>.md
+  master/
+    guide.md
+    now.md
   epics/
     <epic-id>/
       board.md
+      log.md
       prompts/
       pool/cleared/
       archive/

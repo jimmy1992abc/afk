@@ -1,9 +1,9 @@
 # The window pool
 
 Read before setting up a pool, sending a starter prompt into a pool window,
-handling a cleared window, scheduling a wakeup, and after each compaction of a
-pool master. Read [board](board.md) and [sessions](sessions.md) for what this
-changes there.
+handling a cleared window and scheduling a wakeup. Read [board](board.md) and
+[sessions](sessions.md) for what this changes there, and
+[a continuous master](continuous.md) for the files that hold a pool's epic.
 
 A pool is a fixed set of worker windows the operator opens once and keeps,
 each on one model. When a session there has been accepted, the operator types
@@ -38,16 +38,18 @@ pool up once the operator agrees to one at [intake](planning.md#intake):
    standing `pool-prompt-binds: on` is that approval: record it with its grant
    as the source and do not ask, under
    [standing rulings](planning.md#standing-rulings).
-4. **Markers.** Create `pool/cleared/` in the epic directory, record this
-   window's own key under `## Policy`, and arm the
+4. **Files.** Create the [guide](continuous.md#the-guide) where the project has
+   none, this epic's [state file](continuous.md#the-state-file) with this
+   window's own key, and its log. Where the guide exists, its rules stand.
+5. **Markers.** Create `pool/cleared/` in the epic directory and arm the
    [watcher](#a-cleared-window).
 
-A pool's epic is a `cycle`, and its master is
-[continuous](#a-continuous-master).
+A pool's epic is a `cycle`, and its master is [continuous](continuous.md).
 
 ## The pool table
 
-`## Pool` holds one row per window:
+`## Pool` in the [state file](continuous.md#the-state-file) holds one row per
+window:
 
 | Column | Content |
 | --- | --- |
@@ -234,24 +236,6 @@ wakeup. When neither holds, delete it and say once, in the next post, that
 waking stopped and what restarts it: a cleared window, the operator's word or a
 worker's message. Create it again when a session goes live.
 
-## A continuous master
-
-A pool master keeps going: the size and compaction steps of
-[intake](planning.md#intake) do not apply, because the board, not this
-conversation, holds the epic.
-
-- **Write down what the next turn needs**: every decision and approval with
-  its source, the pool, each saved prompt, each probe and wakeup with its time,
-  and each act the operator has yet to do. What is only in this conversation
-  is lost at the next compaction.
-- **After each compaction**, record it under `## Policy` with its time, reload
-  the board, the saved prompts and the markers, and read the peer listing once
-  to reconcile the pool before acting.
-- **Hand over in place** when a reload leaves a gap the board cannot close, or
-  when the operator asks; see [handover](handover.md#handing-over-in-place).
-- **An item the operator adds later** is planned as [planning](planning.md)
-  says and queued without a second confirmation: state its tier and its place
-  in the queue in one line. It starts when a window of its tier frees.
-- **A `next` follow-up** joins the queue only on the operator's word, or under
-  a standing approval to queue follow-ups recorded under `## Policy`.
-- **Archive the board** as [board](board.md#archiving-the-board) says.
+Write each wakeup under `## Wakeups` in the
+[state file](continuous.md#the-state-file) before you set it, with its time and
+its purpose: none outlives this window.

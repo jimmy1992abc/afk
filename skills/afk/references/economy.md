@@ -80,7 +80,9 @@ The driver, the stages it runs, and a master-assigned session:
 ## Master
 
 - **Archive the board once `board.md` passes about 40 KB**, as well as at
-  each release, so every reload stays small.
+  each release, so every reload stays small. A continuous master archives none:
+  [its files](../../afk-master/references/continuous.md#writing-them) have their
+  own limits.
 - **One post a turn, holding only open rows, and board writes batched to one
   a turn**, save the `checking` write a verification makes first. The board
   file still keeps every row. The full-list post waits for plan confirmation,
