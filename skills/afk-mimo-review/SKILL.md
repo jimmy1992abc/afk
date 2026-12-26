@@ -20,7 +20,7 @@ For standalone review, run only the requested gate and return its verdict.
 Follow [external review](../afk/references/external-review.md) for the distinction
 between standalone invocation and driver-managed AFK sequencing.
 
-An optional independent review by `mimo-v2.5-pro` through Xiaomi's Token Plan.
+An optional independent review by `mimo-v2.6-pro` through Xiaomi's Token Plan.
 Run it only when an explicit `.afk/config.md` `gates:` or `priority:` profile
 selects MiMo, or when the operator invokes this skill directly. Never use it
 when MiMo wrote the change or already occupies another ordered role.
@@ -91,7 +91,7 @@ Set `MIMO_REVIEW_API_KEY` in the environment or a gitignored `.env`.
 
 Config knobs:
 
-- `MIMO_REVIEW_MODEL` (default `mimo-v2.5-pro`)
+- `MIMO_REVIEW_MODEL` (default `mimo-v2.6-pro`)
 - `MIMO_REVIEW_BASE_URL` (default
   `https://token-plan-cn.xiaomimimo.com/v1`)
 - `MIMO_REVIEW_MAX_CTX_BYTES` (default `400000`)

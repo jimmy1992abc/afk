@@ -5,27 +5,30 @@ AFK reports provider usage where available; it does not calculate an invoice.
 
 ## Current selections
 
-Plugin defaults below reflect 1.5.1. Provider and pricing notes retain the
+Plugin defaults below reflect 1.5.4. Provider and pricing notes retain the
 2026-09-10 source check, except the Claude lineup and rates, refreshed on
-2026-12-01, the GPT-6.3 Astra row, added on 2026-12-13, the GPT-6.2 Sol, Opus
-5.6 and Sonnet 5.6 entries, added on 2026-12-25, and the Gemini row, checked on
-2026-11-15.
+2026-12-01, the Opus 5.6 and Sonnet 5.6 entries, added on 2026-12-25, the
+GPT-6.3 Astra, GPT-6.2 Sol and MiMo entries, checked on 2026-12-26, and the
+Gemini row, checked on 2026-11-15.
 
 | Role | Selection | Release decision |
 | --- | --- | --- |
-| Codex review | `gpt-6.3-astra`, high effort | Fixed default; `astra` and `sol` (`gpt-6.2-sol`) are explicit AFK shortcuts |
+| Codex review | `gpt-6.2-sol`, high effort | Fixed default, chosen on price; `astra` (`gpt-6.3-astra`) is the choice for a pass that stands as a signature |
 | Claude review | `claude-opus-5-6`, high effort | Fixed default; `fable`, `sonnet` and `haiku` select Fable 5.2, Sonnet 5.6 and Haiku 5.5 |
 | GLM review | `glm-5.3` | Updated from GLM-5.1 |
 | DeepSeek review/relay | `deepseek-flash` | Default; explicit `deepseek-v4-pro` remains supported |
-| MiMo review/relay | `mimo-v2.5-pro` | Retained |
+| MiMo review/relay | `mimo-v2.6-pro` | Updated from V2.5 Pro at the same rates |
 | Gemini review | `gemini-4-argon-high` through the signed-in Antigravity CLI | Opt-in role; only a versioned `gemini-*` ID is accepted |
 | Kimi review | Installed CLI selection | Preserve account/CLI selection; no invented API model default |
 | Kimi/OpenAI API relay | Explicit model configuration | Preserve the endpoint-specific choice |
 
-GPT-6.3 Astra is the Codex default; Sol 6.2 is an explicit option. The Codex
-gate runs on the CLI's own sign-in, so the choice does not depend on API token
-allowances. No quality-improvement claim is made for this plugin without
-task-level evaluations.
+GPT-6.2 Sol is the Codex default; Astra 6.3 is an explicit option. The Codex
+gate runs on the CLI's own sign-in, so a pass draws on the account's Codex
+allowance, not on API tokens. In Codex credits per million tokens, Sol 6.2 costs
+50 input, 2.5 cached input and 250 output, and Astra 6.3 costs 200, 10 and
+1,000: four times as much, as in the API rates below. No claim is made about
+review quality on either model without task-level evaluations.
+[Codex pricing](https://learn.chatgpt.com/docs/pricing),
 [OpenAI model guidance](https://developers.openai.com/api/docs/guides/latest-model),
 [Codex models](https://learn.chatgpt.com/docs/models).
 
@@ -101,13 +104,13 @@ all other times use off-peak rates. Earlier promotional prices are obsolete.
 
 | MiMo model | Uncached input | Cached input | Output |
 | --- | ---: | ---: | ---: |
-| MiMo-V2.5-Pro / overseas USD | $0.435 | $0.0036 | $0.87 |
-| MiMo-V2.5-Pro / domestic CNY | ¥3.00 | ¥0.025 | ¥6.00 |
+| MiMo-V2.6-Pro / overseas USD | $0.435 | $0.0036 | $0.87 |
+| MiMo-V2.6-Pro / domestic CNY | ¥3.00 | ¥0.025 | ¥6.00 |
 
-The gate and relay default to MiMo's domestic Token Plan endpoint. Token Plan
-uses a separate subscription key/quota; ordinary API balance and Token Plan
-credits are not interchangeable. Monthly Lite/Standard/Pro/Max list prices
-are $6/$16/$50/$100 or ¥39/¥99/¥329/¥659. Pro-model tokens consume
+The gate and relay default to MiMo's domestic Token Plan endpoint. Every Token
+Plan tier includes V2.6 Pro. Token Plan uses a separate subscription key/quota;
+ordinary API balance and Token Plan credits are not interchangeable. Monthly
+Lite/Standard/Pro/Max list prices are $6/$16/$50/$100 or ¥39/¥99/¥329/¥659. Pro-model tokens consume
 300 credits per uncached input token, 2.5 per cached input token, and 600 per
 output token. [MiMo API pricing](https://mimo.mi.com/docs/zh-CN/price/pay-as-you-go),
 [MiMo Token Plan](https://mimo.mi.com/docs/en-US/tokenplan/Token%20Plan/subscription).
