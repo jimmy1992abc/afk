@@ -320,6 +320,7 @@ test('#38: a session silent for the stall interval gets one message, and a secon
     /record in its row's note when you asked/,
     /That is one message, not a watch loop\. A question unanswered for another stall interval makes it \[lost\]\(#a-lost-session\); no other message of yours does/]);
   assert.match(part('skill', 'Quiet transcript'), /Never poll the peer listing, run a watch loop, or ask a session whether it is done, save the one \[stall check\]\(references\/sessions\.md#a-silent-session\) a silent session gets/);
+  assert.match(prose(section(read('docs/master-session.md'), 'When a session goes quiet')), /A question left unanswered for another 50 minutes marks it lost/);
   all(part('board', 'File shape'), [/`last heard`, the UTC time of its latest message to the master, and `last sent`, that of the master's latest message to it/, /the stall interval/]);
 });
 
@@ -330,11 +331,12 @@ test('#78: a stated wait is the one exception to the stall check, it ends, and o
     /The session's next message ends it, unless that message states it again/,
     /Record it in the row's note\. While it lasts, the session is not asked and does not become `lost`/,
     /When the event has happened or can no longer happen, or the time has passed, and the session is still quiet, ask it at once, or send it the news where you owe it/,
+    /That message ends the wait: it goes out once, and the stall interval counts from it/,
     /you may propose to the operator that the session \[stops\]\(worker\.md#stopping\) at its checkpoint and closes/]);
   all(part('sessions', 'The next check'), [/one-shot scheduled wakeup, keep one set for the earliest check time across the live sessions/,
     /A session's check time is the UTC time that ends its stated wait, or, without a stated wait, the end of its stall interval/,
-    /Set it again after each check and after each message you receive or send, never on a fixed beat/,
-    /A wait for an event alone sets no wakeup: at the start of each turn, look whether it has happened/]);
+    /For a wait on an event alone, look at the start of each turn whether it has happened; its check time is one stall interval after that look, and a look sends no message/,
+    /Set the wakeup again after each check and after each message you receive or send, never on a fixed beat/]);
   assert.match(part('sessions', 'A lost session'), /A session in a \[stated wait\]\(#a-stated-wait\) is not lost/);
   assert.match(part('worker', 'Reporting'), /with economy on or off, before you go idle with work unfinished or start a step that will keep you silent past the stall interval, your \[stated wait\]\(sessions\.md#a-stated-wait\) in one line: what you wait on, who owes the next step, and the event or the UTC time that ends it, with a time beside any event the master cannot see for itself/);
   assert.match(part('pool', 'Waking'), /a one-shot wakeup set for the earliest check time across the live sessions, as \[the next check\]\(sessions\.md#the-next-check\) says/);
@@ -397,7 +399,7 @@ test('#40: a usage-limit pause in an open window is not resumed by auto-resume; 
   all(part('sessions', 'After a usage-limit pause'), [/nothing in the plugin starts a turn after it resets: `auto-resume` acts only when a window is opened/,
     /send each live session that has not reported since the reset one line, led by `\[S<n> <subject>\]`, telling it to resume from its ledger/,
     /Send them once per pause: a `paused` field that already records them for that reset says they went out/,
-    /the stall interval restarts when the resume lines go out, and a stated time that passed during the pause is no reason to ask beside that line/]);
+    /the stall interval restarts when the resume lines go out, and a stated wait that ended during the pause is no reason to ask beside that line/]);
   all(part('worker', 'After a pause'), [/nothing in the plugin resumes it/,
     /re-read the ledger, send the master one line — where the session stands and what it waits on — and continue from the ledger; nothing done is redone/]);
   assert.match(part('board', 'File shape'), /`paused` \| The latest usage-limit pause: the reset time the host reported, and when the resume lines went out; `none` before the first/);
