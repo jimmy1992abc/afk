@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.5
+
+- **Master session, work in a window nobody can clear:** with your approval, a finished pool window can run its next small item as a shell around one fresh subagent, so the finished conversation is not carried into the work. `/clear` stays the rule. See the [release notes](docs/releases/1.5.5.md).
+
 ## What's new in 1.5.4
 
 - **The Codex gate's default changed:** it reviews on `gpt-6.2-sol` instead of `gpt-6.3-astra`, at a quarter of the price per token. To keep Astra, set `CODEX_REVIEW_MODEL=gpt-6.3-astra` in the environment, or pass `--model astra` for one review. A model you already pin stays as it is.

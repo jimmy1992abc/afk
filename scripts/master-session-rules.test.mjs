@@ -506,6 +506,27 @@ test('#61: a fixed pool is set up once, prompts are sent into its windows, and a
   assert.match(part('board', 'Taking over'), /A master \[handed over in place\]\(handover\.md#handing-over-in-place\) keeps the earlier master's address/);
 });
 
+test('#77: a window nobody can clear runs a small item as a shell around one fresh subagent', () => {
+  const shell = section(read(ref('pool')), 'A shell in a window not cleared');
+  all(prose(shell), [/`\/clear` stays the rule/,
+    /only where the operator asks for it, or a standing approval for it stands under `## Policy`/,
+    /only a \[small\]\(planning\.md#session-plan\) item that asks for no more than the prompt cache's lifetime/,
+    /Repeat in the item's prompt every rule of this host the window's old conversation knew, each with its purpose/,
+    /The subagent reaches you only through the window\. Say so in the item's prompt: what the window brings it is your message, a `go` or a `rework` included/,
+    /The window is `busy S<n>` while the item runs, so that nobody clears it then, and `awaiting clear` again after it/,
+    /\[Accept\]\(acceptance\.md\) the item like any other session's/,
+    /leave out that it is this window's starter prompt/]);
+  const template = shell.match(/```text\n([\s\S]*?)```/)[1];
+  all(prose(template), [/^\[S<n> <subject>\] Act as a shell/, /one fresh subagent on <model>/,
+    /Read <absolute path of prompts\/S<n>\.md> whole and do what it says/,
+    /Give the same subagent every later message of mine for this item word for word, a `go` included/,
+    /at most four calls for the item, and two more for each later message/,
+    /Read no file of the item, review nothing, add nothing and start no second subagent/]);
+  assert.equal(count(template, 'word for word'), 2, 'what goes out and what comes in pass unchanged');
+  assert.match(part('pool', 'Placing work'), /or run the item there as \[a shell\]\(#a-shell-in-a-window-not-cleared\), which that section's standing approval allows too/);
+  assert.match(part('worker', 'Check in'), /A message to act as \[a shell\]\(pool\.md#a-shell-in-a-window-not-cleared\) starts no session here: where this window's own session is finished, check it against the same conditions and do only what it says; otherwise reply `holding <S#>`/);
+});
+
 test('#62: the master wakes on events, a recurring self-wake stops when nothing is left, and probes are capped', () => {
   all(part('pool', 'Waking'), [/Wake on events: a worker's message, the operator, the watcher, or a one-shot wakeup/,
     /A recurring self-wake runs only where no watcher can, and only while a session is live or a row waits for a window/,
