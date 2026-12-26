@@ -9,18 +9,21 @@ its workers.
   end of that exception and the wakeup rule. `economy.md`, `worker.md` and
   `pool.md` point to it.
 - A stated wait names the event or the UTC time that ends it. An event the
-  master cannot see for itself, or that no message brings it, needs a time
-  beside it.
+  master cannot see for itself needs a time beside it; without one the session
+  is asked like any other.
 - A check time exists for every live session except one that waits for an event
-  alone; that one is looked at in each turn.
+  the master can see; that one is looked at in each turn.
+- Only an unanswered question makes a session `lost`.
 - `board.md` holds the session table: Session, Topic, Model, Progress. It is
   posted when a session finishes and when the operator asks. With economy off it
   stands above the full list; with economy on it takes the task list's place.
 
 ## Choices
 
-- The interval after a question counts from the question, so an asked session
-  does not hold the earliest check time in the past.
+- The interval counts from the later of the session's last message and the
+  master's (`last sent`), so an answer, a resume line or a question never leaves
+  a check time in the past, and a compacted master still knows when it wrote.
+- A long wait is closed only on the operator's word, because a stop is theirs.
 - Economy mode loses its own stall exception: the general one covers a long step
   with a stated end, and two exceptions would drift apart.
 - The table keeps the four columns of the Issue. What a waiting session waits

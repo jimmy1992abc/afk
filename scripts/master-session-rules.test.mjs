@@ -312,29 +312,31 @@ test('#37: the label is a suggestion; no session asks the operator to apply it, 
 
 test('#38: a session silent for the stall interval gets one message, and a second silence makes it lost', () => {
   all(part('sessions', 'A silent session'), [/check for a stall at the start of each of your turns, reading each session's `last heard` on the board/,
-    /neither ready to close nor accepted with leave to close, and has sent you nothing for the stall interval: 50 minutes, below the host's prompt-cache lifetime/,
+    /neither ready to close nor accepted with leave to close, and has been silent for the stall interval: 50 minutes, below the host's prompt-cache lifetime/,
     /The operator's number under `## Policy` wins/,
     /If you owe it the next message — a landing, an answer, a `go`, an approval to relay — send that now, and record the lapse as yours/,
     /Otherwise send one message, led by `\[S<n> <subject>\]`, asking where it stands/,
-    /That is one message, not a watch loop\. A second silent interval, counted from that message, makes it \[lost\]\(#a-lost-session\)/]);
+    /The interval counts from the later of its `last heard` and your `last sent` on the board/,
+    /record in its row's note when you asked/,
+    /That is one message, not a watch loop\. A question unanswered for another stall interval makes it \[lost\]\(#a-lost-session\); no other message of yours does/]);
   assert.match(part('skill', 'Quiet transcript'), /Never poll the peer listing, run a watch loop, or ask a session whether it is done, save the one \[stall check\]\(references\/sessions\.md#a-silent-session\) a silent session gets/);
-  all(part('board', 'File shape'), [/`last heard`, the UTC time of its latest message to the master/, /the stall interval/]);
+  all(part('board', 'File shape'), [/`last heard`, the UTC time of its latest message to the master, and `last sent`, that of the master's latest message to it/, /the stall interval/]);
 });
 
 test('#78: a stated wait is the one exception to the stall check, it ends, and only sessions.md holds it', () => {
   assert.match(part('sessions', 'A silent session'), /The rule is the same with economy mode on or off/);
   all(part('sessions', 'A stated wait'), [/the one exception/,
-    /The session, or its row on the board, names what ends its wait: an event or a UTC time\. A wait that names neither is no stated wait/,
-    /An event you cannot see for yourself, or that no message will bring you, needs a time beside it/,
+    /The session, or its row on the board, names what ends its wait: an event or a UTC time\. An event you cannot see for yourself needs a time beside it\. A wait that names neither, or lacks that time, is no stated wait/,
+    /The session's next message ends it, unless that message states it again/,
     /Record it in the row's note\. While it lasts, the session is not asked and does not become `lost`/,
-    /When the event has happened or the time has passed and the session is still quiet, ask it at once, or send it the news where you owe it/,
-    /have the session hand over and close instead/]);
+    /When the event has happened or can no longer happen, or the time has passed, and the session is still quiet, ask it at once, or send it the news where you owe it/,
+    /you may propose to the operator that the session \[stops\]\(worker\.md#stopping\) at its checkpoint and closes/]);
   all(part('sessions', 'The next check'), [/one-shot scheduled wakeup, keep one set for the earliest check time across the live sessions/,
-    /its `last heard` plus the stall interval, the time you asked it plus that interval once you did, or the UTC time that ends its stated wait/,
-    /Set it again after each check and each message you receive, never on a fixed beat/,
+    /A session's check time is the UTC time that ends its stated wait, or, without a stated wait, the end of its stall interval/,
+    /Set it again after each check and after each message you receive or send, never on a fixed beat/,
     /A wait for an event alone sets no wakeup: at the start of each turn, look whether it has happened/]);
   assert.match(part('sessions', 'A lost session'), /A session in a \[stated wait\]\(#a-stated-wait\) is not lost/);
-  assert.match(part('worker', 'Reporting'), /with economy on or off, before you go idle with work unfinished or start a step that will keep you silent past the stall interval, your \[stated wait\]\(sessions\.md#a-stated-wait\) in one line: what you wait on, who owes the next step, and the event or the UTC time that ends it/);
+  assert.match(part('worker', 'Reporting'), /with economy on or off, before you go idle with work unfinished or start a step that will keep you silent past the stall interval, your \[stated wait\]\(sessions\.md#a-stated-wait\) in one line: what you wait on, who owes the next step, and the event or the UTC time that ends it, with a time beside any event the master cannot see for itself/);
   assert.match(part('pool', 'Waking'), /a one-shot wakeup set for the earliest check time across the live sessions, as \[the next check\]\(sessions\.md#the-next-check\) says/);
   assert.match(part('pool', 'Waking'), /it never stands in for that wakeup/);
   assert.match(section(read(ref('board')), 'Status'), /\| `working` \|.*stated wait/);
@@ -366,10 +368,10 @@ test('#76: a finishing session gets a table of every session, and the three file
   assert.deepEqual([...table.matchAll(/^\| (\w+) \| /gm)].map((m) => m[1]), ['Column', 'Session', 'Topic', 'Model', 'Progress']);
   all(prose(table), [/When a session finishes, the post shows every session/,
     /One row per session that is live or has finished since the last table; in a pool, also one row for every other window, whatever its state/,
-    /from `## Sessions`, `## Pool` and the rows' notes, with no peer listing and no question to a worker/,
+    /from the board's `## Sessions`, `## Pool` and `## Items`, with no peer listing and no question to a worker/,
     /The subject in a few plain words, not the label and not issue numbers alone/, /The model the window reported/,
     /Where it stands, in one short clause: the work in hand, what a waiting session waits for, done, `ready to clear` or free/,
-    /It stands above the task list; with economy on it takes the task list's place in that turn/,
+    /It stands above the task list; with economy on it takes the task list's place in that turn, save at wrap-up, where the full list stays/,
     /The operator's section and the acts block stay as they are/,
     /Post it also when the operator asks for it\. No other post carries it/]);
   assert.match(part('board', 'Posting the board'), /Post it in the operator's language: translate the briefs and entries, the session table's topics and progress included, and keep ids, titles, models/);
@@ -395,7 +397,7 @@ test('#40: a usage-limit pause in an open window is not resumed by auto-resume; 
   all(part('sessions', 'After a usage-limit pause'), [/nothing in the plugin starts a turn after it resets: `auto-resume` acts only when a window is opened/,
     /send each live session that has not reported since the reset one line, led by `\[S<n> <subject>\]`, telling it to resume from its ledger/,
     /Send them once per pause: a `paused` field that already records them for that reset says they went out/,
-    /the stall interval restarts when the resume lines go out/]);
+    /the stall interval restarts when the resume lines go out, and a stated time that passed during the pause is no reason to ask beside that line/]);
   all(part('worker', 'After a pause'), [/nothing in the plugin resumes it/,
     /re-read the ledger, send the master one line — where the session stands and what it waits on — and continue from the ledger; nothing done is redone/]);
   assert.match(part('board', 'File shape'), /`paused` \| The latest usage-limit pause: the reset time the host reported, and when the resume lines went out; `none` before the first/);
