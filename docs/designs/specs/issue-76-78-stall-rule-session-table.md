@@ -11,8 +11,10 @@ its workers.
 - A stated wait names the event or the UTC time that ends it. An event the
   master cannot see for itself needs a time beside it; without one the session
   is asked like any other.
-- A check time exists for every live session except one that waits for an event
-  the master can see; that one is looked at in each turn.
+- A check time exists for every live session. For one that waits for an event the
+  master can see, it is one stall interval after the last look at that event, and
+  a look asks nothing, so a master without a pool watcher still notices the event.
+- The message that follows the end of a wait goes out once and ends the wait.
 - Only an unanswered question makes a session `lost`.
 - `board.md` holds the session table: Session, Topic, Model, Progress. It is
   posted when a session finishes and when the operator asks. With economy off it

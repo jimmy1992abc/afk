@@ -214,7 +214,8 @@ unless that message states it again.
 
 When the event has happened or can no longer happen, or the time has passed,
 and the session is still quiet, ask it at once, or send it the news where you
-owe it: a session quiet after its wait has ended is the one that is stuck.
+owe it: a session quiet after its wait has ended is the one that is stuck. That
+message ends the wait: it goes out once, and the stall interval counts from it.
 
 A long wait lets the session's cache expire. Where it will last many hours and
 its end does not depend on that window, you may propose to the operator that
@@ -225,10 +226,11 @@ the session [stops](worker.md#stopping) at its checkpoint and closes.
 Where the host offers a one-shot scheduled wakeup, keep one set for the
 earliest check time across the live sessions, so the check runs when no message
 arrives. A session's check time is the UTC time that ends its stated wait, or,
-without a stated wait, the end of its stall interval. Set it again after each
-check and after each message you receive or send, never on a fixed beat: each
-session's interval starts at its own last message. A wait for an event alone
-sets no wakeup: at the start of each turn, look whether it has happened.
+without a stated wait, the end of its stall interval. For a wait on an event
+alone, look at the start of each turn whether it has happened; its check time is
+one stall interval after that look, and a look sends no message. Set the wakeup
+again after each check and after each message you receive or send, never on a
+fixed beat: each session's interval starts at its own last message.
 
 ## After a usage-limit pause
 
@@ -242,7 +244,7 @@ message starts a turn in an idle session, so the operator needs to wake only
 one window. Send them once per pause: a `paused` field that already records
 them for that reset says they went out. Silence during the pause is not a
 stall: the stall interval restarts when the resume lines go out, and a stated
-time that passed during the pause is no reason to ask beside that line.
+wait that ended during the pause is no reason to ask beside that line.
 
 ## A lost session
 
