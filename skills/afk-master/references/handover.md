@@ -1,9 +1,10 @@
 # Handover to the next master
 
 Read when an item appears during the epic, when planning judges an item too
-large, when the epic ends, and when a continuous master hands over in place. A
-long epic that keeps absorbing new work never ends, and its master's context
-degrades with it.
+large, and when the epic ends. A long epic that keeps absorbing new work never
+ends, and its master's context degrades with it. A
+[continuous](continuous.md) master uses only the holding list and the triage
+here: it writes no handover.
 
 ## The holding list
 
@@ -20,7 +21,7 @@ An item is held instead of joining the current plan when:
 Each held item is a board row with status `handover` and a note saying why it
 is held. The rows are the list: every full-list post shows them, so nothing
 held is mistaken for forgotten. Read a new item far enough to size it; the next master
-plans from that. A [continuous](pool.md#a-continuous-master) master queues an
+plans from that. A [continuous](continuous.md#items-and-follow-ups) master queues an
 item the operator adds later instead of holding it.
 
 A worker's follow-up is a proposal, and creating a tracker item is
@@ -110,7 +111,9 @@ delegation is written on the `Merge word` line only, never in
 `Policy last stated`, which would ask the operator to grant it again; the next
 master records it under `## Policy` with its source without asking again.
 Where the operator withdrew or narrowed it, the line carries it as the
-operator last left it, and a withdrawn one is written as not carried.
+operator last left it, and a withdrawn one is written as not carried. Where
+`.afk/master/guide.md` exists, the line reads `as the guide's line stands`, and
+the next master reads it [there](continuous.md#the-merge-word).
 Standing keys in `.afk/config.md` are not copied: the next master reads them
 there at [intake](planning.md#intake), so `Policy last stated` leaves them out.
 
@@ -135,38 +138,5 @@ the other's board. On the operator's word, set each such row to
 starts an epic of its own for them and never takes over this board. The rest
 of the epic continues under this one. A standing merge word the operator later
 withdraws or narrows here binds that master too: it reads this board's
-`## Policy` before each `go`; see [Authority](../SKILL.md#authority).
-
-## Handing over in place
-
-A [continuous](pool.md#a-continuous-master) master is replaced in its own
-window, so its address, which every worker's prompt names, does not change.
-When a reload leaves a gap the board cannot close, or the operator asks:
-
-1. Bring the board up to date, [archiving](board.md#archiving-the-board) it
-   where it is due.
-2. Stop the watcher and delete every scheduled job, since nothing shows either
-   survives a `/clear`; record on the board what each wakeup was for and when
-   it was due.
-3. Save the take-over prompt as `handover.md` in the epic directory and show
-   it in one fenced block:
-
-   ```text
-   /afk-master
-
-   Take over: <epic-id>, board at <absolute path>, in this same window
-   Why: <the reason for the handover>
-   Merge word: <standing delegation to the master (source: <the operator's words, where and when they were given>); or not carried>
-   ```
-
-4. End the message with the operator's acts, as
-   [posting the board](board.md#posting-the-board) shows them: `/clear` this
-   window, then paste the prompt above.
-
-The new master reloads the board, sets `master` to itself, records its own
-key, arms the watcher, sets again each wakeup the board records, and handles
-the markers that arrived meanwhile, its own window's among them. It takes the
-epic over as [taking over](board.md#taking-over) says, save one step: the
-address is unchanged, so live workers keep reporting to this address without a
-choice in their windows. The merge word is the new master's only where it is
-standing. The epic does not end: no cleanup and no close-window block.
+`## Policy`, or the guide's line where there is one, before each `go`; see
+[Authority](../SKILL.md#authority).

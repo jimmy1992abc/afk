@@ -5,7 +5,8 @@ epic. Read [board](board.md) before recording the result.
 
 ## Intake
 
-Run the [kickoff](../SKILL.md#kickoff) checks first.
+Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
+[`continue`](continuous.md#starting-with-continue) has no intake.
 
 1. **Require the item set and its horizon.** The operator names the items and
    whether they are for the day or the whole cycle. Record the item set in the
@@ -17,7 +18,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    child.
 3. **Check the other boards.** An item that another `active` board under
    `.afk/epics/` holds, in a status other than `done` or `handover`, → stop and
-   ask the operator: two masters would issue two plans for one item.
+   ask the operator: two masters would issue two plans for one item. A board
+   that holds only its header fields has its rows in a
+   [state file](continuous.md#the-state-file).
 4. **Reconcile the open list.** When a handover prompt started this master,
    read the tracker's open list once — numbers, titles and labels only — and
    reconcile it with the prompt's held rows: drop a row whose item closed
@@ -38,7 +41,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    prompt's `Merge word` line, with its source and time, without asking again.
    Without a handover prompt, read `## Policy` on every board under
    `.afk/epics/`: the latest standing grant recorded there is yours, as any
-   later withdrawal or narrowing left it; record it the same way. Read
+   later withdrawal or narrowing left it; record it the same way. Where
+   `.afk/master/guide.md` exists, read its rules, and take the merge word from
+   [its line](continuous.md#the-merge-word) alone. Read
    `## standing` in `.afk/config.md` as [standing rulings](#standing-rulings)
    says, and resolve the economy mode as
    [economy](../../afk/references/economy.md#resolving-the-mode) says; record
@@ -55,7 +60,7 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    the operator has given no later word for this board, offer none and ask
    nothing about one, as [pool](pool.md#setting-it-up) says. Once the
    operator agrees, set it up as [pool](pool.md#setting-it-up) says. A pool master is
-   [continuous](pool.md#a-continuous-master): the size and compaction steps
+   [continuous](continuous.md): the size and compaction steps
    below do not bind it.
 8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
    A PBI is one `## Items` row with its own delivery; small items bundled into
@@ -181,7 +186,7 @@ Only the operator writes there.
 
 | Key | Value | What it settles |
 | --- | --- | --- |
-| `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
+| `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval, and that [a worker there accepts the epic's new master without asking](worker.md#authority). |
 | `pool-self-clear` | `on` or `off` | That a finished pool window [clears itself](pool.md#a-window-that-clears-itself). |
 | `pool-self-compact` | `on` or `off` | That a worker [compacts its conversation](worker.md#compacting-while-you-wait) while it waits. |
 | `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
@@ -203,7 +208,8 @@ and nothing acts on it. Between a standing key and a word the operator gave
 for one board under its `## Policy`, the later, by its UTC time, holds.
 
 - **Record** each standing key under `## Policy` with its grant and
-  `.afk/config.md` as its source.
+  `.afk/config.md` as its source; a [guide](continuous.md#the-guide) only points
+  there.
 - **Read the key again before each use**: the operator may have narrowed or
   withdrawn it since.
 - **Never write `## standing` yourself**, whether from the operator's words,

@@ -137,8 +137,9 @@ line. What a worker hears from you:
   [after a usage-limit pause](#after-a-usage-limit-pause);
 - in a pool, a starter prompt for its window, under
   [sending a prompt](pool.md#sending-a-prompt);
-- that this master was handed over in place, and how the merge word now
-  stands, under [taking over](board.md#taking-over).
+- that this session is now the master, and how the merge word stands, under
+  [taking over](board.md#taking-over) or
+  [`continue`](continuous.md#starting-with-continue).
 
 Send no acknowledgements. Where a session cannot be reached — its host has no
 messaging, or the host reports a send refused or expired — list under

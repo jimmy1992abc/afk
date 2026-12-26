@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -256,6 +256,83 @@ test('self-clear and self-compact exit 2 on a bad call', () => {
       assert.equal(r.status, 2, JSON.stringify(args));
       assert.match(r.stderr, /usage: pool\.mjs/);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function masterDir({ guide = 'merge-word: in force — the operator, 2026-12-01 09:00 UTC: every master\n', now = 'epic-id: e1\nwindow: pid:7\n\n## Wakeups\n\n- None\n\n## Pool\n\n- None\n\n## Sessions\n\n- None\n' } = {}) {
+  const dir = project('');
+  mkdirSync(join(dir, '.afk', 'master'), { recursive: true });
+  for (const [name, text] of [['guide.md', guide], ['now.md', now]]) if (text) writeFileSync(join(dir, '.afk', 'master', name), text);
+  const before = () => readdirSync(join(dir, '.afk', 'master')).map((name) => readFileSync(join(dir, '.afk', 'master', name), 'utf8'));
+  return { dir, before, state: (...args) => spawnSync(process.execPath, [HELPER, 'state', ...args], { cwd: dir, encoding: 'utf8', env: env({ CLAUDE_PROJECT_DIR: undefined }) }) };
+}
+
+test('state prints each file\'s size and the merge word, and writes nothing', () => {
+  const { dir, before, state } = masterDir();
+  try {
+    const files = before();
+    const r = state();
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'guide.md: 0.1 of 15 KB\nmerge word: in force — the operator, 2026-12-01 09:00 UTC: every master\nnow.md (e1): 0.1 of 20 KB\n');
+    assert.deepEqual(before(), files);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a withdrawn merge word in the guide stops the next go', () => {
+  for (const [guide, reason] of [
+    ['merge-word: withdrawn — the operator, 2026-12-26 10:00 UTC\n', 'withdrawn — the operator, 2026-12-26 10:00 UTC'],
+    ['# Guide\n', 'the guide has no `merge-word:` line'],
+    ['', 'no guide at .afk/master/guide.md'],
+  ]) {
+    const { dir, state } = masterDir({ guide });
+    try {
+      const { stdout } = state();
+      assert.ok(stdout.includes(`merge word: give no go: ${reason}\n`), stdout);
+      assert.doesNotMatch(stdout, /merge word: in force/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a master without a state file of its own still reads the merge word', () => {
+  const { dir, state } = masterDir({ now: '' });
+  try {
+    const r = state();
+    assert.deepEqual([r.status, r.stdout.split('\n')[1]], [0, 'merge word: in force — the operator, 2026-12-01 09:00 UTC: every master']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('state exits 1 with each finding on its own line', () => {
+  const { dir, state } = masterDir({
+    guide: `merge-word: none\n${'x'.repeat(15 * 1024)}`,
+    now: 'epic-id: e1\nwindow: pid:7\n\n## Wakeups\n\n| When | What |\n| --- | --- |\n| tomorrow | look at CI |\n\n## Pool\n\n| Window | State |\n| --- | --- |\n| w1 | busy S4 |\n\n## Sessions\n\n- None\n',
+  });
+  try {
+    const r = state();
+    assert.equal(r.status, 1);
+    assert.deepEqual(r.stdout.trimEnd().split('\n').slice(3), [
+      '- guide.md: 15.0 KB, over its limit of 15 KB: trim it before new work',
+      '- now.md: the wakeup "look at CI" names no UTC time (tomorrow)',
+      '- now.md: ## Pool shows w1 busy with S4, which is no live session there',
+    ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('state says where no continuous master keeps its files, and refuses an argument', () => {
+  const dir = project('');
+  try {
+    const run = (...args) => spawnSync(process.execPath, [HELPER, 'state', ...args], { cwd: dir, encoding: 'utf8', env: env({ CLAUDE_PROJECT_DIR: undefined }) });
+    assert.deepEqual([run().status, run().stderr], [1, 'no guide and no state file in .afk/master/: no continuous master keeps its files here\n']);
+    assert.equal(run('e1').status, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

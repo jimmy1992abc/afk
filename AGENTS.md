@@ -38,9 +38,11 @@ run holding that run's ledger and its saved final reports. Run state is keyed by
 run, never by repository or worktree, so concurrent runs cannot overwrite one
 another. A master session's board lives in `epics/<epic-id>/`, apart from
 `runs/`, so coordinating an epic never reads as a run to the sessions doing its
-work. `.afk/` itself lives in the main working tree (the first non-bare `worktree` record
-of `git worktree list --porcelain`), shared by every linked worktree. Everything
-is optional; a blank or absent `config.md` resolves to safe defaults. Skills
+work. A master with a window pool keeps its standing rules and its state in
+`master/` instead: `guide.md`, one for the project, and `now.md`. `.afk/` itself
+lives in the main working tree (the first non-bare `worktree` record of
+`git worktree list --porcelain`), shared by every linked worktree. Everything is
+optional; a blank or absent `config.md` resolves to safe defaults. Skills
 never write project specifics back into this plugin.
 
 When a skill finds `.afk/` absent it runs the `afk-init` bootstrap automatically
@@ -62,6 +64,11 @@ A second SessionStart hook, on `clear` only, drops a marker in each active epic
 that keeps a window pool (`epics/<epic-id>/pool/cleared/`), so its master learns
 that a worker window was cleared. It prints nothing and does nothing in a
 repository without such a pool.
+
+A hook on `PreCompact` and on SessionStart after a compaction speaks only in the
+window that an active epic's state file names as its master's
+(`lib/master-files.mjs`): it asks the summary for what that file does not hold
+yet, and then names the two files to read.
 
 A `Stop` hook checks a message that ends with a worker's or the master's
 closing line, whose id that repository's `.afk/` confirms, and asks once for the end again
