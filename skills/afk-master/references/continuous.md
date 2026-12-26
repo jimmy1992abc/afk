@@ -202,7 +202,8 @@ message to reach a quiet point:
    later quiet point.
 
 The window waits 20 seconds, and any message, notice or typed command in that
-time keeps it. The window's address and model, its background commands, its
+time keeps it. Where it stays after all, your next turn posts what this one owed,
+whether or not a status changed. The window's address and model, its background commands, its
 scheduled wakeups and the peer sessions stay as they are. That nothing waits for
 your word, and that the options are whole, is level 3: the helper sees only that
 the file says so.

@@ -681,6 +681,7 @@ test('#88: a master clears its own window only at a quiet point, and its first t
     /`pending: none`, once it is true/,
     /end the turn with the line it prints as your whole message/,
     /It takes the place of the \[post\]\(board\.md#posting-the-board\) this turn owes/,
+    /Where it stays after all, your next turn posts what this one owed, whether or not a status changed/,
     /never end a job, hurry a worker or put off a message to reach a quiet point/]);
   assert.ok(section(read(ref('continuous')), 'A clear of its own').includes('node "<plugin-root>/skills/afk-master/pool.mjs" self-clear master'));
   all(part('continuous', 'After a clear of its own'), [/Read the guide and the state file whole, and \[the skill\]\(\.\.\/SKILL\.md\) again/,
