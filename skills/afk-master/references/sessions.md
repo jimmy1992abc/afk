@@ -182,29 +182,49 @@ resend a held message, since the host delivers it once approved.
 ## A silent session
 
 Nothing wakes you when a session goes quiet, so check for a stall at the start
-of each of your turns, reading each session's `last heard` on the board. Where
-the host offers a one-shot scheduled wakeup, also set one for the earliest
-check time across the live sessions — each one's `last heard` plus the stall
-interval, or the later time economy sets below — so the check runs when no
-message arrives, and move it when that time moves.
+of each of your turns, reading each session's `last heard` on the board. The
+rule is the same with economy mode on or off.
 
 A live session is checked when it is neither ready to close nor accepted with
 leave to close, and has sent you nothing for the stall interval: 50 minutes, below
 the host's prompt-cache lifetime (about an hour on Claude Code), so the session
 resumes with its context still cached. The operator's number under
-`## Policy` wins. With economy on, a session in a long step it announced, with
-the time it stated, as [worker](worker.md#reporting) lists that notice, is not
-checked before that time passes: record that time
-in its row's note; its check time is the later of that time and its stall
-time, as [economy mode](../../afk/references/economy.md#master) says. For each such session, once:
+`## Policy` wins. For each such session, once:
 
 1. If you owe it the next message — a landing, an answer, a `go`, an approval
    to relay — send that now, and record the lapse as yours in its row's note.
 2. Otherwise send one message, led by `[S<n> <subject>]`, asking where it
    stands.
 
-That is one message, not a watch loop. A second silent interval makes it
-[lost](#a-lost-session).
+That is one message, not a watch loop. A second silent interval, counted from
+that message, makes it [lost](#a-lost-session).
+
+### A stated wait
+
+A stated wait is the one exception. The session, or its row on the board,
+names what ends its wait: an event or a UTC time. A wait that names neither is
+no stated wait. An event you cannot see for yourself, or that no message will
+bring you, needs a time beside it. Record it in the row's note. While it lasts,
+the session is not asked and does not become `lost`.
+
+When the event has happened or the time has passed and the session is still
+quiet, ask it at once, or send it the news where you owe it: a session quiet
+after its wait has ended is the one that is stuck.
+
+A long wait lets the session's cache expire. Where it will last many hours and
+its end does not depend on that window, you may have the session hand over and
+close instead.
+
+### The next check
+
+Where the host offers a one-shot scheduled wakeup, keep one set for the
+earliest check time across the live sessions, so the check runs when no message
+arrives. A session's check time is its `last heard` plus the stall interval,
+the time you asked it plus that interval once you did, or the UTC time that
+ends its stated wait. Set it again after each check and each message you
+receive, never on a fixed beat: each session's interval starts at its own last
+message. A wait for an event alone sets no wakeup: at the start of each turn,
+look whether it has happened.
 
 ## After a usage-limit pause
 
@@ -223,8 +243,8 @@ stall: the stall interval restarts when the resume lines go out.
 
 A session is `lost` when the operator says its window is gone, or when it has
 gone quiet with work unfinished and did not answer one message asking where it
-stands. A session that only waits on someone else is not lost. Record what was
-last known, and never take over its run, its branch or its worktree.
+stands. A session in a [stated wait](#a-stated-wait) is not lost. Record what
+was last known, and never take over its run, its branch or its worktree.
 
 It takes up its work again only on the operator's word: in its own window while
 that is open, otherwise in a fresh one given its starter prompt reissued from

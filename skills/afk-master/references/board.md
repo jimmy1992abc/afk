@@ -85,7 +85,7 @@ shows it resolved, not when it was asked.
 | `blocked` | Not started; waits on another item or on the session limit. | The blocking item and its session, or the limit. |
 | `ready` | Not started; its prompt is saved and no session has checked in. | That a session must be opened for it, or the pool window its prompt was sent to. |
 | `ready to clear` | Not started; its prompt is saved for a pool window that still holds a finished session. | The window and its model. |
-| `working` | Its session checked in. | The latest reported stage. |
+| `working` | Its session checked in. | The latest reported stage, and a [stated wait](sessions.md#a-stated-wait) with what ends it. |
 | `decision` | Waits on the operator, or on an answer not yet delivered. | The decision id. |
 | `review` | Verified ready; waits on the owner's review or merge. | The change to review. |
 | `checking` | Reported ready or done; acceptance in progress. | What is being verified. |
@@ -119,7 +119,8 @@ ends.
 
 A post is the operator's view of the board. It holds the size line, the task
 list, the operator's section and, when they changed, the operator's acts, and
-nothing else: no status count and no other section. The size line reads
+nothing else: no status count and no other section. The one addition is the
+[session table](#the-session-table) when a session finishes. The size line reads
 `PBIs <N> of 6 (ceiling 8)`, adding `; compacted: no new PBI` once this master
 has been compacted. A pool master's size line is
 `Pool <busy> of <N> busy · <k> queued`.
@@ -134,7 +135,7 @@ A post takes one of two forms:
   a `done` row whose session has closed is left out. Post it when a session
   finishes — you told it every item it holds is accepted and it showed its
   close-window block — when the plan is confirmed, at wrap-up, and when the
-  operator asks. With economy on, a session finishing gets a live-work post
+  operator asks. With economy on, a session finishing gets the session table
   instead, as [economy mode](../../afk/references/economy.md#master) says.
 
 The board file keeps every row; only the post is shorter. The task list has
@@ -182,18 +183,37 @@ not shown again.
 Post it:
 
 - the full list at the four points above, save a session finishing with
-  economy on, which gets the live-work post;
+  economy on, which gets the session table in the task list's place;
 - otherwise the live-work post at the end of any turn in which a row was
   added, a status changed or `## Needs operator` changed — once, however many
   reports that turn handled.
 
-Post it in the operator's language: translate the briefs and entries, and keep
-ids, titles, models and the shown statuses as written, because the operator
-matches them against the tracker and the workers' windows. Put it last in the
-message so nothing follows it but the operator's acts or, in the final post,
-the close-window block.
+Post it in the operator's language: translate the briefs and entries, the
+session table's topics and progress included, and keep ids, titles, models and
+the shown statuses as written, because the operator matches them against the
+tracker and the workers' windows. Put it last in the message so nothing follows
+it but the operator's acts or, in the final post, the close-window block.
 In a turn that only explains something, with none of those changes, do not
 post it: a board repeated without news trains the operator to skip it.
+
+### The session table
+
+When a session finishes, the post shows every session, so the operator sees in
+one look who is running, on what and how far. One row per session that is live
+or has finished since the last table; in a pool, also one row for every other
+window, whatever its state. Take it from `## Sessions`, `## Pool` and the rows'
+notes, with no peer listing and no question to a worker.
+
+| Column | Shows |
+| --- | --- |
+| Session | The window and the session id; a window without a session, its name alone. |
+| Topic | The subject in a few plain words, not the label and not issue numbers alone. |
+| Model | The model the window reported. |
+| Progress | Where it stands, in one short clause: the work in hand, what a waiting session waits for, done, `ready to clear` or free. |
+
+It stands above the task list; with economy on it takes the task list's place
+in that turn. The operator's section and the acts block stay as they are. Post
+it also when the operator asks for it. No other post carries it.
 
 ## Taking over
 

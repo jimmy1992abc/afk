@@ -34,11 +34,10 @@ test('the worker trims exactly the five optional kinds the issue lists', () => {
   ]);
 });
 
-test('the master trims exactly the four optional kinds the issue lists', () => {
+test('the master trims exactly the three optional kinds that leave the stall check alone', () => {
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
-    /No stall check while a session is in a long step it announced, until the time it stated has passed\. Its check time is the later of that time and its stall time, and the one wakeup goes to the earliest check time across sessions, so every check still comes/,
     /Read a diff by its counts, hashes and hunk headers, and a log by its counts and failing lines; read a full diff only where the project's rules require an elevated review of the surface it touches\./,
   ]);
 });
@@ -68,7 +67,6 @@ test('every consumer routes to the one economy reference', () => {
     ['skills/afk/references/economy.md', '../../afk-master/references/planning.md#model-labels'],
     ['skills/afk-master/references/worker.md', '../../afk/references/economy.md#worker'],
     ['skills/afk-master/references/board.md', '../../afk/references/economy.md#master'],
-    ['skills/afk-master/references/sessions.md', '../../afk/references/economy.md#master'],
     ['skills/afk-master/references/acceptance.md', '../../afk/references/economy.md#master'],
   ];
   for (const [source, target] of routes) {
@@ -80,13 +78,9 @@ test('every consumer routes to the one economy reference', () => {
 
 test('the master routes that a trim changes defer to it where they meet', () => {
   const master = (name, heading) => prose(section(read(`skills/afk-master/references/${name}.md`), heading));
-  assert.match(master('sessions', 'A silent session'), /record that time in its row's note; its check time is the later of that time and its stall time/);
-  assert.match(master('sessions', 'A silent session'), /a session in a long step it announced, with the time it stated, as \[worker\]\(worker\.md#reporting\) lists that notice/);
-  assert.match(master('worker', 'Reporting'), /with economy on, a step you expect to keep you silent past the stall interval — a full suite, an external review — in one line: the step and the UTC time you expect it to end/);
-  assert.match(part('Worker'), /A long step's notice is one line besides these: the step and the UTC time it is expected to end, as \[worker\]\(\.\.\/\.\.\/afk-master\/references\/worker\.md#reporting\) lists it, so the master's stall check waits/);
-  assert.match(master('sessions', 'A silent session'), /set one for the earliest check time across the live sessions — each one's `last heard` plus the stall interval, or the later time economy sets below/);
-  assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on, which gets the live-work post/);
-  assert.match(master('acceptance', 'Outcome'), /that turn's post is the full list, or the live-work post with economy on/);
+  assert.match(part('Worker'), /A \[stated wait\]\(\.\.\/\.\.\/afk-master\/references\/worker\.md#reporting\) is one line besides these/);
+  assert.match(master('board', 'Posting the board'), /the full list at the four points above, save a session finishing with economy on, which gets the session table in the task list's place/);
+  assert.match(master('acceptance', 'Outcome'), /above the full list or, with economy on, in its place/);
   assert.match(master('board', 'Archiving the board'), /about 40 KB with economy on/);
 });
 

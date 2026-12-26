@@ -18,6 +18,11 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.2
+
+- **Master session, a stall check with one exception:** a worker silent for 50 minutes is asked where it stands, with economy mode on or off, unless it said what it waits for: an event or a time. When that has come and the worker is still quiet, the master asks at once.
+- **Master session, a session table:** each time a session finishes, the post shows every session with its topic, model and progress; ask for it at any time. See the [release notes](docs/releases/1.5.2.md).
+
 ## What's new in 1.5.1
 
 - **New review models:** the Claude reviewer defaults to `claude-opus-5-6`; the `opus`, `sonnet` and `sol` shortcuts select `claude-opus-5-6`, `claude-sonnet-5-6` and `gpt-6.2-sol`. Every default model is now named in one place. See the [release notes](docs/releases/1.5.1.md).

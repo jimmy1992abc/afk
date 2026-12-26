@@ -63,7 +63,9 @@ window, and a worker prints the message for you to carry back.
    it gives each verified change its go and the worker merges that revision.
    On a pass the master tells the worker, and once every item it holds is
    accepted the worker ends its window with the close-window block. The master
-   names that window for you; its own window shows the block only at its end.
+   names that window for you and shows one table of every session with its
+   topic, model and progress; you can ask for that table at any time. Its own
+   window shows the block only at its end.
 6. Items that arrive mid-cycle, or that are too large, are held. If you tell
    the master once to open every follow-up as an Issue, it opens each one
    itself; otherwise it asks you about each. Once the master holds 6 items, or
@@ -105,7 +107,9 @@ windows, each on one model, for as long as you like:
 
 A worker that has sent the master nothing for 50 minutes, and is not ready to
 close, gets one message: what the master owes it, or a question where it
-stands. A second silence marks it lost.
+stands. A second silence marks it lost. The one exception is a worker that
+said what it waits for, an event or a time: the master asks it once that has
+come and it is still quiet.
 
 A usage limit pauses every session on the account, and nothing resumes a
 window that stayed open; `auto-resume` acts only when a window is opened. When

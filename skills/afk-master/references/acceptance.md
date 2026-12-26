@@ -125,8 +125,8 @@ close yours, and your window shows the block only at
 [wrap-up](board.md#ending-the-epic), never while a worker session is live, a
 suite holds the host, or a change you must verify or merge is open. The
 session then no longer counts toward the session limit, and that turn's post
-is the full list, or the live-work post with economy on, as
-[posting the board](board.md#posting-the-board) says.
+carries the [session table](board.md#the-session-table), above the full list
+or, with economy on, in its place.
 
 Once a change is confirmed landed, tell every live session that shares files
 with it, targets the same branch and has not landed its own change: the
