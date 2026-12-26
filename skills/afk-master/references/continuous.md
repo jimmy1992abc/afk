@@ -28,7 +28,7 @@ Where another reference names a part of the board, it is here:
 | Part of the board | Held by |
 | --- | --- |
 | The [header fields](board.md#file-shape) | `board.md`, with the absolute paths of the guide, the state file and the log, and nothing else. Workers' prompts and the plugin's hooks read it. |
-| `## Policy` | The guide. What the operator said for this epic alone names the epic on its line. A reading goes to the state file's `readings` field. |
+| `## Policy` | The guide; what the operator said for this epic alone on a line that opens with `only <epic-id>:`. A reading goes to the state file's `readings` field. |
 | `## Items` | A live session's items in its row under `## Sessions`; every other open row under `## Queue`; a `done` row in the log. |
 | `## Sessions`, `## Needs operator`, `## Due later` | `now.md`, open rows only; a closed session in the log. |
 | `## Decisions` | The log. A line that rests on one cites its id. |
@@ -37,7 +37,7 @@ Where another reference names a part of the board, it is here:
 
 - **Holds**, one line each with its decision id and the epic that id is from:
   the operator's standing rulings; what the operator approved or set for one
-  epic alone, naming that epic; what you may decide alone and what not; the
+  epic alone; what you may decide alone and what not; the
   [merge word](#the-merge-word); rules for hosts, tests, gates and project
   checks; how the operator wants to be written to; recipes and traps that cost
   time before.
@@ -46,8 +46,9 @@ Where another reference names a part of the board, it is here:
   `.afk/config.md`: it points there.
 - **Changes** only on the operator's word, or for a lesson that proved itself,
   labelled as yours. A new line replaces the line it changes, and the old one
-  goes to the log. A line that names one epic binds no other master, and goes to
-  the log when that epic ends.
+  goes to the log. A line that opens with `only <epic-id>:` binds that epic
+  alone and stands beside the standing line it narrows. It goes to the log when
+  that epic ends.
 
 ### The state file
 
@@ -109,10 +110,9 @@ merge-word: in force — <who gave it and where>, YYYY-MM-DD HH:MM UTC — <what
 ```
 
 The whole word stands on that one line, however long, with an empty line, a list
-item or a heading after it; no other line of the guide spells `merge-word:`. It
-reads `withdrawn — <source and time>` once the operator took it back, and
-`none` while nobody gave it. A grant for one master alone names that master and
-is no other's.
+item or a heading after it; no other line of the guide spells `merge-word:` or
+`merge word:`. It reads `withdrawn — <source and time>` once the operator took it
+back, and `none — <time>` while nobody gave it.
 
 - **Write a withdrawal or a narrowing there first**, whichever master hears it,
   with its source and UTC time. Then tell every live session it reaches.
@@ -123,8 +123,9 @@ is no other's.
 - **Another board that is still `active`** may belong to a master that does not
   know this line. Before each `go`, read its `## Policy` too: a later withdrawal
   or narrowing there binds you, so write it on the line.
-- **A grant for one master alone** ends with that master: at `continue`, the
-  line becomes `none`, also in the same window.
+- **A grant for one master alone** names that master's epic and is no other's.
+  It ends with that master: at the `continue` of that epic, also in the same
+  window, and when the epic ends, the line becomes `none`.
 - **An older board may hold a merge word of its own.** When the guide is made,
   read `## Policy` on every board under `.afk/epics/`; at each `continue`, on
   those whose `updated` is later than the line's time. The latest standing word
@@ -134,7 +135,7 @@ is no other's.
 ## After a compaction
 
 The plugin's compaction hook names both files in this window. Read them whether
-it spoke or not. Where this epic has no state file yet,
+it spoke or not. Where the epic keeps a pool and has no state file yet,
 [split its board](#splitting-an-older-board) first.
 
 1. Read the guide and the state file whole.
@@ -166,8 +167,8 @@ operator's word. There is no intake and no prompt to write before.
 3. Where the epic has no state file, [split its board](#splitting-an-older-board).
    Where its board is `complete`, the operator had wrapped it up: open a new
    epic directory with its own `board.md` and `log.md`, set `epic-id` to it, set
-   the pool up again as [its setup](pool.md#setting-it-up) says, and let the
-   numbering go on.
+   the pool up again as [its setup](pool.md#setting-it-up) says, let the
+   numbering go on, and ask the operator once which held rows join the queue.
 4. Read the guide and the state file whole, `## standing` in `.afk/config.md`
    again as [standing rulings](planning.md#standing-rulings) says, and the older
    boards for the [merge word](#the-merge-word).
@@ -181,15 +182,16 @@ operator's word. There is no intake and no prompt to write before.
    master, and how the merge word stands. A session that
    [asks the operator](worker.md#authority) first reports to you once they agree
    there.
-9. Bring each row up to date from the answers, and post the full list.
+9. Post the full list, and bring each row up to date as its answer arrives.
 
 ## Splitting an older board
 
-Once for an epic of yours whose `board.md` still holds every section:
+Once for an epic of yours that keeps a pool and whose `board.md` still holds
+every section:
 
 1. Copy `board.md` whole to `archive/board-<YYYY-MM-DD>.md`.
-2. Move each `## Policy` line to the guide or, where it passes, to the state
-   file; each open row to the state file; everything else to the log. Leave in
+2. Move each `## Policy` line to the guide, one for this epic alone as an `only`
+   line, and each reading to the state file's `readings`; each open row to the state file; everything else to the log. Leave in
    `board.md` its header fields and the paths of the other files.
 3. Compare with a script: every `## Policy` line and every open row of the copy
    is in exactly one file. A line made shorter keeps its id, and its words go to
@@ -215,6 +217,8 @@ A continuous master ends only when the operator wraps up. Follow
 
 - Every open row stays in the state file. There is no handover prompt: the next
   master starts with `/afk-master continue`.
+- Move this epic's `only` lines from the guide to the log, and set the merge
+  word to `none` where it was given to this master alone.
 - Set `master` and `window` in the state file to `none`.
 - The final post says, in place of the prompt, that every wakeup ended with this
   window and is set again at `/afk-master continue`, and names the earliest one.

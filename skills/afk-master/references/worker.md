@@ -17,8 +17,8 @@ repository's main working tree, and that board is `active`, names the sender
 as its `master`, records under `## Policy` the standing approval the message
 cites, and lists this window under `## Pool` by the address the peer listing
 gives this session. A board that holds only its header fields names the files
-that hold the rest: read `## Policy` as the guide, and `## Pool` in the state
-file. The standing approval may be the `pool-prompt-binds` key:
+that hold the rest: read `## Policy` as the guide, without the lines that open
+with `only` and another epic's id, and `## Pool` in the state file. The standing approval may be the `pool-prompt-binds` key:
 the message cites it with its grant line, and
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing pool-prompt-binds`,
 run here, prints it as standing at `on` with that same grant line; a key it

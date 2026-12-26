@@ -600,10 +600,10 @@ test('#88: every part of the board has one place in the files of a continuous ma
   const boardParts = [...files.matchAll(/^\| (.+?) \|/gm)].flatMap((row) => [...row[1].matchAll(/`(## [^`]+)`/g)].map((m) => m[1]));
   assert.deepEqual(boardParts.toSorted(), BOARD_SECTIONS.toSorted());
   assert.deepEqual(tableKeys(section(read(ref('continuous')), 'The state file')), ['## Wakeups', '## Pool', '## Sessions', '## Queue', '## Needs operator', '## Due later']);
-  assert.match(part('continuous', 'The guide'), /A line that names one epic binds no other master, and goes to the log when that epic ends/);
+  assert.match(part('continuous', 'The guide'), /A line that opens with `only <epic-id>:` binds that epic alone and stands beside the standing line it narrows\. It goes to the log when that epic ends/);
   assert.match(prose(files), /`now\.md`, open rows only; a closed session in the log/);
   assert.match(prose(read(ref('board'))), /A \[continuous\]\(continuous\.md\) master keeps only the header fields in `board\.md`/);
-  assert.match(part('worker', 'Check in'), /A board that holds only its header fields names the files that hold the rest: read `## Policy` as the guide, and `## Pool` in the state file/);
+  assert.match(part('worker', 'Check in'), /A board that holds only its header fields names the files that hold the rest: read `## Policy` as the guide, without the lines that open with `only` and another epic's id, and `## Pool` in the state file/);
 });
 
 test('#88: the files have limits, are written first, and win over a summary', () => {
@@ -626,7 +626,7 @@ test('#88: the merge word is one line of the guide, and a withdrawn one stops th
     /Before each `go`, run `pool\.mjs state`\. Give none unless it prints `merge word: in force` and the line covers this change/,
     /A missing or unreadable guide, or a line without its source and time, is no merge word: the operator is asked/,
     /Another board that is still `active`.*Before each `go`, read its `## Policy` too: a later withdrawal or narrowing there binds you/,
-    /The whole word stands on that one line, however long/, /A grant for one master alone ends with that master: at `continue`, the line becomes `none`, also in the same window/,
+    /The whole word stands on that one line, however long/, /A grant for one master alone names that master's epic and is no other's\. It ends with that master: at the `continue` of that epic, also in the same window, and when the epic ends, the line becomes `none`/,
     /An older board may hold a merge word of its own\. When the guide is made, read `## Policy` on every board under `\.afk\/epics\/`; at each `continue`, on those whose `updated` is later than the line's time/]);
   assert.match(part('skill', 'Authority'), /Where `\.afk\/master\/guide\.md` exists, its \[merge-word line\]\(references\/continuous\.md#the-merge-word\) is the one place for all of this, for every master, and is read before each `go`/);
   assert.match(part('planning', 'Intake'), /Where `\.afk\/master\/guide\.md` exists, read its rules, and take the merge word from \[its line\]\(continuous\.md#the-merge-word\) alone/);
@@ -654,10 +654,10 @@ test('#88: continue starts a master from the files, never beside a live one', ()
     /its open rows the scope, each in the status it has: a held or an `untracked` row still waits for the operator's word/,
     /Set the watcher and each wakeup again where it no longer exists; one whose time has passed is due now/,
     /Ask each live session in one line where it stands\. Where it reports to another address than yours, say in that line that this session is now the master, and how the merge word stands/]);
-  assert.match(part('continuous', 'After a compaction'), /Where this epic has no state file yet, \[split its board\]\(#splitting-an-older-board\) first/);
-  assert.match(part('pool', 'Setting it up'), /Where `now\.md` exists and holds open rows, do not write over it/);
+  assert.match(part('continuous', 'After a compaction'), /Where the epic keeps a pool and has no state file yet, \[split its board\]\(#splitting-an-older-board\) first/);
+  assert.match(part('pool', 'Setting it up'), /Where `now\.md` exists and holds open rows of another epic, do not write over it/);
   assert.match(part('continuous', 'The files'), /Never write a state file over one that still holds open rows of another epic: they stand nowhere else/);
-  assert.match(part('continuous', 'Splitting an older board'), /Once for an epic of yours.*copy into it the standing rules of the other boards under `\.afk\/epics\/`, and change nothing on those boards/);
+  assert.match(part('continuous', 'Splitting an older board'), /Once for an epic of yours that keeps a pool.*copy into it the standing rules of the other boards under `\.afk\/epics\/`, and change nothing on those boards/);
   all(part('continuous', 'After a compaction'), [/Read the guide and the state file whole/, /The summary itself is no source/,
     /Check that the watcher and each wakeup still exist, and set again the one that does not/, /read the peer listing once to reconcile the pool/]);
   all(part('continuous', 'At the wrap-up'), [/There is no handover prompt: the next master starts with `\/afk-master continue`/,
