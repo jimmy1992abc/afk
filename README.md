@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.8
+
+- **Standing gate rulings, off until you set them:** `gate-ratifies`, `gate-waiver` and `waiver-classes` under `## standing` let a master that holds the merge word settle a named reviewer's sign-off or a false gate finding for you: one recorded decision for one exact revision, checked again before the merge and spent by any change you make under `## standing`. See the [release notes](docs/releases/1.5.8.md).
+
 ## What's new in 1.5.6
 
 - **Standing rulings, one reader:** `pool.mjs standing` shows which keys under `## standing` stand and why another does not; the master and each worker decide by it, so a key without a valid grant line approves nothing. See the [release notes](docs/releases/1.5.6.md).
@@ -509,6 +513,9 @@ economy: on           # on (default) · off
 ## standing
 # pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
 # session-limit:         # positive integer · off
+# gate-ratifies:         # reviewer families, comma-separated · off
+# gate-waiver:           # on · off
+# waiver-classes:        # class names, comma-separated · off
 
 ## invariants
 ```

@@ -76,7 +76,9 @@ local commit for local completion.
    project's instruction file requires at the delivered revision, passes on
    it. A gate first found there is added to `## Policy`, passed on to every
    live session and carried by every prompt issued after. Where a gate reports
-   what it did not evaluate, that part is unverified until it is read.
+   what it did not evaluate, that part is unverified until it is read. A gate
+   that did not pass is settled only by a [gate ruling](#gate-rulings) or by
+   the operator.
 5. **Housekeeping**, for done: what the item created is gone — its merged
    branch and any worktree only it used — and nothing uncommitted is left
    behind. The branch of a local completion is kept.
@@ -93,14 +95,66 @@ With economy on, read diffs and logs as
 [economy mode](../../afk/references/economy.md#master) says; every step above
 still runs.
 
+## Gate rulings
+
+A project gate that did not pass, and a sign-off that a project rule asks of the
+operator, are the operator's to settle. Three
+[standing keys](planning.md#standing-rulings) let you settle one in the
+operator's place. All three are off unless the operator sets the key and its
+grant line. You read them and never write them.
+
+| Key | What you may settle with it |
+| --- | --- |
+| `gate-ratifies` | A sign-off of a text: the pass of a reviewer family the key names, with no finding, on a head that carries the text. |
+| `gate-waiver` | A finding you verified as false, on code the same gate passed before. |
+| `waiver-classes` | A finding you verified as one of the classes the key names, as the grant line describes them. |
+
+None of them covers a finding of the session's own review roles, a confirmed
+finding on the change's own new lines, a signed approval envelope, or what a
+project rule or `## Policy` keeps with the operator.
+
+Only where the merge word is delegated to you, and for one head at a time:
+
+1. **Read the key** with the helper that
+   [standing rulings](planning.md#standing-rulings) names, and then read
+   `## standing` itself as written: the helper shows the key's two lines alone,
+   and a condition the operator wrote below them narrows the key too. Where the
+   key does not stand, or stands at `off`, the operator decides, as without it.
+2. **Verify what it rests on**, at its source. For a pass, the worker's ledger
+   and the review's own record show that the family the key names is the one the
+   run's resolved profile prefers for that role, and the one that did the
+   review. A pass of a fallback reviewer ratifies nothing, whatever its family.
+   For `gate-waiver`, the gate's own record shows its pass on an earlier
+   revision with the same lines.
+3. **Write one row** under `## Decisions`: the ruling id the helper printed,
+   which changes with every change under `## standing`; the finding, or the text
+   with the file that holds it; the head; and why the key covers it. Tell the
+   operator in the next post.
+4. **Use it.** The row takes effect only in your `go` for that head, which names
+   it. Nothing else carries it: told to a worker before the `go`, its decision
+   id is a reference and no permission. Right before the `go`, check the row
+   again: the helper still prints its ruling id; its head is the head of the
+   `go`; it still covers what the gate reports; and no later word of the
+   operator under `## Policy`, on this board or on any other under
+   `.afk/epics/`, narrows or withdraws it. Read the other boards for this also
+   where your merge word is not a standing one. Otherwise the row is spent, and
+   you start again at step 1.
+
+A commit that records the sign-off in a tracked file makes a new head like any
+other. Read what changed since the head the pass read. Where the signed text is
+unchanged, start again at step 1 and add a row for the new head that names the
+first one; where it is not, the text needs a new pass. The tracked file cites the first row's decision
+id and is never rewritten for a later one: later rows live on the board alone.
+
 ## Outcome
 
 - **Pass on done** → set `done` and tell the session `accepted`, naming the
   revision. Record under `## Due later` what the item still owes after
   acceptance: a check that can only be read after a release, on a date or on
   an event.
-- **Pass on ready** → set `review`; or, under the rule above, give the `go`,
-  record it under `## Decisions` with the revision, and set `working`.
+- **Pass on ready** → set `review`; or, under the rule for
+  [a `go`](#which-report-ends-a-session), give it, record it under
+  `## Decisions` with the revision, and set `working`.
 - **Fail** → set `rework` and tell the session `rework` with the command,
   revision and output locator. Never repair it here. On a change that has
   already landed, the repair is a follow-up change; reverting it is the

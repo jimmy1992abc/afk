@@ -158,6 +158,20 @@ saying who gave it, when, and the words:
 - `pool-prompt-binds: on` — a prompt the master sends into a pool window starts
   there without your ok.
 - `session-limit: <n>` — how many worker sessions may be live at once.
+- `gate-ratifies: codex` — where a rule of your project asks for your sign-off
+  of a text, a clean pass of that reviewer on it counts as yours. A fallback
+  reviewer's pass never does.
+- `gate-waiver: on` — the master may waive a finding of a project gate that it
+  verified as false, on code that gate passed before.
+- `waiver-classes: <names>` — the master may waive findings of the classes your
+  grant line describes.
+
+The last three are off unless you set the key and its grant line, and they work
+only while the merge word is with the master. Each use is one decision on the
+board for one exact revision, and the master tells you in its next post. Another
+revision, or any change you make under `## standing`, needs a new one. A true
+finding on the change's own new lines is never waived, and a signed approval
+stays yours.
 
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing` shows which keys
 stand and why another does not, for example a grant line without its UTC time.

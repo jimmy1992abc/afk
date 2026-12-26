@@ -36,9 +36,9 @@ function fail(reason) {
   process.exit(1);
 }
 
-function describeRuling({ key, value, grant, stands, reason }) {
+function describeRuling({ key, value, grant, stands, id, reason }) {
   const name = value ? `${key}: ${value}` : key;
-  return stands ? `${name} — stands\n  grant: ${grant}` : `${name} — does not stand: ${reason}`;
+  return stands ? `${name} — stands, id ${id}\n  grant: ${grant}` : `${name} — does not stand: ${reason}`;
 }
 
 function standing(key) {

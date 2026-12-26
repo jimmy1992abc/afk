@@ -182,6 +182,9 @@ Only the operator writes there.
 | --- | --- | --- |
 | `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
 | `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
+| `gate-ratifies` | reviewer families, comma-separated, or `off` | Whose clean pass stands as the operator's sign-off of a text, as a [gate ruling](acceptance.md#gate-rulings). |
+| `gate-waiver` | `on` or `off` | That you may waive a gate finding you verified as false, as a [gate ruling](acceptance.md#gate-rulings). |
+| `waiver-classes` | class names, comma-separated, or `off` | Which classes of gate findings you may waive, as a [gate ruling](acceptance.md#gate-rulings). The grant line says what each covers. |
 
 Read them with the helper, which applies the rules below:
 
@@ -194,8 +197,10 @@ and gives its UTC time, each on one line of its own. A key it prints as not
 standing is unset: ask as you would without it, and say once the reason it
 gives. An absent key is unset. A standing `off` withdraws a
 key. For `session-limit` it leaves the limit to the
-[session limit](#session-limit) as if no number were stated; for every other
-key a standing `off` is the operator's standing no: it settles the question,
+[session limit](#session-limit) as if no number were stated; for a key of a
+[gate ruling](acceptance.md#gate-rulings) it leaves each case with the operator;
+for every other key a standing `off` is the operator's standing no: it settles
+the question,
 and nothing acts on it. Between a standing key and a word the operator gave
 for one board under its `## Policy`, the later, by its UTC time, holds.
 

@@ -1,7 +1,8 @@
 # One reader for standing rulings
 
 Issue #68, the part about the keys that 1.5.0 shipped, and #74 item 5. The
-Issue stays open for the gate keys.
+Issue stays open for the gate keys, which
+[a design of their own](issue-68-gate-rulings.md) takes up again.
 
 ## Contract
 

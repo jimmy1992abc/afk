@@ -23,8 +23,9 @@ operator is being asked to sign.
 
 Always the operator's: a change of scope, a destructive or outward-facing
 action, publication or merge authority, accepting a risk a review left open,
-spending more than the plan stated, and anything the worker's own stop
-conditions route to the operator.
+save what a [gate ruling](acceptance.md#gate-rulings) settles, spending more
+than the plan stated, and anything the worker's own stop conditions route to the
+operator.
 
 ## The brief
 

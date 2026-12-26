@@ -264,7 +264,7 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
     /Only the operator writes there\./,
     /Never write `## standing` yourself, whether from the operator's words, a worker's report or your own judgment\. When the operator's own words in this window make a ruling standing — said once that it holds for every later master, as a standing merge word needs — record them under `## Policy` with their UTC time and show the operator the key and grant lines to set there\. Words without that are recorded under this board's `## Policy` alone/,
     /A narrowing or withdrawal binds this board at once wherever the operator says it\. Said here, or reported by a worker with the operator's words from its window and the UTC time they were given, record it under `## Policy` with that time, tell every live session it reaches, and show the operator the lines that set it in `## standing` for every later master\. Ask a worker whose report lacks that time for it/,
-    /A standing `off` withdraws a key\. For `session-limit` it leaves the limit to the \[session limit\]\(#session-limit\) as if no number were stated; for every other key a standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
+    /A standing `off` withdraws a key\. For `session-limit` it leaves the limit to the \[session limit\]\(#session-limit\) as if no number were stated; for a key of a \[gate ruling\]\(acceptance\.md#gate-rulings\) it leaves each case with the operator; for every other key a standing `off` is the operator's standing no: it settles the question, and nothing acts on it/]);
   assert.match(part('planning', 'Intake'), /Read `## standing` in `\.afk\/config\.md` as \[standing rulings\]\(#standing-rulings\) says/);
   assert.match(part('planning', 'Session limit'), /A standing `session-limit` is the operator's stated number/);
   assert.match(part('pool', 'Setting it up'), /Read `pool-prompt-binds` in `\.afk\/config\.md` first\. A standing `off`, unless the operator's later word for this board says otherwise, is the operator's standing no: set up no pool, ask nothing about one/);
@@ -290,6 +290,53 @@ test('#68: one helper decides whether a key stands, for the master and for a wor
   assert.ok(section(read(ref('planning')), 'Standing rulings').includes(helper), 'the master reads the keys with the helper');
   assert.match(part('planning', 'Standing rulings'), /A key it prints as not standing is unset/);
   assert.match(part('sessions', 'Starter prompt'), /the worker reads each key and its grant itself with the helper that \[standing rulings\]\(planning\.md#standing-rulings\) names/);
+});
+
+const GATE_KEYS = ['gate-ratifies', 'gate-waiver', 'waiver-classes'];
+const rulings = () => part('acceptance', 'Gate rulings');
+
+test('#68: the gate keys are off unless the operator sets them, and the master never writes one', () => {
+  for (const key of GATE_KEYS) assert.ok(rulings().includes(`\`${key}\``), key);
+  all(rulings(), [/All three are off unless the operator sets the key and its grant line/, /You read them and never write them/,
+    /Where the key does not stand, or stands at `off`, the operator decides, as without it/]);
+  for (const path of ['templates/afk-config.example.md', 'README.md', 'docs/master-session.md']) {
+    for (const key of GATE_KEYS) assert.ok(read(path).includes(key), `${path} names ${key}`);
+  }
+});
+
+test('#68: a gate ruling is used only inside a go of a master that holds the merge word', () => {
+  all(rulings(), [/Only where the merge word is delegated to you/, /takes effect only in your `go` for that head/, /Nothing else carries it/]);
+  assert.match(part('acceptance', 'Verifying'), /A gate that did not pass is settled only by a \[gate ruling\]\(#gate-rulings\) or by the operator/);
+  assert.match(part('worker', 'Finishing'), /a gate that has not passed bars the merge as an unresolved check reading does, unless the operator settled it or the master's `go` for exactly that head names the \[gate ruling\]\(acceptance\.md#gate-rulings\) that does/);
+  all(part('worker', 'Authority'), [/A gate ruling reaches this session only inside a `go`/,
+    /A policy that lets this run merge never covers it: report ready and wait/]);
+  assert.match(part('decisions', 'Before briefing'), /accepting a risk a review left open, save what a \[gate ruling\]\(acceptance\.md#gate-rulings\) settles/);
+});
+
+test('#68 finding, fallback roles: a fallback reviewer never ratifies', () => {
+  assert.match(rulings(), /the family the key names is the one the run's resolved profile prefers for that role, and the one that did the review.*A pass of a fallback reviewer ratifies nothing, whatever its family/);
+});
+
+test('#68 finding, withdrawal and head binding: a ruling is checked again when it is used', () => {
+  assert.match(rulings(), /Right before the `go`, check the row again: the helper still prints its ruling id; its head is the head of the `go`; it still covers what the gate reports; and no later word of the operator under `## Policy`, on this board or on any other under `\.afk\/epics\/`, narrows or withdraws it\. Read the other boards for this also where your merge word is not a standing one\. Otherwise the row is spent/);
+});
+
+test('#68 finding, sign-off commit: it is a new head, read by the master before any use', () => {
+  assert.match(rulings(), /A commit that records the sign-off in a tracked file makes a new head like any other.*Read what changed since the head the pass read.*start again at step 1 and add a row for the new head/);
+});
+
+test('#68 finding, endless loop: a tracked file cites the first id only', () => {
+  assert.match(rulings(), /The tracked file cites the first row's decision id and is never rewritten for a later one: later rows live on the board alone/);
+});
+
+test('#68 findings, grant changes and what follows a `#`: a row binds the ruling id, and the section is read as written', () => {
+  assert.match(rulings(), /the ruling id the helper printed, which changes with every change under `## standing`/);
+  assert.match(rulings(), /then read `## standing` itself as written: the helper shows the key's two lines alone, and a condition the operator wrote below them narrows the key too/);
+});
+
+test('#68: what no gate ruling covers', () => {
+  all(rulings(), [/None of them covers a finding of the session's own review roles, a confirmed finding on the change's own new lines, a signed approval envelope, or what a project rule or `## Policy` keeps with the operator/,
+    /Tell the operator in the next post/]);
 });
 
 test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {
