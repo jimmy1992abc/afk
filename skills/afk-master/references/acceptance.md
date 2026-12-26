@@ -76,9 +76,7 @@ local commit for local completion.
    project's instruction file requires at the delivered revision, passes on
    it. A gate first found there is added to `## Policy`, passed on to every
    live session and carried by every prompt issued after. Where a gate reports
-   what it did not evaluate, that part is unverified until it is read. A gate
-   that did not pass is settled only by a [gate ruling](#gate-rulings) or by
-   the operator.
+   what it did not evaluate, that part is unverified until it is read.
 5. **Housekeeping**, for done: what the item created is gone — its merged
    branch and any worktree only it used — and nothing uncommitted is left
    behind. The branch of a local completion is kept.
@@ -94,50 +92,6 @@ carries every failure.
 With economy on, read diffs and logs as
 [economy mode](../../afk/references/economy.md#master) says; every step above
 still runs.
-
-## Gate rulings
-
-Three [standing keys](planning.md#standing-rulings) let you settle a project
-gate that did not pass, or a sign-off a project rule asks of the operator. You
-read these keys and never write them.
-
-| Key | What you may settle with it |
-| --- | --- |
-| `gate-ratifies` | A sign-off: a named reviewer family's pass, with no finding, on a head that carries the text stands as the operator's. |
-| `gate-waiver` | A finding you verified as false, on code that gate passed before. |
-| `waiver-classes` | A finding you verified as one of the named classes, as the grant line describes them. |
-
-Only where the merge word is delegated to you, and one head at a time:
-
-1. **Read the key** with the helper that
-   [standing rulings](planning.md#standing-rulings) names. Where it does not
-   stand, the operator decides, as without it.
-2. **Verify what it rests on**, at its source. A pass ratifies only when it
-   comes from the role to which the run's resolved profile gave that family as
-   its preferred reviewer: read both in the worker's ledger and in the review's
-   own record. A fallback's pass ratifies nothing, whatever its family.
-3. **Write one row** under `## Decisions`: the ruling id the helper printed,
-   which binds the key's value and its grant line; the finding, or the text
-   with the file that holds it; the head; and why it is covered. Tell the
-   operator in the next post.
-4. **Use it.** The row takes effect only in your `go` for that head, which
-   names it. Nothing else carries it: told to a worker before the `go`, its id
-   is a reference and no permission. Right before the `go`, run the helper
-   again: it still prints the row's ruling id, the row still covers what the
-   gate reports, and the row's head is the head of the `go`. Otherwise the row
-   is spent, and you start again at step 1. The read of the other boards before
-   a `go` covers these keys too: a later word of the operator recorded on any
-   board narrows or withdraws them here.
-
-A commit that records the sign-off in a tracked file makes a new head like any
-other. Read what changed since the head the pass read. Where the signed text is
-unchanged, add a row for the new head that names the first one; where it is
-not, the text needs a new pass. The tracked file cites the first row's decision
-id and is never rewritten for a later one: later rows live on the board alone.
-
-A confirmed finding on the change's own new lines is never waived. A signed
-approval envelope stays the operator's own act, and so does whatever else the
-operator keeps under `## Policy`.
 
 ## Outcome
 

@@ -292,44 +292,6 @@ test('#68: one helper decides whether a key stands, for the master and for a wor
   assert.match(part('sessions', 'Starter prompt'), /the worker reads each key and its grant itself with the helper that \[standing rulings\]\(planning\.md#standing-rulings\) names/);
 });
 
-const GATE_KEYS = ['gate-ratifies', 'gate-waiver', 'waiver-classes'];
-
-test('#68: a gate ruling is used only inside a go, on one head, and the master never writes the key', () => {
-  const rulings = part('acceptance', 'Gate rulings');
-  for (const key of GATE_KEYS) assert.ok(rulings.includes(`\`${key}\``), key);
-  all(rulings, [/You read these keys and never write them/, /Only where the merge word is delegated to you/,
-    /takes effect only in your `go` for that head/, /Nothing else carries it/]);
-  assert.match(part('acceptance', 'Verifying'), /A gate that did not pass is settled only by a \[gate ruling\]\(#gate-rulings\)/);
-  assert.match(part('worker', 'Finishing'), /a gate that has not passed bars the merge as an unresolved check reading does, unless the master's `go` for exactly that head names the \[gate ruling\]\(acceptance\.md#gate-rulings\) that settles it/);
-  all(part('worker', 'Authority'), [/A gate ruling reaches this session only inside a `go`/,
-    /A policy that lets this run merge never covers it: report ready and wait/]);
-});
-
-test('#68 finding, fallback roles: a fallback reviewer never ratifies', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /A pass ratifies only when it comes from the role to which the run's resolved profile gave that family as its preferred reviewer.*A fallback's pass ratifies nothing, whatever its family/);
-});
-
-test('#68 finding, withdrawal and head binding: a ruling is checked again when it is used', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /Right before the `go`, run the helper again: it still prints the row's ruling id, the row still covers what the gate reports, and the row's head is the head of the `go`\. Otherwise the row is spent.*The read of the other boards before a `go` covers these keys too: a later word of the operator recorded on any board narrows or withdraws them here/);
-});
-
-test('#68 finding, sign-off commit: it is a new head, read by the master before any use', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /A commit that records the sign-off in a tracked file makes a new head like any other.*Read what changed since the head the pass read.*add a row for the new head/);
-});
-
-test('#68 finding, endless loop: a tracked file cites the first id only', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /The tracked file cites the first row's decision id and is never rewritten for a later one: later rows live on the board alone/);
-});
-
-test('#68 finding, grant changes: a row binds the ruling id, which a new value or grant line changes', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /the ruling id the helper printed, which binds the key's value and its grant line/);
-});
-
-test('#68: what no gate ruling covers', () => {
-  all(part('acceptance', 'Gate rulings'), [/A confirmed finding on the change's own new lines is never waived/,
-    /A signed approval envelope stays the operator's own act/, /tell the operator in the next post/i]);
-});
-
 test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {
   const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
   assert.equal(readConfigSectionValue(template, 'forge', 'wip-label'), '', 'a new config adds no label');
