@@ -105,9 +105,9 @@ has opened.
 ## Keeping it current
 
 Write the file first, then speak. A chat copy is a view; after a resume or
-[compaction](continuous.md#after-a-compaction) reload the file and never rebuild
-the board from the conversation. Refresh `updated` on every write, and write the board in English: workers and
-the next master read it.
+[compaction](continuous.md#after-a-compaction) reload the file and never
+rebuild the board from the conversation. Refresh `updated` on every write, and
+write the board in English: workers and the next master read it.
 
 A status changes only on evidence: a worker's report, a verification result,
 an operator decision or a forge reading. Unknown stays unknown rather than
@@ -243,12 +243,12 @@ tell the operator to discard any copy posted earlier.
 
 ## Archiving the board
 
-A board that keeps every row grows with each session, and every reload after
-a compaction pays for it. A [continuous](continuous.md#writing-them) master has
+A board that keeps every row grows with each session, and every reload after a
+compaction pays for it. A [continuous](continuous.md#writing-them) master has
 no rows here: its files have their own limits. Archive any other board right
-after the operator cuts a release of the host project, or sooner once `board.md` passes about 100 KB, or about
-40 KB with economy on, as [economy mode](../../afk/references/economy.md#master)
-says:
+after the operator cuts a release of the host project, or sooner once
+`board.md` passes about 100 KB, or about 40 KB with economy on, as [economy
+mode](../../afk/references/economy.md#master) says:
 
 - **Move** to `archive/board-<YYYY-MM-DD>.md` in the epic directory, adding
   `-2`, `-3` for a second archive that day: every `done` row, every closed
