@@ -96,10 +96,6 @@ Where you cannot read your own window's name, say so once in the check-in.
   disagreeing with this window waits on the operator's choice, as above.
   Where the master or the owner gives it, this run does not merge on its own under any merge policy.
   Local completion stays local whoever gives the merge word.
-- **A gate ruling reaches this session only inside a `go`** that counts as
-  above and names it. Its decision id, sent earlier so that a tracked file can
-  cite it, permits nothing. A policy that lets this run merge never covers it:
-  report ready and wait for the `go`.
 - **Report to the master the prompt names**, or to the one the operator names
   later in this window. A session that says it has taken the epic over is your
   master only once the operator agrees here, asked as a
@@ -144,6 +140,7 @@ led by `[S<n> <subject>]`. Tell the master:
 - a follow-up worth tracking, saying whether it is small and on this
   session's own surface, so the master can triage it;
 - each item ready or done, with the evidence [finishing](#finishing) names;
+- that this window will clear itself, where [finishing](#finishing) says so;
 - a stop's checkpoint.
 
 Send no routine narration. With economy on, keep each report as
@@ -228,9 +225,7 @@ Run each project gate — those the prompt lists, any the master passes on later
 and any the project's instruction file requires — on the revision you will
 report, before an item is ready and before any merge this session performs. A
 failing gate is a finding for the waterfall; a gate that has not passed bars
-the merge as an unresolved check reading does, unless the master's `go` for
-exactly that head names the [gate ruling](acceptance.md#gate-rulings) that
-settles it.
+the merge as an unresolved check reading does.
 
 - **A policy that lets this run merge** → once the change is green with no
   blocker under the driver's
@@ -271,9 +266,10 @@ You can close this window now, or type /clear to reuse it.
 ```
 
 Where `pool-self-clear` is standing and no later word of the operator
-withdraws it, let this window clear itself: run this as the last command before
-that message, once the ledger is final and nothing of this session still runs in
-the background.
+withdraws it, let this window clear itself. Once the ledger is final and nothing
+of this session still runs in the background, tell the master in one line that
+this window will clear itself, and then run this as the last command before that
+message:
 
 ```text
 node "<plugin-root>/skills/afk-master/pool.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session made, or none>

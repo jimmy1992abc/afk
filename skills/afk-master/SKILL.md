@@ -159,8 +159,9 @@ Tool output scrolls the board out of view, so spend tool calls deliberately.
 
 ## Boundaries
 
-The plugin cannot open a session, or clear one; the operator does. The clear
-hook and the pool helper only report that a window was cleared, and grant
-nothing. Planning, tracking, relaying and verifying are level 3 doctrine this
+The plugin cannot open a session; the operator does. The operator also clears
+one, save a finished pool window that
+[clears itself](references/pool.md#a-window-that-clears-itself). The clear hook
+and the pool helper grant nothing. Planning, tracking, relaying and verifying are level 3 doctrine this
 session follows; how well a decision is briefed is level 1 judgment. Nothing
 here is a runtime, and no helper constrains a session that does not follow it.

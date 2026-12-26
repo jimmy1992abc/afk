@@ -166,17 +166,6 @@ saying who gave it, when, and the words:
 - `pool-self-compact: on` — a worker compacts its own conversation while it
   waits for something, with what to keep, and reads its ledger again before it
   goes on. Any message in the 20 seconds before it stops it.
-- `gate-ratifies: codex` — where a rule of your project asks for your sign-off
-  of a text, a clean pass of that reviewer on it counts as yours.
-- `gate-waiver: on` — the master may waive a finding of a project gate that it
-  verified as false, on code that gate passed before.
-- `waiver-classes: <names>` — the master may waive findings of the classes your
-  grant line describes.
-
-The last three work only while the merge word is with the master. Each use is
-one decision on the board for one exact revision, and the master tells you in
-its next post. Any other revision, or a change you make to the key, needs a new
-one. A finding on the change's own new lines is never waived.
 
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing` shows which keys
 stand and why another does not, for example a grant line without its UTC time.

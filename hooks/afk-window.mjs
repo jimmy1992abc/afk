@@ -13,8 +13,10 @@ const NO_PERSON = ['task-notification', 'scheduled-trigger']
 const OTHER_SESSION = ['peer', 'peer-send-message']
 const ARRIVED = 'a message arrived'
 
-let waiting // { command, args, request, answer, timer, noticed }
+let waiting // { command, args, request, answer, timer }
 let spokenIn // the turn that a message of a person went into
+let stirred // why the window is not as the last turn left it, also while no wait stands yet
+let noticed // a turn that no person started is on its way or runs
 let broken // the check cannot run in this session: said once, then left alone
 
 const isNotice = e => NO_PERSON.includes(e.origin.kind) || (e.origin.kind === 'unclassified' && e.isMeta === true)
@@ -26,6 +28,11 @@ function keep($, why) {
   held?.timer?.cancel()
   // A compaction is only a convenience of the wait it was asked for.
   if (held?.command !== 'compact') $.ui.log(`afk keeps this window as it is: ${why}.`)
+}
+
+function stir($, why) {
+  stirred = why
+  if (waiting) keep($, why)
 }
 
 // `input` is `{ take, answer }` for a new ask, `{ request, answer }` for the
@@ -46,8 +53,13 @@ function failed($, error) {
   $.ui.log(`afk could not check this window (${textOf(error)}). The window stays as it is.`)
 }
 
+// Said again after each turn that restarts the wait: that turn may have brought
+// news a person wants to answer.
 function wait($) {
-  waiting.noticed = false
+  waiting.timer?.cancel()
+  $.ui.log(waiting.command === 'clear'
+    ? `afk clears this window in ${WAIT_SECONDS} seconds. Send any message to keep it.`
+    : `afk compacts this conversation in ${WAIT_SECONDS} seconds. Send any message to stop it.`)
   waiting.timer = $.clock.after(WAIT_SECONDS * 1000, () => void act($))
 }
 
@@ -106,14 +118,13 @@ async function afterTurn($, e) {
   if (take) {
     waiting?.timer?.cancel()
     waiting = undefined
-    const { request, ...verdict } = await check($, { take, answer: e.answer })
+    const { request, keep: refused, args } = await check($, { take, answer: e.answer })
+    waiting = { command: request?.command, args, request, answer: e.answer }
     if (e.reason !== 'answer') return keep($, 'the turn did not end with an answer')
     if (spokenIn === e.turnId) return keep($, ARRIVED)
-    if (verdict.keep) return keep($, verdict.keep)
-    waiting = { ...verdict, request, answer: e.answer }
-    $.ui.log(waiting.command === 'clear'
-      ? `afk clears this window in ${WAIT_SECONDS} seconds. Send any message to keep it.`
-      : `afk compacts this conversation in ${WAIT_SECONDS} seconds. Send any message to stop it.`)
+    if (stirred || refused) return keep($, stirred || refused)
+    // The end of the turn on its way starts the wait.
+    if (noticed) return waiting.command === 'clear' ? undefined : keep($, ARRIVED)
   } else if (!waiting) {
     return
   } else if (e.reason === 'aborted') {
@@ -137,30 +148,28 @@ export const register = on => {
   on('prompt.submit', ($, e, next) => {
     const notice = isNotice(e)
     if (e.turnId !== undefined && !notice && !OTHER_SESSION.includes(e.origin.kind)) spokenIn = e.turnId
-    if (waiting && notice && waiting.command === 'clear') {
-      waiting.timer?.cancel()
-      waiting.timer = undefined
-      waiting.noticed = true
-    } else if (waiting) {
-      keep($, ARRIVED)
+    if (!notice) stir($, ARRIVED)
+    else {
+      noticed = true
+      if (waiting?.command === 'compact') keep($, ARRIVED)
+      waiting?.timer?.cancel()
+      if (waiting) waiting.timer = undefined
     }
     return next(e)
   })
 
   on('command.run', ($, e, next) => {
-    if (waiting) keep($, 'a command was typed')
+    stir($, 'a command was typed')
     return next(e)
   })
 
   on('turn.start', ($, e, next) => {
-    if (waiting && e.agentId === undefined) {
-      if (waiting.noticed) waiting.noticed = false
-      else keep($, 'a turn of unknown origin started')
-    }
+    if (e.agentId === undefined && !noticed) stir($, 'a turn of unknown origin started')
     return next(e)
   })
 
   on('turn.complete', async ($, e, next) => {
+    if (e.agentId === undefined) stirred = noticed = undefined
     const result = await next(e)
     if (e.agentId === undefined && !broken) {
       try {
@@ -174,7 +183,7 @@ export const register = on => {
 
   on('session.end', async ($, e, next) => {
     waiting?.timer?.cancel()
-    waiting = undefined
+    waiting = stirred = noticed = undefined
     broken = false
     await drop($)
     return next(e)

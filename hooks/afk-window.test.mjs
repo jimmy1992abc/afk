@@ -16,12 +16,12 @@ const PATH = '/data/window-77.json';
 const MODULE = new URL('./afk-window.mjs', import.meta.url);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', CLAUDE_PID: '77' }) } = {}) {
+async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', CLAUDE_PID: '77' }), left } = {}) {
   // A module of its own for each host: it keeps the wait in its variables.
   const { register } = await import(`${MODULE}?${standIn.count = (standIn.count ?? 0) + 1}`);
   const hooks = {};
   register((event, hook) => { hooks[event] = hook; });
-  const files = new Map();
+  const files = new Map(left && [[PATH, JSON.stringify(left)]]);
   const env = {};
   const timers = new Set();
   let now = 0;
@@ -85,8 +85,12 @@ describe('the window module', () => {
 });
 
 test('the module tells its helper where to ask, and drops what an earlier process left', async () => {
-  const host = await standIn();
+  const host = await standIn({ left: { command: 'clear', args: '' } });
   assert.deepEqual(host.env, { AFK_WINDOW_REQUEST: PATH });
+  assert.equal(host.asking(), false);
+  await host.turn();
+  await host.advance(60);
+  assert.deepEqual([host.ran, host.said], [[], []]);
 });
 
 test('a build without the call it needs starts as before, with nowhere to ask', async () => {

@@ -105,6 +105,8 @@ export const SCENARIOS = {
       is(host.ran, []);
       await host.advance(1);
       is(host.ran, [CLEAR]);
+      is(host.said, [CLEARS, CLEARS]);
+      host.said.length = 0;
       await host.end('clear');
     }
   },
@@ -157,6 +159,31 @@ export const SCENARIOS = {
     await host.advance(60);
     is(host.ran, []);
     is(host.said.at(-1), 'afk keeps this window as it is: pool-self-clear stands at off.');
+  },
+  'what arrives during the first check keeps it': async (host, is) => {
+    for (const [arrive, why] of [
+      [() => host.prompt(PERSON), 'a message arrived'],
+      [() => host.prompt({ origin: { kind: 'peer' } }), 'a message arrived'],
+      [() => host.command('model'), 'a command was typed'],
+    ]) {
+      host.said.length = 0;
+      host.world.onCheck = () => { host.world.onCheck = undefined; return arrive(); };
+      await closes(host);
+      await host.advance(60);
+      is(host.ran, []);
+      is(host.said, [`afk keeps this window as it is: ${why}.`]);
+    }
+  },
+  'a notice that arrives during the first check lets its turn run first': async (host, is) => {
+    host.world.onCheck = () => { host.world.onCheck = undefined; return host.prompt(NOTICE); };
+    await closes(host);
+    await host.advance(60);
+    is(host.ran, []);
+    is(host.said, []);
+    await host.turn();
+    is(host.said, [CLEARS]);
+    await host.advance(20);
+    is(host.ran, [CLEAR]);
   },
   'a message that arrives during the last check keeps it': async (host, is) => {
     await closes(host);

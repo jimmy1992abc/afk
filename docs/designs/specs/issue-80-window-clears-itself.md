@@ -12,7 +12,9 @@ the operator or carried its old conversation into the next item.
    again with the turn's answer, says that the window clears in 20 seconds,
    waits, has them run once more and runs `/clear`.
 3. The clear hook writes its marker as after any clear, so the master hears of
-   it as before.
+   it as before. The worker told the master beforehand, so the master neither
+   takes the marker for a lost session nor asks the operator for a `/clear` that
+   would hit the next session there.
 
 `self-compact` takes the same way with its own key and runs `/compact` with what
 to keep. A clear is for the end of an item, because the next one needs nothing
@@ -41,13 +43,14 @@ of it; a compaction is for a wait inside a long item.
 | --- | --- | --- |
 | A message of a person or another session | kept | dropped |
 | A typed command, an interrupted turn | kept | dropped |
-| A background notice or a scheduled prompt | waits again after that turn | dropped: what to keep is out of date |
+| A background notice or a scheduled prompt | says so and waits again after that turn | dropped: what to keep is out of date |
 | A turn whose origin the module did not see | kept | dropped |
 | A draft in the input box | kept where the host shows it (a terminal) | dropped there |
 | A check that no longer holds | kept | dropped |
 | A check or a call that fails | kept | dropped |
 
-The window says once why it is kept. A dropped compaction says nothing, unless a
+The same holds for what arrives while the first check runs, before the wait. The
+window says once why it is kept. A dropped compaction says nothing, unless a
 check or a call failed: the session goes on as it would have.
 
 A message a person sends while the closing turn still runs also keeps the
@@ -59,7 +62,7 @@ window. The master's leave to close, delivered into that turn, does not.
 | --- | --- | --- |
 | Off without the key and its grant | `standingKey` | `lib/window-request.test.mjs` |
 | Never without a master, or outside the pool | `poolBlocker` | same |
-| Never with an unwritten ledger or work nobody handed over | `clearBlockers` | same, on real repositories |
+| Never with an unwritten ledger or work nobody handed over: a Handoff block counts only as `rotation` or `yield`, and only when it is as new as the heartbeat | `clearBlockers`, `deliberateYield` | same, on real repositories |
 | Only after the exact closing message of that session | `decide` | same |
 | The table above | `hooks/afk-window.mjs` | `hooks/fixtures/window-scenarios.mjs`, on a stand-in host and in the engine's kit |
 | An older host is left as it is | the variable, and the module's `catch` | `hooks/afk-window.test.mjs`; tried on 2.1.120, 2.1.250 and 2.1.300 |
@@ -68,6 +71,12 @@ window. The master's leave to close, delivered into that turn, does not.
 
 - A worker's word that nothing runs in the background is level 3; a clear ends
   such a run.
+- Between the last check and the host's own start of `/clear` nothing can keep
+  the window. Tried once: a message whose turn had begun by then was answered,
+  and the clear ran after it.
+- One conversation for each process, as the pool's window key assumes.
+- A `--worktree` path that does not exist counts as removed, so a mistyped one
+  hides what stands in the real tree.
 - A withdrawal the operator gave for one board alone stands in prose, so the
   worker reads it, not the helper.
 - Not tried in a terminal.

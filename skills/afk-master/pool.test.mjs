@@ -139,15 +139,14 @@ test('a bad call exits 2 with usage on stderr', () => {
   }
 });
 
-test('standing prints a key as standing with its grant and id, or says why it does not stand', () => {
-  const grant = 'the operator, 2026-12-01 09:00 UTC: prompts bind in every pool';
+test('standing prints a key as standing with its grant, or says why it does not stand', () => {
+  const grant = 'the operator, 2026-12-01 09:00 UTC: prompts bind in every pool of Epic #12';
   const dir = project(`## standing\npool-prompt-binds: on\npool-prompt-binds-grant: ${grant}\nsession-limit: 5\nsesion-limit: 4\n`);
   try {
     const one = runIn(dir, ['standing', 'pool-prompt-binds']);
     assert.equal(one.status, 0);
-    assert.match(one.stdout, new RegExp(`^pool-prompt-binds: on — stands, id pool-prompt-binds@[0-9a-f]{8}\\n  grant: ${grant}\\n$`));
+    assert.equal(one.stdout, `pool-prompt-binds: on — stands\n  grant: ${grant}\n`);
     assert.equal(runIn(dir, ['standing', 'session-limit']).stdout, 'session-limit: 5 — does not stand: no session-limit-grant line\n');
-    assert.equal(runIn(dir, ['standing', 'gate-waiver']).stdout, 'gate-waiver — does not stand: unset\n');
     const all = runIn(dir, ['standing']).stdout;
     for (const key of Object.keys(STANDING_KEYS)) assert.match(all, new RegExp(`^${key}`, 'm'));
     assert.match(all, /^unknown line under ## standing: sesion-limit$/m);

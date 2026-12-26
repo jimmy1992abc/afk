@@ -292,44 +292,6 @@ test('#68: one helper decides whether a key stands, for the master and for a wor
   assert.match(part('sessions', 'Starter prompt'), /the worker reads each key and its grant itself with the helper that \[standing rulings\]\(planning\.md#standing-rulings\) names/);
 });
 
-const GATE_KEYS = ['gate-ratifies', 'gate-waiver', 'waiver-classes'];
-
-test('#68: a gate ruling is used only inside a go, on one head, and the master never writes the key', () => {
-  const rulings = part('acceptance', 'Gate rulings');
-  for (const key of GATE_KEYS) assert.ok(rulings.includes(`\`${key}\``), key);
-  all(rulings, [/You read these keys and never write them/, /Only where the merge word is delegated to you/,
-    /takes effect only in your `go` for that head/, /Nothing else carries it/]);
-  assert.match(part('acceptance', 'Verifying'), /A gate that did not pass is settled only by a \[gate ruling\]\(#gate-rulings\)/);
-  assert.match(part('worker', 'Finishing'), /a gate that has not passed bars the merge as an unresolved check reading does, unless the master's `go` for exactly that head names the \[gate ruling\]\(acceptance\.md#gate-rulings\) that settles it/);
-  all(part('worker', 'Authority'), [/A gate ruling reaches this session only inside a `go`/,
-    /A policy that lets this run merge never covers it: report ready and wait/]);
-});
-
-test('#68 finding, fallback roles: a fallback reviewer never ratifies', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /A pass ratifies only when it comes from the role to which the run's resolved profile gave that family as its preferred reviewer.*A fallback's pass ratifies nothing, whatever its family/);
-});
-
-test('#68 finding, withdrawal and head binding: a ruling is checked again when it is used', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /Right before the `go`, run the helper again: it still prints the row's ruling id, the row still covers what the gate reports, and the row's head is the head of the `go`\. Otherwise the row is spent.*The read of the other boards before a `go` covers these keys too: a later word of the operator recorded on any board narrows or withdraws them here/);
-});
-
-test('#68 finding, sign-off commit: it is a new head, read by the master before any use', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /A commit that records the sign-off in a tracked file makes a new head like any other.*Read what changed since the head the pass read.*add a row for the new head/);
-});
-
-test('#68 finding, endless loop: a tracked file cites the first id only', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /The tracked file cites the first row's decision id and is never rewritten for a later one: later rows live on the board alone/);
-});
-
-test('#68 finding, grant changes: a row binds the ruling id, which a new value or grant line changes', () => {
-  assert.match(part('acceptance', 'Gate rulings'), /the ruling id the helper printed, which binds the key's value and its grant line/);
-});
-
-test('#68: what no gate ruling covers', () => {
-  all(part('acceptance', 'Gate rulings'), [/A confirmed finding on the change's own new lines is never waived/,
-    /A signed approval envelope stays the operator's own act/, /tell the operator in the next post/i]);
-});
-
 test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {
   const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
   assert.equal(readConfigSectionValue(template, 'forge', 'wip-label'), '', 'a new config adds no label');
@@ -558,13 +520,17 @@ test('#77: a window nobody can clear runs a small item as a shell around one fre
     /only where the operator asks for it, or a standing approval for it stands under `## Policy`/,
     /only a \[small\]\(planning\.md#session-plan\) item that asks for no more than the prompt cache's lifetime/,
     /Repeat in the item's prompt every rule of this host the window's old conversation knew, each with its purpose/,
-    /Its window stays `awaiting clear`/, /\[Accept\]\(acceptance\.md\) its result like any other session's/]);
+    /The subagent reaches you only through the window\. Say so in the item's prompt: what the window brings it is your message, a `go` or a `rework` included/,
+    /The window is `busy S<n>` while the item runs, so that nobody clears it then, and `awaiting clear` again after it/,
+    /\[Accept\]\(acceptance\.md\) the item like any other session's/,
+    /leave out that it is this window's starter prompt/]);
   const template = shell.match(/```text\n([\s\S]*?)```/)[1];
   all(prose(template), [/^\[S<n> <subject>\] Act as a shell/, /one fresh subagent on <model>/,
     /Read <absolute path of prompts\/S<n>\.md> whole and do what it says/,
-    /at most four calls for the item, and two more for each question/,
+    /Give the same subagent every later message of mine for this item word for word, a `go` included/,
+    /at most four calls for the item, and two more for each later message/,
     /Read no file of the item, review nothing, add nothing and start no second subagent/]);
-  assert.equal(count(template, 'word for word'), 3, 'result, question and answer pass unchanged');
+  assert.equal(count(template, 'word for word'), 2, 'what goes out and what comes in pass unchanged');
   assert.match(part('pool', 'Placing work'), /or run the item there as \[a shell\]\(#a-shell-in-a-window-not-cleared\)/);
   assert.match(part('worker', 'Check in'), /A message to act as \[a shell\]\(pool\.md#a-shell-in-a-window-not-cleared\) starts no session here: check it against the same conditions/);
 });
@@ -602,7 +568,7 @@ test('#64: the clear hook drops a marker and the watcher wakes the master', () =
   all(prose(cleared), [/The plugin's clear hook writes a marker in `pool\/cleared\/` when a window in this repository is cleared, naming that window's key where the host shows one/,
     /It exits, waking you, when a marker appears, when the pool directory is gone, or after twelve hours/,
     /A pool window's key → that window is `free`/, /No key → send each `awaiting clear` window that holds a `ready to clear` row its prompt/,
-    /A `busy` window's key → a live session's context is gone while its run stays: tell the operator, and treat it as \[a lost session\]\(sessions\.md#a-lost-session\)/,
+    /A `busy` window's key → where you told its session that it may close, the window is `free` like the one above\. Otherwise a live session's context is gone while its run stays: tell the operator, and treat it as \[a lost session\]\(sessions\.md#a-lost-session\)/,
     /Delete each marker once the board records what it did, an unreadable one included, before arming the watcher again: a marker left in place wakes you again at once/,
     /The operator's word that a window is cleared counts as its marker/]);
   assert.match(prose(read('AGENTS.md')), /A second SessionStart hook, on `clear` only, drops a marker in each active epic that keeps a window pool/);
@@ -872,15 +838,18 @@ test('rule checks fail on an absent section or status', () => {
 test('#80: a finished pool window asks to clear itself, and a refusal leaves it as it is', () => {
   const finishing = part('worker', 'Finishing');
   all(finishing, [/Where `pool-self-clear` is standing and no later word of the operator withdraws it/,
-    /as the last command before that message, once the ledger is final and nothing of this session still runs in the background/,
+    /Once the ledger is final and nothing of this session still runs in the background, tell the master in one line that this window will clear itself, and then run this as the last command before that message/,
     /node "<plugin-root>\/skills\/afk-master\/pool\.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session made, or none>/,
     /When it prints `asked`, end the turn with the closing message/,
     /When it prints that the window stays as it is, repair what is yours to repair and run it once more, or set its reason in one line above the closing line and close as without it/,
     /A message in that time keeps the window: answer it, and never ask for the clear again/]);
   const cleared = part('pool', 'A window that clears itself');
-  all(cleared, [/`pool-self-clear`/, /its marker arrives without the operator/,
-    /Send that window nothing until its marker arrives or two minutes have passed since its closing message/,
+  all(cleared, [/`pool-self-clear`/, /On that line set the window `awaiting clear`/,
+    /Until the marker arrives, and for two minutes at most, send the window nothing, probe it not and post no `\/clear` for it/,
     /Without a marker by then, it waits for the operator's `\/clear` like any other window/]);
+  assert.match(part('worker', 'Reporting'), /that this window will clear itself, where \[finishing\]\(#finishing\) says so/);
+  assert.match(part('acceptance', 'Outcome'), /A window that \[clears itself\]\(pool\.md#a-window-that-clears-itself\) adds no such act while its marker is due/);
+  assert.match(part('skill', 'Boundaries'), /The operator also clears one, save a finished pool window that \[clears itself\]/);
   assert.match(part('planning', 'Standing rulings'), /\| `pool-self-clear` \| `on` or `off` \|/);
 });
 
