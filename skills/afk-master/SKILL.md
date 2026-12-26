@@ -34,7 +34,7 @@ workflow instructions, not an automatic loader.
 | A question or a decision from a worker | [Decisions](references/decisions.md). |
 | A worker reports an item ready or done | [Acceptance](references/acceptance.md). |
 | A window pool: setting it up, placing work, sending a prompt into a window, a cleared window, waking | [Pool](references/pool.md). |
-| `/afk-master continue`; a pool master's files, its compaction and its wrap-up; a `go` where the project has `.afk/master/guide.md` | [A continuous master](references/continuous.md). |
+| `/afk-master continue`; a pool master's files, its compaction, its own clear and its wrap-up; a `go` where the project has `.afk/master/guide.md` | [A continuous master](references/continuous.md). |
 | A new or oversized item, a defect in an accepted item, a next master started early | [Handover](references/handover.md). |
 | The operator wraps up, every row is finished, or this master is at its size and its last session closed | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
 

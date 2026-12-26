@@ -8,6 +8,7 @@ import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
 import { readConfigSectionValue } from '../lib/config.mjs';
 import { GUIDE_LIMIT, STATE_LIMIT, mergeWord } from '../lib/master-files.mjs';
 import { STANDING_KEYS as STANDING } from '../lib/standing.mjs';
+import { LEAST_TOKENS } from '../lib/window-request.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -585,7 +586,7 @@ test('#65: a board is archived at each release or past about 100 KB, and its lis
 test('#88: a pool master is continuous: no size cap, and its two files instead of a handover', () => {
   const text = read(ref('continuous'));
   all(prose(text), [/the size and compaction steps of \[intake\]\(planning\.md#intake\) do not apply/,
-    /It needs no handover: a compaction or a new window goes on from two files/,
+    /It needs no handover: a compaction, a clear or a new window goes on from two files/,
     /queued without a second confirmation/, /A `next` follow-up joins the queue only on the operator's word/]);
   assert.match(part('planning', 'Intake'), /Offer a pool where the host has cross-session messages/);
   assert.match(part('planning', 'Intake'), /A pool master is \[continuous\]\(continuous\.md\)/);
@@ -668,6 +669,24 @@ test('#88: continue starts a master from the files, never beside a live one', ()
     /every wakeup ended with this window and is set again at `\/afk-master continue`/]);
   assert.match(part('pool', 'Waking'), /Write each wakeup under `## Wakeups`.*before you set it.*none outlives this window/);
   assert.match(part('board', 'Taking over'), /An epic with a state file is taken over with \[`continue`\]\(continuous\.md#starting-with-continue\), not with these steps/);
+});
+
+test('#88: a master clears its own window only at a quiet point, and its first turn knows only the files', () => {
+  all(part('continuous', 'A clear of its own'), [/Where `master-self-clear` is \[standing\]\(planning\.md#standing-rulings\) and no later word of the operator withdraws it/,
+    /Answer each worker that waits for your word/,
+    /each question that is open to the operator, with its options in full/,
+    /each running background command, subagent and scheduled wakeup with its id under `Job` in `## Wakeups`/,
+    /`pending: none`, once it is true/,
+    /end the turn with the line it prints as your whole message/,
+    /never end a job, hurry a worker or put off a message to reach a quiet point/]);
+  assert.ok(section(read(ref('continuous')), 'A clear of its own').includes('node "<plugin-root>/skills/afk-master/pool.mjs" self-clear master'));
+  all(part('continuous', 'After a clear of its own'), [/Read the guide and the state file whole, and \[the skill\]\(\.\.\/SKILL\.md\) again/,
+    /Read the peer listing once and compare it with `## Pool` and `## Sessions`/,
+    /never start a second watcher beside the first/,
+    /each open question in one line with its options, as one already asked/]);
+  assert.match(part('continuous', 'The state file'), /`pending`, each `go` given and not yet reported landed and each message of a worker that waits for your word, with its session, else `none`/);
+  assert.match(part('planning', 'Standing rulings'), /\| `master-self-clear` \| `on` or `off` \|/);
+  assert.match(read('docs/master-session.md'), new RegExp(`from ${LEAST_TOKENS / 1000}k tokens on`), 'the floor in the text and in the code agree');
 });
 
 test('#88: a pool worker takes a new master without a choice only where three things it reads itself hold', () => {

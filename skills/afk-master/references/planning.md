@@ -189,6 +189,7 @@ Only the operator writes there.
 | `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval, and that [a worker there accepts the epic's new master without asking](worker.md#authority). |
 | `pool-self-clear` | `on` or `off` | That a finished pool window [clears itself](pool.md#a-window-that-clears-itself). |
 | `pool-self-compact` | `on` or `off` | That a worker [compacts its conversation](worker.md#compacting-while-you-wait) while it waits. |
+| `master-self-clear` | `on` or `off` | That a continuous master's window [clears itself](continuous.md#a-clear-of-its-own) at a quiet point and goes on from its two files. |
 | `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
 
 Read them with the helper, which applies the rules below:

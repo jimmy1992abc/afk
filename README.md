@@ -18,6 +18,10 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.9
+
+- **A master clears its own window at a quiet point, off until you set it:** with `master-self-clear: on` under `## standing`, a master with a window pool clears its conversation once it holds 150k tokens and nothing is open, and goes on by itself from its two files. Its wakeups, its watcher and its address stay. A compaction reads the whole old conversation once more; a clear does not. Any message in the 20 seconds before it keeps the window. See the [release notes](docs/releases/1.5.9.md).
+
 ## What's new in 1.5.8
 
 - **A pool master goes on from two files:** it keeps your standing rules in `.afk/master/guide.md` and the current state in `.afk/master/now.md`, and reads both after a compaction. In a new window, type `/afk-master continue`: no handover is written or pasted. A hook names the files after each compaction.
@@ -525,6 +529,7 @@ economy: on           # on (default) · off
 # session-limit:         # positive integer · off
 # pool-self-clear:       # on · off   — a finished pool window clears itself
 # pool-self-compact:     # on · off   — a waiting worker compacts its conversation
+# master-self-clear:     # on · off   — a master with a pool clears its own window at a quiet point
 
 ## invariants
 ```
@@ -747,7 +752,7 @@ remain OUTSTANDING pending qualified trials under Epic #106.
 skills/       Source skills shipped by the plugin.
 scripts/      Validation, manifest sync, receipt checking, and manual behavior evaluation.
 lib/          Shared runtime imported by bundled scripts and hooks.
-hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, Stop close-window check, window module).
+hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, a master's two files, Stop close-window and job checks, window module).
 templates/    Starter `.afk/` files for consuming repositories.
 docs/         Design and operating notes.
 ```

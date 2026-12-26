@@ -62,24 +62,29 @@ day) and is silenced by `AFK_UPDATE_CHECK=off`.
 
 A second SessionStart hook, on `clear` only, drops a marker in each active epic
 that keeps a window pool (`epics/<epic-id>/pool/cleared/`), so its master learns
-that a worker window was cleared. It prints nothing and does nothing in a
-repository without such a pool.
+that a worker window was cleared. A master's own window leaves none in its own
+epic. It prints nothing and does nothing in a repository without such a pool.
 
 A hook on `PreCompact` and on SessionStart after a compaction speaks only in the
 window that an active epic's state file names as its master's
 (`lib/master-files.mjs`): it asks the summary for what that file does not hold
-yet, and then names the two files to read.
+yet, and then names the two files to read. After a `/clear` there it names them
+too, where `master-self-clear` stands at `on`.
 
 A `Stop` hook checks a message that ends with a worker's or the master's
 closing line, whose id that repository's `.afk/` confirms, and asks once for the end again
 when it does not end with the close-window block, verbatim. The block lives in
 one constant (`lib/close-window.mjs`), printed by
 `skills/afk-master/pool.mjs close-block`. Every other message passes untouched.
+A second one acts only while a master's ask to clear its own window waits: it
+takes the ask back, with the reason, when the jobs the host lists and the state
+file's `## Wakeups` do not name each other.
 
 A hooks module (`hooks/afk-window.mjs`, named under `modules` in
-`hooks/hooks.json`) clears a finished pool window or compacts a waiting one,
-only after a worker asked with `pool.mjs self-clear` or `self-compact`, and only
-while `lib/window-request.mjs` finds nothing against it. A build without hooks
+`hooks/hooks.json`) clears a finished pool window or compacts a waiting one, and
+clears a master's window at a quiet point and starts its next turn, only after
+that session asked with `pool.mjs self-clear` or `self-compact`, and only while
+`lib/window-request.mjs` finds nothing against it. A build without hooks
 modules ignores it. A build refuses a module that names an event it does not
 know, so add none without trying the oldest supported build. `node --test` runs
 its scenarios on a stand-in host; the engine's own kit runs the same ones:

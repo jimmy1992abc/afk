@@ -26,7 +26,7 @@ async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', C
   const timers = new Set();
   let now = 0;
   let turns = 0;
-  const host = { ran: [], said: [], world: {}, env, files, asking: () => files.has(PATH), ask: (request) => files.set(PATH, JSON.stringify(request)) };
+  const host = { ran: [], said: [], submitted: [], world: {}, env, files, facts: () => JSON.parse(env.AFK_WINDOW_FACTS), asking: () => files.has(PATH), ask: (request) => files.set(PATH, JSON.stringify(request)) };
   const { world } = host;
   const $ = {
     plugin: { root: '/plugin' },
@@ -43,8 +43,12 @@ async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', C
     fs: {
       exists: async (path) => files.has(path),
     },
-    prompt: { read: async () => ({ text: world.draft ?? '', cursor: 0 }) },
-    clock: { after: (ms, fn) => { const timer = { at: now + ms, fn }; timers.add(timer); return { cancel: () => timers.delete(timer) }; } },
+    prompt: {
+      read: async () => ({ text: world.draft ?? '', cursor: 0 }),
+      submit: async ({ text }) => { if (world.refuseSubmit) throw new Error(world.refuseSubmit); host.submitted.push(text); return { text }; },
+    },
+    session: { usage: async () => ({ context: { tokens: world.tokens, window: 1_000_000 } }) },
+    clock: { now: async () => now, after: (ms, fn) => { const timer = { at: now + ms, fn }; timers.add(timer); return { cancel: () => timers.delete(timer) }; } },
     ui: { log: (text) => { host.said.push(text); } },
     command: { run: async (call) => { if (world.refuse) throw new Error(world.refuse); host.ran.push(call); return {}; } },
   };

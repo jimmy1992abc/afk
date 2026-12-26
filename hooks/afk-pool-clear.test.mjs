@@ -206,3 +206,23 @@ test('the plugin registers the hook for the clear source only', () => {
 });
 
 test.after(() => cleanup(OUTSIDE));
+
+test('a master\'s own window leaves no marker in its own pool, and every other pool still gets one', () => {
+  const root = initRepo();
+  try {
+    const [own, other] = [epic(root, 'e1'), epic(root, 'e2')];
+    const now = join(root, '.afk', 'master', 'now.md');
+    mkdirSync(join(root, '.afk', 'master'));
+    writeFileSync(now, 'epic-id: e1\nwindow: pid:4242\n');
+    assert.equal(runHook({ source: 'clear', cwd: root }).stderr, '');
+    assert.deepEqual([listClearMarkers(own).length, listClearMarkers(other).length], [0, 1]);
+    runHook({ source: 'clear', cwd: root }, { CLAUDE_PID: '4243' });
+    assert.deepEqual([listClearMarkers(own).length, listClearMarkers(other).length], [1, 2]);
+    rmSync(now);
+    mkdirSync(now);
+    runHook({ source: 'clear', cwd: root });
+    assert.equal(listClearMarkers(own).length, 2, 'an unreadable state file costs no marker');
+  } finally {
+    cleanup(root);
+  }
+});

@@ -198,6 +198,13 @@ saying who gave it, when, and the words:
 - `pool-self-compact: on` — a worker compacts its own conversation while it
   waits for something, with what to keep, and reads its ledger again before it
   goes on. Any message in the 20 seconds before it stops it.
+- `master-self-clear: on` — a master with a window pool clears its own window at
+  a quiet point and goes on by itself from its [two files](#two-files-instead-of-a-handover).
+  It does so only from 150k tokens on, when no `go` is open, no worker waits for
+  its word and you have not written there for 30 minutes. It says so and waits
+  20 seconds; any message keeps the window. Its earlier posts are then in the
+  host's session history, not in the window: its first post after the clear
+  names each open question again with its options.
 
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing` shows which keys
 stand and why another does not, for example a grant line without its time in the
@@ -259,6 +266,12 @@ Established by running it:
   `/model` in that window does.
 - `CLAUDE_PID`, visible to a session's tool commands, names that window's
   `claude` process, which outlives `/clear`.
+- Background commands, monitors, subagents and scheduled wakeups outlive
+  `/clear` in the same process and start turns in the new conversation, with
+  their own text alone. A prompt the window module submits right after the clear
+  starts a turn there; the `initialUserMessage` of a `SessionStart` hook does
+  not. `Stop` hooks are told which of these jobs run. Tried on 2.1.358 and, for
+  commands, wakeups and the submitted prompt, on 2.1.327.
 - After `/clear`, `SessionStart` hooks run with the source `clear`, and
   `CLAUDE_PID` reaches them; without it, a marker names no window and the master
   falls back to probing.
@@ -294,8 +307,8 @@ current behaviour.
 
 ## What it cannot do
 
-The plugin cannot open, name or close a session, it clears only a finished pool
-window whose operator set `pool-self-clear`, and it does not carry
+The plugin cannot open, name or close a session. It clears only a finished pool
+window or a master's own window, each where you set its key. It does not carry
 messages between sessions: the host does. The master and its workers work in
 one repository on one machine, so the master can verify each delivered
 revision itself. Nothing here enforces the workflow; the sessions follow it
