@@ -31,7 +31,7 @@ const CASES = {
     gate: join(repoRoot, 'skills/afk-mimo-review/mimo-gate.mjs'),
     keyEnv: 'MIMO_REVIEW_API_KEY',
     baseEnv: 'MIMO_REVIEW_BASE_URL',
-    model: 'mimo-v2.5-pro',
+    model: 'mimo-v2.6-pro',
     marker: 'MIMO',
     defaultMaxTokens: 8192,
   },

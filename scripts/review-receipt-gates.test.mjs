@@ -15,8 +15,8 @@ mkdirSync(join(cwd, '.afk', 'runs', 'receipt-run'), { recursive: true });
 writeFileSync(join(cwd, '.git', 'info', 'exclude'), '.afk/\n');
 writeFileSync(join(cwd, '.afk', 'design.md'), '# Fixture design\nRequired behavior is explicit.\n');
 const gate = (family) => fileURLToPath(new URL(`../skills/afk-${family}-review/${family}-gate.mjs`, import.meta.url));
-const models = { claude: 'claude-opus-5-6', codex: 'gpt-6.3-astra', kimi: null,
-  glm: 'glm-5.3', deepseek: 'deepseek-flash', mimo: 'mimo-v2.5-pro', gemini: 'gemini-4-argon-high' };
+const models = { claude: 'claude-opus-5-6', codex: 'gpt-6.2-sol', kimi: null,
+  glm: 'glm-5.3', deepseek: 'deepseek-flash', mimo: 'mimo-v2.6-pro', gemini: 'gemini-4-argon-high' };
 let sequence = 0;
 function attempt(family, overrides = {}) {
   const attemptId = `gate-${++sequence}`;

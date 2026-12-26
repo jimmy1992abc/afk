@@ -18,6 +18,11 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.4
+
+- **The Codex gate's default changed:** it reviews on `gpt-6.2-sol` instead of `gpt-6.3-astra`, at a quarter of the price per token. To keep Astra, set `CODEX_REVIEW_MODEL=gpt-6.3-astra` in the environment, or pass `--model astra` for one review. A model you already pin stays as it is.
+- **MiMo on V2.6 Pro:** the MiMo reviewer and relay default to `mimo-v2.6-pro`. See the [release notes](docs/releases/1.5.4.md).
+
 ## What's new in 1.5.3
 
 - **Remotes read as git reads them:** a remote whose path the URL parser would rewrite, and a `<transport>::<address>` remote, name no repository, so no Issue is read or labelled in another one. Set `github-repository` under `## forge` where that applies to you.
@@ -84,7 +89,7 @@ names no master is unchanged.
 
 ## What's new in 1.2.0
 
-- **Review defaults:** Codex uses `gpt-6.3-astra` and Claude uses `claude-opus-5-6`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
+- **Review defaults:** Codex uses `gpt-6.1-sol` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
 - **Safer review boundaries:** quoted credential redaction, redirect refusal, trusted Windows executable lookup, repository-wide untracked inputs, and exact Claude minor-version verification.
 - **Reliable continuation:** deliberate yield markers support session takeover; direction results retain dispatch observations and can be finalized after a runtime upgrade without another request.
 - **Current review decisions:** contributor authorization evaluates each reviewer's latest decisive state across all pages. Owner review still controls merge.
@@ -169,7 +174,7 @@ in the pipeline is plain git.
 | `afk-kimi-review` | Runs Kimi as the final role when selected. |
 | `afk-glm-review` | Runs a GLM fallback role with bounded diff context. |
 | `afk-deepseek-review` | Runs an optional DeepSeek Flash (default) or V4 Pro snapshot-backed role. |
-| `afk-mimo-review` | Runs an optional MiMo V2.5 Pro Token Plan snapshot-backed role. |
+| `afk-mimo-review` | Runs an optional MiMo V2.6 Pro Token Plan snapshot-backed role. |
 | `afk-gemini-review` | Runs an optional Gemini 4 Argon role through the signed-in Antigravity CLI (`agy`). |
 | `afk-agent-relay` | Offloads large reads or scoping work to an external model. |
 
@@ -220,12 +225,12 @@ agent, but its read-only behaviour is likewise not enforced by construction.
 
 | Role | Default model | Runs via | Credential | Timeout |
 |------|---------------|----------|------------|---------|
-| `codex` | `gpt-6.3-astra` | Codex CLI | the CLI's own auth | 15 min |
+| `codex` | `gpt-6.2-sol` | Codex CLI | the CLI's own auth | 15 min |
 | `claude` | `claude-opus-5-6` | Claude Code CLI (`Read,Grep,Glob` only) | the CLI's own auth | 15 min |
 | `kimi` | CLI-selected | Kimi Code CLI or Kimi CLI | the CLI's own auth | 45 min |
 | `glm` | `glm-5.3` | Z.ai REST API (OpenAI protocol by default) | `ZAI_API_KEY` or `GLM_API_KEY` | 15 min |
 | `deepseek` | `deepseek-flash` (or `deepseek-v4-pro`) | DeepSeek REST API | `DEEPSEEK_REVIEW_API_KEY`, else `DEV_DEEPSEEK_API_KEY` | 15 min |
-| `mimo` | `mimo-v2.5-pro` | Xiaomi MiMo REST API | `MIMO_REVIEW_API_KEY`, else `DEV_MIMO_API_KEY` | 15 min |
+| `mimo` | `mimo-v2.6-pro` | Xiaomi MiMo REST API | `MIMO_REVIEW_API_KEY`, else `DEV_MIMO_API_KEY` | 15 min |
 | `gemini` | `gemini-4-argon-high` | Antigravity CLI (`agy`), plan mode + sandbox | the CLI's own sign-in | 15 min |
 
 A REST reviewer model must be a pinned ID that contains a version digit,
@@ -243,10 +248,13 @@ headless argument group from `--help` and constrains legacy Windows console
 encoding only when the probe says it is needed, so the same gate works across
 the current npm and Python CLI families.
 
-The Codex reviewer defaults to `gpt-6.3-astra` at `high` effort independently of
+The Codex reviewer defaults to `gpt-6.2-sol` at `high` effort independently of
 the interactive session model. The Claude reviewer defaults to `claude-opus-5-6`
-at `high` effort. The `astra` and `opus` aliases select these respective model IDs.
-`CODEX_REVIEW_MODEL=gpt-6.2-sol` selects Sol for an explicitly assigned review; `--print-args` shows the resolved choice before a paid call.
+at `high` effort. The `sol` and `opus` aliases select these respective model IDs.
+`CODEX_REVIEW_MODEL=gpt-6.3-astra` or `--model astra` selects Astra, for a pass
+whose clean result stands as your signature or as a standing choice; a model you
+pin always wins over the default. `--print-args` shows the resolved choice before
+a paid call.
 
 Kimi gets longer because it drives git itself rather than receiving a
 pre-injected diff. CLI availability and authentication probes are capped at 30
