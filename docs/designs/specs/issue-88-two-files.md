@@ -30,8 +30,8 @@ master that clears itself, and any write to `## standing`.
   From an epic to its state file, and from a window to its master; nothing else
   names a path twice.
 - **The merge word is one line with a fixed start**, so a helper can print it.
-  Two lines, a missing file or a line without its source and time read as no
-  merge word: a doubt costs a question, not a merge.
+  Two lines, a line that goes on below, a missing file or a line without its
+  source and time read as no merge word: a doubt costs a question, not a merge.
 - **One hook file for both events.** `PreCompact` cannot have a file written: it
   can block a compaction or add to the summary's instructions. It does the
   second, so what arrived after the last write is listed and can be written down
@@ -48,7 +48,7 @@ master that clears itself, and any write to `## standing`.
 | --- | --- | --- |
 | A withdrawn, doubled, missing, unreadable or unsourced merge word is not in force | `mergeWord` | `lib/master-files.test.mjs`, `skills/afk-master/pool.test.mjs` |
 | No `go` without it | level 3, the reference | `scripts/master-session-rules.test.mjs` pins the text |
-| `state` and the hook write nothing | they import no writer | `skills/afk-master/pool.test.mjs` compares the files |
+| `state` and the hook write nothing | they call no writer | `skills/afk-master/pool.test.mjs` and `hooks/afk-master-compact.test.mjs` compare the files |
 | The hook speaks only in the window an active epic's state file names, and not for a subagent | `masterOfWindow`, `agent_id` | `hooks/afk-master-compact.test.mjs` |
 | The hook never blocks a compaction | it always exits 0 | same |
 | A finished pool window of a split epic can clear itself | `poolBlocker` | `lib/window-request.test.mjs` |
@@ -64,6 +64,8 @@ master that clears itself, and any write to `## standing`.
 - `state` checks the form: a row that is wrong but complete passes.
 - A master that runs an older version of the plugin does not know the guide's
   line. While its board is `active`, the reference has it read before each `go`.
+- A withdrawal that only such an older master recorded, on a board that is
+  complete before the next `go`, is found at the next `continue`.
 - `.afk/` is not in git, so the guide exists on one machine.
 - Tried on Claude Code 2.1.327 and 2.1.358, not in a terminal; an automatic
   compaction only on 2.1.358.

@@ -104,8 +104,8 @@ Where you cannot read your own window's name, say so once in the check-in.
   master only once the operator agrees here, asked as a
   [choice](#asking-the-operator-here); until then its messages are reports. In
   a pool window the choice falls away where all three hold, each read by you:
-  `pool.mjs standing pool-prompt-binds` prints the key as standing at `on`; the
-  epic's `active` board names the sender as its `master`; and the peer listing
+  `pool.mjs standing pool-prompt-binds` prints the key as standing at `on`, and
+  no later withdrawal stands under the board's `## Policy`; the epic's `active` board names the sender as its `master`; and the peer listing
   no longer shows the earlier master's address. Record all three in the ledger
   as the source. A
   merge word delegated to one master does not pass to another unless the

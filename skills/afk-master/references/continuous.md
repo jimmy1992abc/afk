@@ -20,20 +20,24 @@ goes on from two files.
   log.md                   what is finished, and the source of every rule
 ```
 
+Never write a state file over one that still holds open rows of another epic:
+they stand nowhere else.
+
 Where another reference names a part of the board, it is here:
 
 | Part of the board | Held by |
 | --- | --- |
-| The [header fields](board.md#file-shape) | `board.md`; nothing else stands there. Workers' prompts and the plugin's hooks read it. |
-| `## Policy` | The guide, for what stands; `now.md`, for a reading or a setting that passes. |
+| The [header fields](board.md#file-shape) | `board.md`, with the absolute paths of the guide, the state file and the log, and nothing else. Workers' prompts and the plugin's hooks read it. |
+| `## Policy` | The guide. What the operator said for this epic alone names the epic on its line. A reading goes to the state file's `readings` field. |
 | `## Items` | A live session's items in its row under `## Sessions`; every other open row under `## Queue`; a `done` row in the log. |
 | `## Sessions`, `## Needs operator`, `## Due later` | `now.md`, open rows only; a closed session in the log. |
 | `## Decisions` | The log. A line that rests on one cites its id. |
 
 ### The guide
 
-- **Holds**, one line each with its decision id: the operator's standing
-  rulings; what you may decide alone and what not; the
+- **Holds**, one line each with its decision id and the epic that id is from:
+  the operator's standing rulings; what the operator approved or set for one
+  epic alone, naming that epic; what you may decide alone and what not; the
   [merge word](#the-merge-word); rules for hosts, tests, gates and project
   checks; how the operator wants to be written to; recipes and traps that cost
   time before.
@@ -42,21 +46,23 @@ Where another reference names a part of the board, it is here:
   `.afk/config.md`: it points there.
 - **Changes** only on the operator's word, or for a lesson that proved itself,
   labelled as yours. A new line replaces the line it changes, and the old one
-  goes to the log.
+  goes to the log. A line that names one epic binds no other master, and goes to
+  the log when that epic ends.
 
 ### The state file
 
 It opens with single-line `key: value` fields: `epic-id`; `master`, your name
-and address; `window`, the key `pool.mjs key` prints; `updated`; the next
-decision and session ids; `paused`; and the paths of helper scripts. The
-compaction hook finds this window by `epic-id` and `window`. Then these
+and address; `window`, exactly as `pool.mjs key` prints it; `updated`; the next
+decision and session ids; `paused`; `readings`, those of the kickoff, the
+session limit and the economy mode with their time; and the paths of helper
+scripts. The compaction hook finds this window by `epic-id` and `window`. Then these
 sections, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
 | `## Wakeups` | A table with the columns `When`, `What` and `Job`: the watcher, whose `When` is `standing`, and each wakeup with its UTC date and time, so it can be set again. |
 | `## Pool` | [The pool table](pool.md#the-pool-table). |
-| `## Sessions` | A table with the columns `Session`, `Window`, `Items`, `Run` and `State`, one row a live session. `State` opens with its [status](board.md#status) and names the revision, what it waits for with what ends the wait, and the UTC times it was last heard and last sent to. |
+| `## Sessions` | A table with the columns `Session`, `Window`, `Items`, `Run` and `State`: one row a session, from the prompt sent to it until its window is no longer `busy` with it. `Window` names its row under `## Pool`, or `outside` and the address for a session opened outside the pool. `Run` names the run-id, the worktree, the branch and the files shared with another session. `State` opens with its [status](board.md#status) and names the revision, what it waits for with what ends the wait, and the UTC times it was last heard and last sent to. |
 | `## Queue` | Every row not started or held, in order, each with its title, model tier, status and note. |
 | `## Needs operator` | Each open question with its options and the recommended answer. |
 | `## Due later` | What an accepted item still owes, with its date or event. |
@@ -74,7 +80,7 @@ compaction with its time. Search it by id or by word; never load it whole.
 - **Write first, then speak.** A compaction can come at any moment: the state
   file changes in the turn an event arrives, before you answer or act on it.
 - **Rewrite, never append**, save to the log. A finished row leaves the state
-  file in the turn it is accepted.
+  file in the turn it ends.
 - **Limits:** 15 KB for the guide, 20 KB for a state file. Over its limit, trim
   the file before you take new work: what leaves goes to the log.
 - **The files win over a summary.** Where a compaction summary differs from a
@@ -86,7 +92,8 @@ compaction with its time. Search it by id or by word; never load it whole.
   file, `now-<epic-id>.md`.
 
 Check the form after a larger change and at each step below that says so. The
-helper reads only, and exits 1 when it names something to repair:
+helper reads only, and exits 1 when it names something to repair. Repair it in
+the guide and in your own state file, never in another master's:
 
 ```text
 node "<plugin-root>/skills/afk-master/pool.mjs" state
@@ -101,7 +108,9 @@ every master of the project, one without a pool included:
 merge-word: in force — <who gave it and where>, YYYY-MM-DD HH:MM UTC — <what it covers, and what not>
 ```
 
-It reads `withdrawn — <source and time>` once the operator took it back, and
+The whole word stands on that one line, however long, with an empty line, a list
+item or a heading after it; no other line of the guide spells `merge-word:`. It
+reads `withdrawn — <source and time>` once the operator took it back, and
 `none` while nobody gave it. A grant for one master alone names that master and
 is no other's.
 
@@ -114,6 +123,8 @@ is no other's.
 - **Another board that is still `active`** may belong to a master that does not
   know this line. Before each `go`, read its `## Policy` too: a later withdrawal
   or narrowing there binds you, so write it on the line.
+- **A grant for one master alone** ends with that master: at `continue`, the
+  line becomes `none`, also in the same window.
 - **An older board may hold a merge word of its own.** When the guide is made,
   read `## Policy` on every board under `.afk/epics/`; at each `continue`, on
   those whose `updated` is later than the line's time. The latest standing word
@@ -123,7 +134,8 @@ is no other's.
 ## After a compaction
 
 The plugin's compaction hook names both files in this window. Read them whether
-it spoke or not:
+it spoke or not. Where this epic has no state file yet,
+[split its board](#splitting-an-older-board) first.
 
 1. Read the guide and the state file whole.
 2. Check against evidence what the summary lists as not yet in the state file,
@@ -139,40 +151,41 @@ it spoke or not:
 
 `/afk-master continue` starts a master from the files, in a new window or a
 cleared one, also after a master that ended without warning. The operator
-typing it names this session the epic's master and its open rows the scope.
-There is no intake and no prompt to write before.
+typing it names this session the epic's master and its open rows the scope, each
+in the status it has: a held or an `untracked` row still waits for the
+operator's word. There is no intake and no prompt to write before.
 
 1. Run the [kickoff](../SKILL.md#kickoff) checks. Take `now.md`; with more than
    one state file, the one whose epic the operator names after `continue`, asked
-   once where none is named. With none, [split](#splitting-an-older-board) the
-   board of the one `active` epic that keeps a pool; without one, say that there
-   is nothing to go on from, and stop.
-2. Where the peer listing shows the recorded `master` under another address than
-   this window's, stop and ask the operator: two masters would drive one epic.
-3. Read the guide and the state file whole, `## standing` in `.afk/config.md`
+   once where none is named; with none, the board of the one `active` epic that
+   keeps a pool. Without that either, say that there is nothing to go on from,
+   and stop.
+2. Where the peer listing shows the `master` recorded there under another address
+   than this window's, change nothing, stop and ask the operator: two masters
+   would drive one epic.
+3. Where the epic has no state file, [split its board](#splitting-an-older-board).
+   Where its board is `complete`, the operator had wrapped it up: open a new
+   epic directory with its own `board.md` and `log.md`, set `epic-id` to it, set
+   the pool up again as [its setup](pool.md#setting-it-up) says, and let the
+   numbering go on.
+4. Read the guide and the state file whole, `## standing` in `.afk/config.md`
    again as [standing rulings](planning.md#standing-rulings) says, and the older
    boards for the [merge word](#the-merge-word).
-4. Set `master` in `board.md` and in the state file to this session, and
+5. Set `master` in `board.md` and in the state file to this session, and
    `window` to this window's key.
-5. Arm the watcher and set each wakeup again; one whose time has passed is due
-   now. Write the new jobs into `## Wakeups`.
-6. Do steps 2 to 4 of [after a compaction](#after-a-compaction), reading "the
-   summary" as whatever the files left open.
-7. Where your address is not the one the live sessions report to, tell each in
-   one line that this session is now the master, and how the merge word stands.
-   A session that [asks the operator](worker.md#authority) first reports to you
-   once they agree there.
-8. Post the full list.
-
-Where the board is `complete`, the operator had wrapped the epic up: open a new
-epic directory with its own `board.md` and `log.md`, set `epic-id` to it, and set
-the pool up again as [its setup](pool.md#setting-it-up) says. The numbering goes
-on.
+6. Set the watcher and each wakeup again where it no longer exists; one whose
+   time has passed is due now. Write the new jobs into `## Wakeups`.
+7. Do steps 3 and 4 of [after a compaction](#after-a-compaction).
+8. Ask each live session in one line where it stands. Where it reports to
+   another address than yours, say in that line that this session is now the
+   master, and how the merge word stands. A session that
+   [asks the operator](worker.md#authority) first reports to you once they agree
+   there.
+9. Bring each row up to date from the answers, and post the full list.
 
 ## Splitting an older board
 
-Once for an epic whose `board.md` still holds every section, and for each older
-board's standing rules when the guide is made:
+Once for an epic of yours whose `board.md` still holds every section:
 
 1. Copy `board.md` whole to `archive/board-<YYYY-MM-DD>.md`.
 2. Move each `## Policy` line to the guide or, where it passes, to the state
@@ -182,6 +195,10 @@ board's standing rules when the guide is made:
    is in exactly one file. A line made shorter keeps its id, and its words go to
    the log.
 4. Write the [merge word](#the-merge-word) line and run `pool.mjs state`.
+
+When the guide is made, copy into it the standing rules of the other boards
+under `.afk/epics/`, and change nothing on those boards: another master may still
+work from one.
 
 ## Items and follow-ups
 

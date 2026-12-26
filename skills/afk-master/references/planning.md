@@ -18,7 +18,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
    child.
 3. **Check the other boards.** An item that another `active` board under
    `.afk/epics/` holds, in a status other than `done` or `handover`, → stop and
-   ask the operator: two masters would issue two plans for one item.
+   ask the operator: two masters would issue two plans for one item. A board
+   that holds only its header fields has its rows in a
+   [state file](continuous.md#the-state-file).
 4. **Reconcile the open list.** When a handover prompt started this master,
    read the tracker's open list once — numbers, titles and labels only — and
    reconcile it with the prompt's held rows: drop a row whose item closed

@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,8 +62,12 @@ test('a missing guide is said, not hidden', () => {
 });
 
 test('before a compaction the summary is asked for what the state file does not hold yet', () => {
-  const { root, now } = setup();
+  const { root, master, now } = setup();
+  const files = () => readdirSync(master).map((name) => [name, readFileSync(join(master, name), 'utf8')]);
+  const held = files();
   const r = run(before(root));
+  run(after(root));
+  assert.deepEqual(files(), held, 'the hook writes nothing');
   assert.equal(r.stderr, '');
   assert.match(r.stdout, /a section headed "Not yet in the state file"/);
   assert.ok(r.stdout.includes(now));

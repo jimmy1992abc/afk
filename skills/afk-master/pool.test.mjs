@@ -261,7 +261,7 @@ test('self-clear and self-compact exit 2 on a bad call', () => {
   }
 });
 
-function masterDir({ guide = 'merge-word: in force — the operator, 2026-12-06 09:00 UTC: every master\n', now = 'epic-id: e1\nwindow: pid:7\n\n## Wakeups\n\n- None\n\n## Pool\n\n- None\n\n## Sessions\n\n- None\n' } = {}) {
+function masterDir({ guide = 'merge-word: in force — the operator, 2026-12-01 09:00 UTC: every master\n', now = 'epic-id: e1\nwindow: pid:7\n\n## Wakeups\n\n- None\n\n## Pool\n\n- None\n\n## Sessions\n\n- None\n' } = {}) {
   const dir = project('');
   mkdirSync(join(dir, '.afk', 'master'), { recursive: true });
   for (const [name, text] of [['guide.md', guide], ['now.md', now]]) if (text) writeFileSync(join(dir, '.afk', 'master', name), text);
@@ -275,7 +275,7 @@ test('state prints each file\'s size and the merge word, and writes nothing', ()
     const files = before();
     const r = state();
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(r.stdout, 'guide.md: 0.1 of 15 KB\nmerge word: in force — the operator, 2026-12-06 09:00 UTC: every master\nnow.md (e1): 0.1 of 20 KB\n');
+    assert.equal(r.stdout, 'guide.md: 0.1 of 15 KB\nmerge word: in force — the operator, 2026-12-01 09:00 UTC: every master\nnow.md (e1): 0.1 of 20 KB\n');
     assert.deepEqual(before(), files);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -303,7 +303,7 @@ test('a master without a state file of its own still reads the merge word', () =
   const { dir, state } = masterDir({ now: '' });
   try {
     const r = state();
-    assert.deepEqual([r.status, r.stdout.split('\n')[1]], [0, 'merge word: in force — the operator, 2026-12-06 09:00 UTC: every master']);
+    assert.deepEqual([r.status, r.stdout.split('\n')[1]], [0, 'merge word: in force — the operator, 2026-12-01 09:00 UTC: every master']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -84,7 +84,7 @@ function state() {
     lines.push(`merge word: ${word.inForce ? word.value : `give no go: ${word.reason}`}`);
     for (const file of files) {
       lines.push(`${file.name} (${file.epicId || 'no epic'}): ${inKb(file.bytes)} of ${STATE_LIMIT / 1024} KB`);
-      findings.push(...stateFindings(file).map((finding) => `- ${file.name}: ${finding}`));
+      findings.push(...stateFindings(file, files).map((finding) => `- ${file.name}: ${finding}`));
     }
   } catch (error) {
     fail(error.message);
