@@ -67,6 +67,10 @@ window. The master's leave to close, delivered into that turn, does not.
 | The table above | `hooks/afk-window.mjs` | `hooks/fixtures/window-scenarios.mjs`, on a stand-in host and in the engine's kit |
 | An older host is left as it is | the variable, and the module's `catch` | `hooks/afk-window.test.mjs`; tried on 2.1.120, 2.1.250 and 2.1.300 |
 
+`deliberateYield` lives in `lib/resume/detect.mjs`, one of the files whose
+digests `lib/direction/qualification.json` binds. The record names the new
+digest and stays `pending`, so it approves no more than before.
+
 ## Limits
 
 - A worker's word that nothing runs in the background is level 3; a clear ends
