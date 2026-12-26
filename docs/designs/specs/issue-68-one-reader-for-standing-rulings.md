@@ -27,7 +27,7 @@ Issue stays open for the gate keys.
 
 ## Direction audits
 
-The reader's two new fields live in `lib/config.mjs`, one of the files whose
+The section reader it uses lives in `lib/config.mjs`, one of the files whose
 digests `lib/direction/qualification.json` binds. The record names the new
 digest and stays `pending`, so it approves no more than before.
 
