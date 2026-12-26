@@ -20,7 +20,7 @@ into the plugin.
 
 ## What's new in 1.5.7
 
-- **A finished pool window clears itself, off until you set it:** with `pool-self-clear: on` under `## standing`, a worker window says after its closing message that it clears in 20 seconds, and does, so the master starts the next item there without you. Any message you send in that time keeps it. It never touches a window without a master, with an unwritten ledger or with uncommitted work nobody handed over.
+- **A finished pool window clears itself, off until you set it:** with `pool-self-clear: on` under `## standing`, a worker window says after its closing message that it clears in 20 seconds, and does, so the master starts the next item there without you. Any message you send in that time keeps it. It never touches a window without a master, with an unwritten ledger or with uncommitted work nobody handed over in a worktree the session named.
 - **A waiting worker compacts itself, off until you set it:** with `pool-self-compact: on`, a long session compacts its conversation while it waits and reads its ledger again afterwards. Both need a recent Claude Code; an older one leaves the window as it is and says so. See the [release notes](docs/releases/1.5.7.md).
 
 ## What's new in 1.5.6

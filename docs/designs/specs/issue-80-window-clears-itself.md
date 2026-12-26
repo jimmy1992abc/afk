@@ -62,7 +62,7 @@ window. The master's leave to close, delivered into that turn, does not.
 | --- | --- | --- |
 | Off without the key and its grant | `standingKey` | `lib/window-request.test.mjs` |
 | Never without a master, or outside the pool | `poolBlocker` | same |
-| Never with an unwritten ledger or work nobody handed over: a Handoff block counts only as `rotation` or `yield`, and only when it is as new as the heartbeat | `clearBlockers`, `deliberateYield` | same, on real repositories |
+| Never with an unwritten ledger, or work nobody handed over in a worktree the session named: a Handoff block counts only as `rotation` or `yield`, and only when it is as new as the heartbeat | `clearBlockers`, `deliberateYield` | same, on real repositories |
 | Only after the exact closing message of that session | `decide` | same |
 | The table above | `hooks/afk-window.mjs` | `hooks/fixtures/window-scenarios.mjs`, on a stand-in host and in the engine's kit |
 | An older host is left as it is | the variable, and the module's `catch` | `hooks/afk-window.test.mjs`; tried on 2.1.120, 2.1.250 and 2.1.300 |
@@ -79,8 +79,11 @@ digest and stays `pending`, so it approves no more than before.
   the window. Tried once: a message whose turn had begun by then was answered,
   and the clear ran after it.
 - One conversation for each process, as the pool's window key assumes.
-- A `--worktree` path that does not exist counts as removed, so a mistyped one
-  hides what stands in the real tree.
+- Only the worktrees the session names are checked. A path that does not exist
+  counts as removed; the helper prints it, so a mistyped one shows.
+- Where the plugin's data folder lies on a network location, or cannot be used,
+  each session prints one line that the window could not be checked, also with
+  both keys unset.
 - A withdrawal the operator gave for one board alone stands in prose, so the
   worker reads it, not the helper.
 - Not tried in a terminal.

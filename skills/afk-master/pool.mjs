@@ -10,6 +10,7 @@
 // Every exit prints one distinct line per outcome; a bad call exits 2, a source
 // it cannot read exits 1.
 
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
@@ -101,7 +102,8 @@ function selfClear(session, args) {
   if (worktree.length > 1 && worktree.includes('none')) usage('--worktree none stands alone');
   const worktrees = worktree[0] === 'none' ? [] : worktree.map((path) => resolve(path));
   ask({ command: 'clear', session, ledger: resolve(ledger), worktrees });
-  return `asked: end this turn now with the closing message; the window clears itself ${WAIT_SECONDS} seconds later`;
+  return [...worktrees.filter((path) => !existsSync(path)).map((path) => `no worktree at ${path}: counted as removed`),
+    `asked: end this turn now with the closing message; the window clears itself ${WAIT_SECONDS} seconds later`].join('\n');
 }
 
 function selfCompact(args) {

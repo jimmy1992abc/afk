@@ -199,7 +199,10 @@ test('self-clear writes the request, or says what stands in the way', () => {
     assert.deepEqual(JSON.parse(readFileSync(request, 'utf8')), {
       command: 'clear', afkDir: join(dir, '.afk'), session: 'S12', ledger, worktrees: [], window: 'pid:77',
     });
-    assert.equal(ask(['self-clear', 'S12', '--ledger', ledger, '--worktree', 'gone', '--worktree', join(dir, 'x')]).status, 0);
+    const gone = ask(['self-clear', 'S12', '--ledger', ledger, '--worktree', 'gone', '--worktree', join(dir, 'x')]);
+    assert.equal(gone.status, 0);
+    assert.deepEqual(gone.stdout.split('\n').slice(0, 2), ['gone', 'x'].map((name) => `no worktree at ${join(dir, name)}: counted as removed`));
+    assert.match(gone.stdout, /^asked: end this turn now with the closing message/m);
     assert.deepEqual(JSON.parse(readFileSync(request, 'utf8')).worktrees, [join(dir, 'gone'), join(dir, 'x')]);
     rmSync(request);
 

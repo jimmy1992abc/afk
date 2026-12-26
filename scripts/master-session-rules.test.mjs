@@ -839,14 +839,14 @@ test('#80: a finished pool window asks to clear itself, and a refusal leaves it 
   const finishing = part('worker', 'Finishing');
   all(finishing, [/Where `pool-self-clear` is standing and no later word of the operator withdraws it/,
     /Once the ledger is final and nothing of this session still runs in the background, tell the master in one line that this window will clear itself, and then run this as the last command before that message/,
-    /node "<plugin-root>\/skills\/afk-master\/pool\.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session made, or none>/,
+    /node "<plugin-root>\/skills\/afk-master\/pool\.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session worked in, or none>/,
     /When it prints `asked`, end the turn with the closing message/,
-    /When it prints that the window stays as it is, repair what is yours to repair and run it once more, or set its reason in one line above the closing line and close as without it/,
+    /When it prints that the window stays as it is, repair what is yours to repair and run it once more, or tell the master that the window stays, set the reason in one line above the closing line and close as without it/,
     /A message in that time keeps the window: answer it, and never ask for the clear again/]);
   const cleared = part('pool', 'A window that clears itself');
-  all(cleared, [/`pool-self-clear`/, /On that line set the window `awaiting clear`/,
-    /Until the marker arrives, and for two minutes at most, send the window nothing, probe it not and post no `\/clear` for it/,
-    /Without a marker by then, it waits for the operator's `\/clear` like any other window/]);
+  all(cleared, [/`pool-self-clear`/, /On that line set the window `awaiting clear` and a one-shot wakeup for two minutes later/,
+    /Until the marker arrives, and until that wakeup at most, send the window nothing, probe it not and post no `\/clear` for it/,
+    /Without a marker by then, or once the worker tells you that the window stays, it waits for the operator's `\/clear` like any other window/]);
   assert.match(part('worker', 'Reporting'), /that this window will clear itself, where \[finishing\]\(#finishing\) says so/);
   assert.match(part('acceptance', 'Outcome'), /A window that \[clears itself\]\(pool\.md#a-window-that-clears-itself\) adds no such act while its marker is due/);
   assert.match(part('skill', 'Boundaries'), /The operator also clears one, save a finished pool window that \[clears itself\]/);

@@ -273,14 +273,16 @@ this window will clear itself, and then run this as the last command before that
 message:
 
 ```text
-node "<plugin-root>/skills/afk-master/pool.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session made, or none>
+node "<plugin-root>/skills/afk-master/pool.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session worked in, or none>
 ```
 
 When it prints `asked`, end the turn with the closing message: the window says
 that it clears in 20 seconds, and then does. When it prints that the window
-stays as it is, repair what is yours to repair and run it once more, or set its
-reason in one line above the closing line and close as without it. A message in
-that time keeps the window: answer it, and never ask for the clear again.
+stays as it is, repair what is yours to repair and run it once more, or tell the
+master that the window stays, set the reason in one line above the closing line
+and close as without it. Check each path it prints as counted as removed. A
+message in that time keeps the window: answer it, and never ask for the clear
+again.
 
 A session closed with an item held at a checkpoint writes
 `is stopped at its checkpoint.` on the closing line in place of

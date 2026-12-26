@@ -215,12 +215,13 @@ waits for a clear with a row ready for it.
 
 Where `pool-self-clear` is [standing](planning.md#standing-rulings), a finished
 worker tells you that its window will clear itself, and the marker arrives
-without the operator. On that line set the window `awaiting clear`. Until the
-marker arrives, and for two minutes at most, send the window nothing, probe it
-not and post no `/clear` for it: a message keeps it as it is, and a `/clear`
-the operator types late would end the next session there. Without a marker by
-then, it waits for the operator's `/clear` like any other window; its closing
-message may say why.
+without the operator. On that line set the window `awaiting clear` and a
+one-shot wakeup for two minutes later. Until the marker arrives, and until that
+wakeup at most, send the window nothing, probe it not and post no `/clear` for
+it: a message keeps it as it is, and a `/clear` the operator types late would
+end the next session there. Without a marker by then, or once the worker tells
+you that the window stays, it waits for the operator's `/clear` like any other
+window; its closing message may say why.
 
 ## Waking
 
