@@ -74,8 +74,9 @@ economy: on              # on (default): trim optional work, never a required ga
 
 ## standing
 # Standing operator rulings every master reads at intake. A key stands only with
-# a valid value and its `-grant` line: who, when (UTC), the words in English
-# paraphrase, on one line with no `#`. You set them; a master shows the lines.
+# a valid value and its `-grant` line: who, when (as YYYY-MM-DD HH:MM UTC), the
+# words in English paraphrase. That whole line is the grant, also after a `#`:
+# put no comment on it. You set them; a master shows the lines.
 # Absent: each master asks as before.
 # pool-prompt-binds:     # on · off: a starter prompt the master sends into a pool window binds there
 # pool-prompt-binds-grant:

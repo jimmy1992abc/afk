@@ -89,8 +89,8 @@ your English rendering beside them, labelled as yours. `Project gates` names
 checks and grants nothing. Write `Approvals` exactly as shown: it lets the
 operator approve once, in your window, for every session, and the operator
 reads it before pasting. `Standing` names keys and carries no ruling's text or
-history: the worker reads each key and its grant in `.afk/config.md` itself,
-as [standing rulings](planning.md#standing-rulings) defines them. Anything
+history: the worker reads each key and its grant itself with the helper that
+[standing rulings](planning.md#standing-rulings) names. Anything
 that is your own judgment — an order of work, a default, a way to split the
 change — goes under `Master's suggestions` and nowhere else.
 

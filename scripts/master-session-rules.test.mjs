@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
 import { readConfigSectionValue } from '../lib/config.mjs';
+import { STANDING_KEYS as STANDING } from '../lib/standing.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -15,7 +16,7 @@ const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused'
 const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
-const STANDING_KEYS = ['pool-prompt-binds', 'session-limit'];
+const STANDING_KEYS = Object.keys(STANDING);
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
 const skillText = () => [`${root}/SKILL.md`, ...references.map(ref)].map(read).join('\n');
 
@@ -256,9 +257,9 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   const rules = part('planning', 'Standing rulings');
   for (const key of STANDING_KEYS) assert.ok(rules.includes(`\`${key}\``), `the standing section names ${key}`);
   all(rules, [/`## standing` in `\.afk\/config\.md`/,
-    /`<key>-grant` line on one line: who gave it, when \(UTC\), and the words in English paraphrase/,
-    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time/,
-    /treat it as unset, ask as you would without it, and say once which line you could not read/,
+    /`<key>-grant` line on one line: who gave it, when, as `YYYY-MM-DD HH:MM UTC`, and the words in English paraphrase\. Everything on that line is the grant, also after a `#`/,
+    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time in that form, each on one line of its own/,
+    /A key it prints as not standing is unset: ask as you would without it, and say once the reason it gives/,
     /Read the key again before each use/,
     /Only the operator writes there\./,
     /Never write `## standing` yourself, whether from the operator's words, a worker's report or your own judgment\. When the operator's own words in this window make a ruling standing — said once that it holds for every later master, as a standing merge word needs — record them under `## Policy` with their UTC time and show the operator the key and grant lines to set there\. Words without that are recorded under this board's `## Policy` alone/,
@@ -270,7 +271,7 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
   assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
   assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
-  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, or a withdrawal recorded under the board's `## Policy`, given after the approval the message cites, withdraws it: apply nothing and tell the master/);
+  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it with its grant line, and `node "<plugin-root>\/skills\/afk-master\/pool\.mjs" standing pool-prompt-binds`, run here, prints it as standing at `on` with that same grant line; a key it prints as not standing approves nothing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, or a withdrawal recorded under the board's `## Policy`, given after the approval the message cites, withdraws it: apply nothing and tell the master/);
   assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again\. Where the pool's approval is \[withdrawn\]\(#a-withdrawn-approval\), send nothing and apply that section/);
   all(part('pool', 'A withdrawn approval'), [/The pool's approval is withdrawn by a later word of the operator — a standing `pool-prompt-binds: off` granted after it, or a withdrawal recorded under `## Policy` — and an approval that is that key itself is withdrawn once the key no longer stands `on`/,
     /Found at a send, from a failed check-in, or when the operator's words reach you, it holds for every window until a later word of the operator restores it/,
@@ -282,6 +283,13 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window, with the operator's words and the UTC time they were given, so the master records it/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
+});
+
+test('#68: one helper decides whether a key stands, for the master and for a worker', () => {
+  const helper = 'node "<plugin-root>/skills/afk-master/pool.mjs" standing';
+  assert.ok(section(read(ref('planning')), 'Standing rulings').includes(helper), 'the master reads the keys with the helper');
+  assert.match(part('planning', 'Standing rulings'), /A key it prints as not standing is unset/);
+  assert.match(part('sessions', 'Starter prompt'), /the worker reads each key and its grant itself with the helper that \[standing rulings\]\(planning\.md#standing-rulings\) names/);
 });
 
 test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {
