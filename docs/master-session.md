@@ -205,7 +205,9 @@ saying who gave it, when, and the words:
   20 seconds; any message keeps the window. Its earlier posts are then in the
   host's session history, not in the window: its first post after the clear
   shows the live work, what happened since you last wrote there, and each open
-  question again with its options.
+  question again with its options. While the key is on, a `/clear` you type
+  there does not end the master either: the next message or wakeup has it go on
+  from its files. To end one, let it wrap up or close the window.
 
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing` shows which keys
 stand and why another does not, for example a grant line without its time in the

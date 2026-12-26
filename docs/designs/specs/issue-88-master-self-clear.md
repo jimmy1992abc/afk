@@ -46,7 +46,10 @@ flat between 130k and 220k, hence the floor of 150k.
    starts the next turn.
 4. The `SessionStart` hook names both files at a clear as after a compaction.
 
-Everything is off without `master-self-clear` and its grant line.
+Without `master-self-clear` and its grant line no master's window clears itself,
+and the hook says nothing after a clear. Two things do not depend on the key: a
+master's own window leaves no marker in its own pool, and the module notes when
+a message came and how large the conversation is.
 
 ## Why this shape
 
@@ -93,6 +96,8 @@ Everything is off without `master-self-clear` and its grant line.
   file holds everything the conversation knew, the news included, and that the
   master wrote nothing for the operator earlier in that turn is level 3.
 - The 30 minutes start again when the process or the module does.
+- The hook cannot tell who cleared. While the key is on, a `/clear` the operator
+  typed does not end the master; the operator's guide says so.
 - A question written without a question mark is not recognised as one.
 - An answer a person gives in a host dialog is no message, so the 30 minutes do
   not count from it.

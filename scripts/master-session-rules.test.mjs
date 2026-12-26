@@ -690,6 +690,8 @@ test('#88: a master clears its own window only at a quiet point, and its first t
     /each `news:` line, each open question in one line with its options, as one already asked, everything else under `## Needs operator`/]);
   assert.match(part('board', 'Posting the board'), /A turn that ends with \[a clear of its own\]\(continuous\.md#a-clear-of-its-own\) posts nothing: the first turn after the clear posts for it/);
   assert.match(part('continuous', 'The state file'), /`pending`, each `go` given and not yet reported landed and each message of a worker that waits for your word, with its session, else `none`/);
+  assert.match(part('continuous', 'The state file'), /question you passed on to the operator stands under `## Needs operator` and not in `pending`/);
+  assert.match(prose(read('docs/master-session.md')), /a `\/clear` you type there does not end the master/);
   assert.match(part('planning', 'Standing rulings'), /\| `master-self-clear` \| `on` or `off` \|/);
   assert.match(read('docs/master-session.md'), new RegExp(`from ${LEAST_TOKENS / 1000}k tokens on`), 'the floor in the text and in the code agree');
 });

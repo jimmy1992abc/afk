@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 
+import { MASTER_CLEAR_LINE } from '../lib/window-request.mjs';
+import { quietMaster } from './fixtures/quiet-master.mjs';
 import { SCENARIOS, answerOf } from './fixtures/window-scenarios.mjs';
 
 const PATH = '/data/window-77.json';
@@ -134,6 +136,15 @@ test('the check script answers in JSON, and a fault exits 1', () => {
     writeFileSync(take, '{"command":"exit"}');
     assert.deepEqual(JSON.parse(run(JSON.stringify({ take, answer: 'x' })).stdout), { keep: 'unknown request', request: { command: 'exit' } });
     assert.equal(existsSync(take), false);
+
+    const { request } = quietMaster(dir, { writtenAt: new Date() });
+    const facts = { tokens: 200_000, arrivedAt: Date.now() - 60_000, spokeAt: Date.now() - 3_600_000 };
+    const decided = (seen) => {
+      writeFileSync(take, JSON.stringify({ ...request, facts, jobsCompared: true }));
+      return JSON.parse(run(JSON.stringify({ take, answer: MASTER_CLEAR_LINE, facts: seen })).stdout);
+    };
+    assert.equal(decided(facts).command, 'clear');
+    assert.match(decided({ ...facts, arrivedAt: Date.now() + 60_000 }).keep, /^a message arrived after the last write/, 'what the module saw since the ask counts');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

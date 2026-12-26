@@ -59,8 +59,9 @@ each `go` given and not yet reported landed and each message of a worker that
 waits for your word, with its session, else `none`; the next decision and session
 ids; `paused`; `readings`, those of the kickoff, the
 session limit and the economy mode with their time; and the paths of helper
-scripts. The compaction hook finds this window by `epic-id` and `window`. Then these
-sections, each `- None` when empty:
+scripts. The compaction hook finds this window by `epic-id` and `window`. A
+question you passed on to the operator stands under `## Needs operator` and not
+in `pending`. Then these sections, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
