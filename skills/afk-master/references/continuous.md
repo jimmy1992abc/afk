@@ -127,8 +127,8 @@ it spoke or not:
 
 1. Read the guide and the state file whole.
 2. Check against evidence what the summary lists as not yet in the state file,
-   and each point where the two differ, and write it down. The summary itself is
-   no source.
+   and each point where the two differ. Then write each into the row or section
+   it belongs to. The summary itself is no source.
 3. Run `pool.mjs state` and repair what it names. Check that the watcher and
    each wakeup still exist, and set again the one that does not.
 4. Handle the [clear markers](pool.md#a-cleared-window), and read the peer
