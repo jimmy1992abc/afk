@@ -7,7 +7,9 @@ changes there.
 
 A pool is a fixed set of worker windows the operator opens once and keeps,
 each on one model. When a session there has been accepted, the operator types
-`/clear` in its window and you start the next item in it. Nothing is pasted:
+`/clear` in its window, or the window
+[clears itself](#a-window-that-clears-itself), and you start the next item in
+it. Nothing is pasted:
 the operator's only acts in a worker's window are host commands, `/clear` and,
 where you ask, `/model`. Without a pool, sessions open and close as the
 [starter prompt](sessions.md#starter-prompt) describes.
@@ -200,6 +202,15 @@ operator writes in this window, until it starts. The operator's word, or a
 probe the operator asks for, restarts the count. Until the first marker
 arrives, also probe once, when the operator next writes here, each window that
 waits for a clear with a row ready for it.
+
+### A window that clears itself
+
+Where `pool-self-clear` is [standing](planning.md#standing-rulings), a finished
+worker asks its window to clear itself, and its marker arrives without the
+operator. Send that window nothing until its marker arrives or two minutes have
+passed since its closing message: a message in that time keeps it as it is.
+Without a marker by then, it waits for the operator's `/clear` like any other
+window; its closing message may say why.
 
 ## Waking
 

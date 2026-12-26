@@ -81,6 +81,10 @@ economy: on              # on (default): trim optional work, never a required ga
 # pool-prompt-binds-grant:
 # session-limit:         # positive integer: live worker sessions · off
 # session-limit-grant:
+# pool-self-clear:       # on · off: a finished pool window clears itself 20 seconds after its closing message
+# pool-self-clear-grant:
+# pool-self-compact:     # on · off: a worker may compact its own conversation while it waits
+# pool-self-compact-grant:
 # gate-ratifies:         # reviewer families, comma-separated: a clean pass of one stands as your sign-off of a rule text · off
 # gate-ratifies-grant:
 # gate-waiver:           # on · off: the master may waive a gate finding it verified as false

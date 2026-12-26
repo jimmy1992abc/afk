@@ -18,6 +18,11 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.7
+
+- **A finished pool window clears itself, off until you set it:** with `pool-self-clear: on` under `## standing`, a worker window says after its closing message that it clears in 20 seconds, and does, so the master starts the next item there without you. Any message you send in that time keeps it. It never touches a window without a master, with an unwritten ledger or with uncommitted work nobody handed over.
+- **A waiting worker compacts itself, off until you set it:** with `pool-self-compact: on`, a long session compacts its conversation while it waits and reads its ledger again afterwards. Both need a recent Claude Code; an older one leaves the window as it is and says so. See the [release notes](docs/releases/1.5.7.md).
+
 ## What's new in 1.5.6
 
 - **Standing rulings, one reader:** `pool.mjs standing` shows which keys under `## standing` stand and why another does not; the master and each worker decide by it, so a key without a valid grant line approves nothing.
@@ -510,6 +515,8 @@ economy: on           # on (default) · off
 ## standing
 # pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
 # session-limit:         # positive integer · off
+# pool-self-clear:       # on · off   — a finished pool window clears itself
+# pool-self-compact:     # on · off   — a waiting worker compacts its conversation
 # gate-ratifies:         # reviewer families, comma-separated · off
 # gate-waiver:           # on · off
 # waiver-classes:        # class names, comma-separated · off
@@ -735,7 +742,7 @@ remain OUTSTANDING pending qualified trials under Epic #106.
 skills/       Source skills shipped by the plugin.
 scripts/      Validation, manifest sync, receipt checking, and manual behavior evaluation.
 lib/          Shared runtime imported by bundled scripts and hooks.
-hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, Stop close-window check).
+hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, Stop close-window check, window module).
 templates/    Starter `.afk/` files for consuming repositories.
 docs/         Design and operating notes.
 ```

@@ -90,7 +90,8 @@ windows, each on one model, for as long as you like:
 3. The master sends each window its starter prompt. When a session there is
    accepted, its window ends with
    `You can close this window now, or type /clear to reuse it.`, copied from
-   a script and checked by the plugin's Stop hook. Type `/clear`.
+   a script and checked by the plugin's Stop hook. Type `/clear`, or let the
+   window do it: see `pool-self-clear` [below](#rulings-you-give-once).
    The plugin's clear hook tells the master, which sends that window its next
    item for the window's model. A window that still holds a session refuses a
    new one and tells the master.
@@ -158,6 +159,13 @@ saying who gave it, when, and the words:
 - `pool-prompt-binds: on` — a prompt the master sends into a pool window starts
   there without your ok.
 - `session-limit: <n>` — how many worker sessions may be live at once.
+- `pool-self-clear: on` — a finished pool window clears itself. After its
+  closing message it says so and waits 20 seconds; any message you send in that
+  time keeps it. Text you typed but did not send keeps it only in a terminal: an
+  editor extension does not show it to the plugin.
+- `pool-self-compact: on` — a worker compacts its own conversation while it
+  waits for something, with what to keep, and reads its ledger again before it
+  goes on. Any message in the 20 seconds before it stops it.
 - `gate-ratifies: codex` — where a rule of your project asks for your sign-off
   of a text, a clean pass of that reviewer on it counts as yours.
 - `gate-waiver: on` — the master may waive a finding of a project gate that it
@@ -225,16 +233,19 @@ Established by running it:
 - `/clear` keeps a window's name and address in the peer listing and does not
   reset its age there, so the listing cannot show that a window was cleared.
 - A message, or a scheduled prompt, that says `/clear` arrives as plain text:
-  only you can clear a window. No message changes a window's model either;
+  only you, or this plugin's window module, can clear a window. No message changes a window's model either;
   `/model` in that window does.
 - `CLAUDE_PID`, visible to a session's tool commands, names that window's
   `claude` process, which outlives `/clear`.
+- After `/clear`, `SessionStart` hooks run with the source `clear`, and
+  `CLAUDE_PID` reaches them; without it, a marker names no window and the master
+  falls back to probing.
+- The window module works from Claude Code 2.1.327, in the VS Code extension's
+  way of running a session. 2.1.300 loads it without the call it needs, 2.1.250
+  refuses it and 2.1.120 ignores it; all three leave the window as it is and run
+  the plugin's other hooks. It was not tried in a terminal.
 
 Stated by the host's documentation and not exercised by this repository:
-
-- After `/clear`, `SessionStart` hooks run with the source `clear`. The
-  plugin's clear hook relies on that, and on `CLAUDE_PID` reaching the hook;
-  without it, a marker names no window and the master falls back to probing.
 
 - `/rename <label>` renames a running session.
 - Peer messaging needs a recent host version on every session involved.
@@ -255,7 +266,8 @@ current behaviour.
 
 ## What it cannot do
 
-The plugin cannot open, name, clear or close a session, and it does not carry
+The plugin cannot open, name or close a session, it clears only a finished pool
+window whose operator set `pool-self-clear`, and it does not carry
 messages between sessions: the host does. The master and its workers work in
 one repository on one machine, so the master can verify each delivered
 revision itself. Nothing here enforces the workflow; the sessions follow it

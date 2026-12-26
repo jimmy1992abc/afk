@@ -868,3 +868,26 @@ test('rule checks fail on an absent section or status', () => {
   assert.throws(() => section('# Board\nbody', 'Status'), /missing instruction section/);
   assert.notDeepEqual(tableKeys('| `blocked` | x |\n| `ready` | y |'), STATUSES);
 });
+
+test('#80: a finished pool window asks to clear itself, and a refusal leaves it as it is', () => {
+  const finishing = part('worker', 'Finishing');
+  all(finishing, [/Where `pool-self-clear` is standing and no later word of the operator withdraws it/,
+    /as the last command before that message, once the ledger is final and nothing of this session still runs in the background/,
+    /node "<plugin-root>\/skills\/afk-master\/pool\.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session made, or none>/,
+    /When it prints `asked`, end the turn with the closing message/,
+    /When it prints that the window stays as it is, repair what is yours to repair and run it once more, or set its reason in one line above the closing line and close as without it/,
+    /A message in that time keeps the window: answer it, and never ask for the clear again/]);
+  const cleared = part('pool', 'A window that clears itself');
+  all(cleared, [/`pool-self-clear`/, /its marker arrives without the operator/,
+    /Send that window nothing until its marker arrives or two minutes have passed since its closing message/,
+    /Without a marker by then, it waits for the operator's `\/clear` like any other window/]);
+  assert.match(part('planning', 'Standing rulings'), /\| `pool-self-clear` \| `on` or `off` \|/);
+});
+
+test('#80: a worker compacts only while it waits, names what to keep, and reads its ledger again', () => {
+  all(part('worker', 'Compacting while you wait'), [/Where `pool-self-compact` is standing and no later word of the operator withdraws it/,
+    /only at a boundary where the session waits anyway/, /Write the ledger first/,
+    /self-compact --ledger <path> --keep "branch: <name>; head: <sha>; open: <open findings, or none>; awaits: <the event>"/,
+    /read the ledger again before you act/, /Any message or notice before it starts stops it/]);
+  assert.match(part('planning', 'Standing rulings'), /\| `pool-self-compact` \| `on` or `off` \|/);
+});
