@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, test } from 'node:test';
 
+import { CONFIG, quietMaster } from './fixtures/quiet-master.mjs';
+
 const HOOK = fileURLToPath(new URL('./afk-master-compact.mjs', import.meta.url));
 const HOOKS_JSON = fileURLToPath(new URL('./hooks.json', import.meta.url));
 const ROUTE = fileURLToPath(new URL('../skills/afk-master/references/continuous.md', import.meta.url));
@@ -100,10 +102,30 @@ test('a fault leaves one stderr line and no context', () => {
   assert.deepEqual([unread.stdout, unread.stderr], ['', '[afk-master-compact] SKIPPED: hook input is not JSON\n']);
 });
 
-test('hooks.json runs the hook before each compaction and after it, and nowhere else', () => {
+test('after a clear the master\'s window is told the same, only where its key stands', () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'compact-hook-')));
+  roots.push(root);
+  const { now, afkDir } = quietMaster(root);
+  const cleared = after(root, { source: 'clear' });
+  const { hookSpecificOutput: out } = JSON.parse(run(cleared).stdout);
+  assert.equal(out.hookEventName, 'SessionStart');
+  assert.match(out.additionalContext, /^\[afk-master\] This window was cleared\. It is recorded as the continuous master of epic e1/);
+  assert.ok(out.additionalContext.includes(`- guide: ${join(afkDir, 'master', 'guide.md')}\n- state: ${now}, last written 2026-12-26T09:50:00Z\n`), out.additionalContext);
+  assert.match(readFileSync(ROUTE, 'utf8'), /^## After a clear of its own$/m);
+  assert.ok(out.additionalContext.includes(`"After a clear of its own" says in ${ROUTE}`));
+  assert.equal(run(cleared, { CLAUDE_PID: '78' }).stdout, '');
+  for (const config of ['', CONFIG.replace(': on', ': off'), 'master-self-clear: on\n']) {
+    writeFileSync(join(afkDir, 'config.md'), config);
+    const r = run(cleared);
+    assert.deepEqual([r.stdout, r.stderr], ['', ''], config);
+  }
+  assert.notEqual(run(after(root)).stdout, '', 'a compaction needs no key');
+});
+
+test('hooks.json runs the hook before each compaction, after it and after a clear, and nowhere else', () => {
   const { hooks } = JSON.parse(readFileSync(HOOKS_JSON, 'utf8'));
   const uses = Object.entries(hooks).flatMap(([event, groups]) => groups
     .filter((group) => group.hooks.some((hook) => hook.command.includes('afk-master-compact.mjs')))
     .map((group) => [event, group.matcher]));
-  assert.deepEqual(uses, [['SessionStart', 'compact'], ['PreCompact', undefined]]);
+  assert.deepEqual(uses, [['SessionStart', 'clear'], ['SessionStart', 'compact'], ['PreCompact', undefined]]);
 });

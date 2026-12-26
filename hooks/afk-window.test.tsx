@@ -13,7 +13,7 @@ async function engineHost($, on) {
   const env = {}
   const world: any = {}
   let turns = 0
-  const host: any = { ran: [], said: [], world, asking: () => files.has(PATH), ask: request => files.set(PATH, JSON.stringify(request)) }
+  const host: any = { ran: [], said: [], submitted: [], world, facts: () => JSON.parse(env.AFK_WINDOW_FACTS), asking: () => files.has(PATH), ask: request => files.set(PATH, JSON.stringify(request)) }
   on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_DATA: '/data', CLAUDE_PID: '77' } }))
   on('process.run', async (_, e) => {
     await world.onCheck?.()
@@ -32,7 +32,14 @@ async function engineHost($, on) {
     host.ran.push({ command: e.command, args: e.args })
     return { text: '' }
   })
-  on('prompt.submit', (_, e) => ({ text: e.text }))
+  on('prompt.submit', (_, e) => {
+    if (e.origin.kind === 'plugin' && e.text !== 'x') {
+      if (world.refuseSubmit) throw new Error(world.refuseSubmit)
+      host.submitted.push(e.text)
+    }
+    return { text: e.text }
+  })
+  on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: world.tokens, window: 1_000_000 }, rateLimits: [] } }))
   on('turn.start', (_, e) => ({ turnId: e.turnId }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -40,7 +47,7 @@ async function engineHost($, on) {
 
   const presentation = { isFullscreen: false, columns: 80 }
   host.prompt = prompt => $.prompt.submit({ text: 'x', wait: false, ...prompt })
-  host.command = command => $.command.run({ command, args: '', origin: { kind: 'sdk' }, presentation })
+  host.command = (command, origin = { kind: 'sdk' }) => $.command.run({ command, args: '', origin, presentation })
   host.end = reason => $.session.end({ reason, sessionId: 's', resume: {} })
   host.advance = seconds => clock.advance(seconds * 1000)
   host.turn = async ({ prompt, during, agentId, reason = 'answer', lasts = 0 }: any = {}) => {

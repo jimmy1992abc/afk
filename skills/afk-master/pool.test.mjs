@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
+import { quietMaster } from '../../hooks/fixtures/quiet-master.mjs';
 import { POOL_DIR, writeClearMarker } from '../../lib/pool.mjs';
 import { STANDING_KEYS } from '../../lib/standing.mjs';
 
@@ -212,6 +213,31 @@ test('self-clear writes the request, or says what stands in the way', () => {
     assert.equal(refused.stdout, '');
     assert.match(refused.stderr, /^the window stays as it is:\n- the ledger's state is "active".*\n- the ledger does not name S12\n$/);
     assert.equal(existsSync(request), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('self-clear master writes the request with the line to end on, or says what stands in the way', () => {
+  const dir = project('');
+  try {
+    const { afkDir, now } = quietMaster(dir, { writtenAt: new Date() });
+    const request = join(dir, 'data', 'window-77.json');
+    const ask = (facts, ...args) => spawnSync(process.execPath, [HELPER, 'self-clear', 'master', ...args], { cwd: dir, encoding: 'utf8', env: env({ CLAUDE_PROJECT_DIR: undefined, CLAUDE_PID: '77', AFK_WINDOW_REQUEST: request, AFK_WINDOW_FACTS: facts && JSON.stringify(facts) }) });
+    const facts = { tokens: 200_000, arrivedAt: Date.now() - 60_000, spokeAt: Date.now() - 3_600_000 };
+    const r = ask(facts);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'asked: end this turn now with the line below as your whole message; the window clears itself 20 seconds later and goes on from its two files\nThis window clears itself now and goes on from its two files.\n');
+    assert.deepEqual(JSON.parse(readFileSync(request, 'utf8')), { command: 'clear', afkDir, session: 'master', facts, window: 'pid:77' });
+    rmSync(request);
+    writeFileSync(now, readFileSync(now, 'utf8').replace('pending: none', 'pending: the go for #7'));
+    const refused = ask({ ...facts, tokens: 90_000 });
+    assert.equal(refused.status, 1);
+    assert.equal(refused.stdout, '');
+    assert.match(refused.stderr, /^the window stays as it is:\n- .*the go for #7\n- the conversation holds 90k tokens: .*\n$/);
+    assert.match(ask().stderr, /this host does not say it/);
+    assert.equal(existsSync(request), false);
+    assert.equal(ask(facts, '--ledger', 'l').status, 2);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

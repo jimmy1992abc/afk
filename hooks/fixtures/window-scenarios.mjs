@@ -1,17 +1,20 @@
 // What the window module must do, once for both hosts that run it: the stand-in
 // of `node --test` and the engine's own kit of `claude plugin test`. A host
 // gives `ask`, `turn`, `prompt`, `command`, `advance`, `end`, `ran`, `said`,
-// `asking` and what the outside answers in `world`.
+// `submitted`, `facts`, `asking` and what the outside answers in `world`.
 
 const CLEARS = 'afk clears this window in 20 seconds. Send any message to keep it.';
 const COMPACTS = 'afk compacts this conversation in 20 seconds. Send any message to stop it.';
 const CLEAR = { command: 'clear', args: '' };
 const COMPACT = { command: 'compact', args: 'Keep: x.' };
+const OWN = { command: 'clear', args: '', then: 'go on' };
+const GOES_ON = 'afk clears this window in 20 seconds, and its master goes on from its two files. Send any message to keep it.';
 const PERSON = { origin: { kind: 'sdk' } };
 const NOTICE = { origin: { kind: 'task-notification' } };
 
 // What the check script answers, with the files and refusals of the stand-in.
-export function answerOf({ take, request, answer }, files, world) {
+export function answerOf({ take, request, answer, facts }, files, world) {
+  world.facts = facts;
   const asked = take === undefined ? request : JSON.parse(files.get(take));
   files.delete(take);
   if (answer !== undefined && answer !== 'the answer') throw new Error(`unexpected answer ${answer}`);
@@ -233,6 +236,90 @@ export const SCENARIOS = {
     await host.advance(60);
     is(host.ran, []);
     is(host.said, [COMPACTS]);
+  },
+  'a master\'s window clears itself, and its next turn starts': async (host, is) => {
+    host.ask(OWN);
+    await host.turn();
+    is(host.said, [GOES_ON]);
+    await host.advance(19);
+    is([host.ran, host.submitted], [[], []]);
+    await host.advance(1);
+    is([host.ran, host.submitted], [[CLEAR], ['go on']]);
+    is(host.said, [GOES_ON]);
+  },
+  'no other clear or compaction starts a turn': async (host, is) => {
+    await closes(host);
+    await host.advance(20);
+    host.ask(COMPACT);
+    await host.turn();
+    await host.advance(20);
+    is(host.ran, [CLEAR, COMPACT]);
+    is(host.submitted, []);
+  },
+  'any turn makes a master\'s ask out of date': async (host, is) => {
+    for (const prompt of [NOTICE, PERSON, { origin: { kind: 'peer' } }]) {
+      host.said.length = 0;
+      host.ask(OWN);
+      await host.turn();
+      await host.turn({ prompt });
+      await host.advance(60);
+      is([host.ran, host.submitted], [[], []]);
+      is(host.said, [GOES_ON, 'afk keeps this window as it is: a message arrived.']);
+    }
+  },
+  'a notice during the first check makes a master\'s ask out of date': async (host, is) => {
+    host.world.onCheck = () => { host.world.onCheck = undefined; return host.prompt(NOTICE); };
+    host.ask(OWN);
+    await host.turn();
+    await host.turn();
+    await host.advance(60);
+    is(host.ran, []);
+    is(host.said, ['afk keeps this window as it is: a message arrived.']);
+  },
+  'a clear that does not run starts no turn': async (host, is) => {
+    host.world.refuse = 'no such command';
+    host.ask(OWN);
+    await host.turn();
+    await host.advance(20);
+    is(host.submitted, []);
+    is(host.said.length, 2);
+  },
+  'a turn that does not start is said': async (host, is) => {
+    host.world.refuseSubmit = 'past a limit';
+    host.ask(OWN);
+    await host.turn();
+    await host.advance(20);
+    is(host.ran, [CLEAR]);
+    is(/^afk could not start this master again \(.+\)\. Send it any message\.$/.test(host.said.at(-1)), true);
+  },
+  'the helper and the checks learn when a message came, who wrote it and how much the conversation holds': async (host, is) => {
+    host.world.tokens = 1000;
+    await host.advance(10);
+    await host.turn({ prompt: PERSON });
+    const { tokens, arrivedAt, spokeAt } = host.facts();
+    is([tokens, arrivedAt], [1000, spokeAt]);
+    await host.advance(5);
+    host.world.tokens = 2000;
+    await host.turn({ prompt: NOTICE });
+    is(host.facts(), { tokens: 2000, arrivedAt: arrivedAt + 5000, spokeAt });
+    await host.advance(5);
+    await host.turn({ during: { origin: { kind: 'peer' } }, lasts: 1 });
+    is(host.facts(), { tokens: 2000, arrivedAt: arrivedAt + 10000, spokeAt });
+    host.ask(OWN);
+    await host.turn();
+    is(host.world.facts, host.facts());
+    await host.end('clear');
+    is(host.facts().tokens, undefined);
+  },
+  'a person counts from the start, by a typed command, and never by a call of a plugin': async (host, is) => {
+    const { spokeAt } = host.facts();
+    is(Number.isFinite(spokeAt), true);
+    await host.advance(10);
+    await host.command('model');
+    is(host.facts(), { spokeAt: spokeAt + 10000 });
+    await host.advance(10);
+    await host.command('model', { kind: 'plugin', name: 'p' });
+    is(host.facts(), { spokeAt: spokeAt + 10000 });
   },
   'a window that ends drops the wait': async (host, is) => {
     await closes(host);

@@ -34,7 +34,7 @@ workflow instructions, not an automatic loader.
 | A question or a decision from a worker | [Decisions](references/decisions.md). |
 | A worker reports an item ready or done | [Acceptance](references/acceptance.md). |
 | A window pool: setting it up, placing work, sending a prompt into a window, a cleared window, waking | [Pool](references/pool.md). |
-| `/afk-master continue`; a pool master's files, its compaction and its wrap-up; a `go` where the project has `.afk/master/guide.md` | [A continuous master](references/continuous.md). |
+| `/afk-master continue`; a pool master's files, its compaction, its own clear and its wrap-up; a `go` where the project has `.afk/master/guide.md` | [A continuous master](references/continuous.md). |
 | A new or oversized item, a defect in an accepted item, a next master started early | [Handover](references/handover.md). |
 | The operator wraps up, every row is finished, or this master is at its size and its last session closed | [Ending the epic](references/board.md#ending-the-epic), then [handover](references/handover.md). |
 
@@ -175,7 +175,8 @@ Tool output scrolls the board out of view, so spend tool calls deliberately.
 
 The plugin cannot open a session; the operator does. The operator also clears
 one, save a finished pool window that [clears
-itself](references/pool.md#a-window-that-clears-itself). The clear hook and
+itself](references/pool.md#a-window-that-clears-itself) and a master's own at a
+[quiet point](references/continuous.md#a-clear-of-its-own). The clear hook and
 the pool helper grant nothing. Planning, tracking, relaying and verifying are
 level 3 doctrine this session follows; how well a decision is briefed is level
 1 judgment. Nothing here is a runtime, and no helper constrains a session that

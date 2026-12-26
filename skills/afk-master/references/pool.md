@@ -243,4 +243,5 @@ worker's message. Create it again when a session goes live.
 
 Write each wakeup under `## Wakeups` in the
 [state file](continuous.md#the-state-file) before you set it, with its time and
-its purpose: none outlives this window.
+its purpose, and its id as soon as it has one: a clear leaves it running, and
+none outlives this window.

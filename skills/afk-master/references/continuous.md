@@ -1,13 +1,13 @@
 # A continuous master
 
 Read when a [pool](pool.md) is set up, at `/afk-master continue`, after each
-compaction of a pool master, before you change one of its files, before a `go`
-where the project has a guide, and at a pool master's wrap-up.
+compaction or clear of a pool master, before you change one of its files, before
+a `go` where the project has a guide, and at a pool master's wrap-up.
 
 A pool master keeps going: the size and compaction steps of
 [intake](planning.md#intake) do not apply, because its files, not its
-conversation, hold the epic. It needs no handover: a compaction or a new window
-goes on from two files.
+conversation, hold the epic. It needs no handover: a compaction, a clear or a
+new window goes on from two files.
 
 ## The files
 
@@ -54,11 +54,14 @@ Where another reference names a part of the board, it is here:
 ### The state file
 
 It opens with single-line `key: value` fields: `epic-id`; `master`, your name
-and address; `window`, exactly as `pool.mjs key` prints it; `updated`; the next
-decision and session ids; `paused`; `readings`, those of the kickoff, the
+and address; `window`, exactly as `pool.mjs key` prints it; `updated`; `pending`,
+each `go` given and not yet reported landed and each message of a worker that
+waits for your word, with its session, else `none`; the next decision and session
+ids; `paused`; `readings`, those of the kickoff, the
 session limit and the economy mode with their time; and the paths of helper
-scripts. The compaction hook finds this window by `epic-id` and `window`. Then these
-sections, each `- None` when empty:
+scripts. The compaction hook finds this window by `epic-id` and `window`. A
+question you passed on to the operator stands under `## Needs operator` and not
+in `pending`. Then these sections, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
@@ -66,7 +69,7 @@ sections, each `- None` when empty:
 | `## Pool` | [The pool table](pool.md#the-pool-table). |
 | `## Sessions` | A table with the columns `Session`, `Window`, `Items`, `Run` and `State`: one row a session, from the prompt sent to it until its window is no longer `busy` with it. `Window` names its row under `## Pool`, or `outside` and the address for a session opened outside the pool. `Run` names the run-id, the worktree, the branch and the files shared with another session. `State` opens with its [status](board.md#status) and names the revision, what it waits for with what ends the wait, and the UTC times it was last heard and last sent to. |
 | `## Queue` | Every row not started or held, in order, each with its title, model tier, status and note. |
-| `## Needs operator` | Each open question with its options and the recommended answer. |
+| `## Needs operator` | Each open question with its options in full, each led by its letter (`a.`, `b.`), and the recommended answer; and the `news:` lines of [a clear](#a-clear-of-its-own). |
 | `## Due later` | What an accepted item still owes, with its date or event. |
 
 It holds no finished row, no rule, no source and no history.
@@ -75,7 +78,7 @@ It holds no finished row, no rule, no source and no history.
 
 Append only: each decision with its source and the operator's words, each
 finished session with its delivered revision, each replaced guide line, each
-compaction with its time. Search it by id or by word; never load it whole.
+compaction and each clear of this window with its time. Search it by id or by word; never load it whole.
 
 ## Writing them
 
@@ -155,6 +158,82 @@ it spoke or not. Where the epic keeps a pool and has no state file yet,
 4. Handle the [clear markers](pool.md#a-cleared-window), and read the peer
    listing once to reconcile the pool.
 5. Record the compaction in the log, and go on.
+
+## A clear of its own
+
+Where `master-self-clear` is [standing](planning.md#standing-rulings) and no
+later word of the operator withdraws it, this window can clear itself at a quiet
+point and go on from the two files. A compaction reads the whole old
+conversation once more to write a summary these files make needless.
+
+Ask when a session was just accepted or a change just landed and nothing else
+waits, never in every turn, and never end a job, hurry a worker or put off a
+message to reach a quiet point:
+
+1. Answer each worker that waits for your word.
+2. Write down what only this conversation knows. No summary follows a clear, so
+   what is not written is lost:
+   - each message, instruction, decision, approval, promise and session change
+     that is in no file yet, in the file it belongs to: the guide, the log or
+     the state file;
+   - under `## Needs operator`, each question that is open to the operator, with
+     its options in full, because the operator may answer with a letter to a
+     window that no longer shows them;
+   - there too, on a line that opens with `news:`, each piece of news this window
+     gave the operator since they last wrote here, and what this turn's post
+     would say: a finished session, a landed change, a change to look at;
+   - each running background command, subagent and scheduled wakeup with its id
+     under `Job` in `## Wakeups`, and no row whose job has ended;
+   - `pending: none`, once it is true.
+
+   The state file is the turn's last write: the ask is refused when a message
+   arrived after it.
+3. Run:
+
+   ```text
+   node "<plugin-root>/skills/afk-master/pool.mjs" self-clear master
+   ```
+
+4. Where it prints `asked`, end the turn with the line it prints as your whole
+   message. It takes the place of the [post](board.md#posting-the-board) this
+   turn owes, and nothing else in the turn is for the operator: it would be gone
+   20 seconds later. Otherwise it names each thing in the way: the size of the
+   conversation, a person who wrote here a short time ago, or something to
+   repair. Repair what takes no more than a write, or go on and ask again at a
+   later quiet point.
+
+The window waits 20 seconds, and any message, notice or typed command in that
+time keeps it. Where it stays after all, your next turn posts what this one owed,
+whether or not a status changed. The window's address and model, its background commands, its
+scheduled wakeups and the peer sessions stay as they are. That nothing waits for
+your word, and that the options are whole, is level 3: the helper sees only that
+the file says so.
+
+## After a clear of its own
+
+Nothing of the old conversation is left. The plugin's hook names both files, and
+its message starts this turn; a wakeup or a session's message can come first. A
+`/clear` the operator typed here goes the same way, unless they give the window
+other work.
+
+1. Read the guide and the state file whole, and [the skill](../SKILL.md) again,
+   its kickoff and intake left out: the window and the epic are the same.
+2. Run `pool.mjs state`. Read the peer listing once and compare it with
+   `## Pool` and `## Sessions`. List the scheduled wakeups the host holds and
+   compare them with `## Wakeups`. They and the background commands outlive a
+   clear, and the ask compared both: set again only one that is gone, one whose
+   time has passed is due now, and never start a second watcher beside the first.
+3. Handle the [clear markers](pool.md#a-cleared-window).
+4. Record the clear in the log.
+5. Now do what the notice or message asks that started this turn, where it was
+   not the plugin's own.
+6. Post the [live work](board.md#posting-the-board), whether or not a status
+   changed, with the session table where a session finished. It opens with one
+   sentence: this window cleared itself and goes on. Below the list stand each
+   `news:` line, each open question in one line with its options, as one already
+   asked, everything else under `## Needs operator`, and all the operator's acts.
+   A `news:` line leaves the state file once the operator has written here after
+   it was posted. Send no worker a message about the clear.
 
 ## Starting with `continue`
 

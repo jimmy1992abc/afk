@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, test } from 'node:test';
 
+import { MASTER_CLEAR_LINE } from '../lib/window-request.mjs';
+import { quietMaster } from './fixtures/quiet-master.mjs';
 import { SCENARIOS, answerOf } from './fixtures/window-scenarios.mjs';
 
 const PATH = '/data/window-77.json';
@@ -26,7 +28,7 @@ async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', C
   const timers = new Set();
   let now = 0;
   let turns = 0;
-  const host = { ran: [], said: [], world: {}, env, files, asking: () => files.has(PATH), ask: (request) => files.set(PATH, JSON.stringify(request)) };
+  const host = { ran: [], said: [], submitted: [], world: {}, env, files, facts: () => JSON.parse(env.AFK_WINDOW_FACTS), asking: () => files.has(PATH), ask: (request) => files.set(PATH, JSON.stringify(request)) };
   const { world } = host;
   const $ = {
     plugin: { root: '/plugin' },
@@ -43,15 +45,19 @@ async function standIn({ hookEnv = async () => ({ CLAUDE_PLUGIN_DATA: '/data', C
     fs: {
       exists: async (path) => files.has(path),
     },
-    prompt: { read: async () => ({ text: world.draft ?? '', cursor: 0 }) },
-    clock: { after: (ms, fn) => { const timer = { at: now + ms, fn }; timers.add(timer); return { cancel: () => timers.delete(timer) }; } },
+    prompt: {
+      read: async () => ({ text: world.draft ?? '', cursor: 0 }),
+      submit: async ({ text }) => { if (world.refuseSubmit) throw new Error(world.refuseSubmit); host.submitted.push(text); return { text }; },
+    },
+    session: { usage: async () => ({ context: { tokens: world.tokens, window: 1_000_000 } }) },
+    clock: { now: async () => now, after: (ms, fn) => { const timer = { at: now + ms, fn }; timers.add(timer); return { cancel: () => timers.delete(timer) }; } },
     ui: { log: (text) => { host.said.push(text); } },
     command: { run: async (call) => { if (world.refuse) throw new Error(world.refuse); host.ran.push(call); return {}; } },
   };
   const raise = (event, e) => (hooks[event] ? hooks[event]($, Object.freeze(e), async (passed) => passed) : e);
   Object.assign(host, {
     prompt: async (prompt) => { await raise('prompt.submit', { text: 'x', wait: false, ...prompt }); },
-    command: async (command) => { await raise('command.run', { command, args: '', origin: { kind: 'sdk' } }); },
+    command: async (command, origin = { kind: 'sdk' }) => { await raise('command.run', { command, args: '', origin }); },
     end: async (reason) => { await raise('session.end', { reason, sessionId: 's' }); },
     turn: async ({ prompt, during, agentId, reason = 'answer', lasts = 0 } = {}) => {
       const turnId = `t${turns += 1}`;
@@ -86,7 +92,7 @@ describe('the window module', () => {
 
 test('the module tells its helper where to ask, and drops what an earlier process left', async () => {
   const host = await standIn({ left: { command: 'clear', args: '' } });
-  assert.deepEqual(host.env, { AFK_WINDOW_REQUEST: PATH });
+  assert.deepEqual(host.env, { AFK_WINDOW_REQUEST: PATH, AFK_WINDOW_FACTS: '{"spokeAt":0}' });
   assert.equal(host.asking(), false);
   await host.turn();
   await host.advance(60);
@@ -130,6 +136,15 @@ test('the check script answers in JSON, and a fault exits 1', () => {
     writeFileSync(take, '{"command":"exit"}');
     assert.deepEqual(JSON.parse(run(JSON.stringify({ take, answer: 'x' })).stdout), { keep: 'unknown request', request: { command: 'exit' } });
     assert.equal(existsSync(take), false);
+
+    const { request } = quietMaster(dir, { writtenAt: new Date() });
+    const facts = { tokens: 200_000, arrivedAt: Date.now() - 60_000, spokeAt: Date.now() - 3_600_000 };
+    const decided = (seen) => {
+      writeFileSync(take, JSON.stringify({ ...request, facts, jobsCompared: true }));
+      return JSON.parse(run(JSON.stringify({ take, answer: MASTER_CLEAR_LINE, facts: seen })).stdout);
+    };
+    assert.equal(decided(facts).command, 'clear');
+    assert.match(decided({ ...facts, arrivedAt: Date.now() + 60_000 }).keep, /^a message arrived after the last write/, 'what the module saw since the ask counts');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

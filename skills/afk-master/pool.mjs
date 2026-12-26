@@ -7,6 +7,7 @@
 //   state               a continuous master's two files: sizes, the merge word, and what is out of form
 //   standing [<key>]    which operator rulings under `## standing` stand, and why another does not
 //   self-clear S<n>     ask that this finished window clears itself after the closing message
+//   self-clear master   ask that a continuous master's window clears itself and goes on from its two files
 //   self-compact        ask that this waiting window compacts its conversation after this turn
 // Every exit prints one distinct line per outcome; a bad call exits 2, a source
 // it cannot read exits 1.
@@ -18,11 +19,12 @@ import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
 import { GUIDE_LIMIT, STATE_LIMIT, guideFindings, inKb, mergeWord, readGuide, readStateFiles, stateFindings } from '../../lib/master-files.mjs';
 import { POOL_DIR, hookAfkDir, listClearMarkers, windowKey } from '../../lib/pool.mjs';
 import { STANDING_KEYS, readStanding } from '../../lib/standing.mjs';
-import { WAIT_SECONDS, blockersOf, requestPath, writeRequest } from '../../lib/window-request.mjs';
+import { MASTER, MASTER_CLEAR_LINE, WAIT_SECONDS, blockersOf, factsOf, requestPath, writeRequest } from '../../lib/window-request.mjs';
 
 const USAGE = [
   'usage: pool.mjs key | close-block | state | standing [<key>] | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]',
   '       pool.mjs self-clear S<n> --ledger <path> --worktree <path> [--worktree <path>]... | --worktree none',
+  '       pool.mjs self-clear master',
   '       pool.mjs self-compact --ledger <path> --keep "branch: <name>; head: <sha>; open: <findings or none>; awaits: <what>"',
 ].join('\n');
 const DEFAULT_INTERVAL_MS = 2000;
@@ -126,7 +128,12 @@ function ask(request) {
 }
 
 function selfClear(session, args) {
-  if (!/^S\d+$/.test(session ?? '')) usage('self-clear needs the session id, S<n>');
+  if (session === MASTER) {
+    if (args.length) usage('self-clear master takes no options');
+    ask({ command: 'clear', session, facts: factsOf() });
+    return `asked: end this turn now with the line below as your whole message; the window clears itself ${WAIT_SECONDS} seconds later and goes on from its two files\n${MASTER_CLEAR_LINE}`;
+  }
+  if (!/^S\d+$/.test(session ?? '')) usage('self-clear needs the session id, S<n>, or master');
   const { ledger: [ledger], worktree } = parsePairs(args, ['ledger', 'worktree'], 'worktree');
   if (worktree.length > 1 && worktree.includes('none')) usage('--worktree none stands alone');
   const worktrees = worktree[0] === 'none' ? [] : worktree.map((path) => resolve(path));

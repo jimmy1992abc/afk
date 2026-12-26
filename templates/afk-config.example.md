@@ -86,5 +86,7 @@ economy: on              # on (default): trim optional work, never a required ga
 # pool-self-clear-grant:
 # pool-self-compact:     # on · off: a worker may compact its own conversation while it waits
 # pool-self-compact-grant:
+# master-self-clear:     # on · off: the window of a master with a pool clears itself at a quiet point and goes on from .afk/master/
+# master-self-clear-grant:
 
 ## invariants
