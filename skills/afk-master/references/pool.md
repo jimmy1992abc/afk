@@ -80,7 +80,8 @@ and an earlier compaction. Send into a window not yet cleared only when the
 operator asks, and then either say in place of the guard that the earlier
 session is finished and accepted and that this is a new session with a new
 run-id and worktree, or run the item there as
-[a shell](#a-shell-in-a-window-not-cleared).
+[a shell](#a-shell-in-a-window-not-cleared), which that section's standing
+approval allows too.
 
 ## Sending a prompt
 

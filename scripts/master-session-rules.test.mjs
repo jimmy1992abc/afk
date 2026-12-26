@@ -531,8 +531,8 @@ test('#77: a window nobody can clear runs a small item as a shell around one fre
     /at most four calls for the item, and two more for each later message/,
     /Read no file of the item, review nothing, add nothing and start no second subagent/]);
   assert.equal(count(template, 'word for word'), 2, 'what goes out and what comes in pass unchanged');
-  assert.match(part('pool', 'Placing work'), /or run the item there as \[a shell\]\(#a-shell-in-a-window-not-cleared\)/);
-  assert.match(part('worker', 'Check in'), /A message to act as \[a shell\]\(pool\.md#a-shell-in-a-window-not-cleared\) starts no session here: check it against the same conditions/);
+  assert.match(part('pool', 'Placing work'), /or run the item there as \[a shell\]\(#a-shell-in-a-window-not-cleared\), which that section's standing approval allows too/);
+  assert.match(part('worker', 'Check in'), /A message to act as \[a shell\]\(pool\.md#a-shell-in-a-window-not-cleared\) starts no session here: where this window's own session is finished, check it against the same conditions and do only what it says; otherwise reply `holding <S#>`/);
 });
 
 test('#62: the master wakes on events, a recurring self-wake stops when nothing is left, and probes are capped', () => {
