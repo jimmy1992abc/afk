@@ -17,9 +17,11 @@ repository's main working tree, and that board is `active`, names the sender
 as its `master`, records under `## Policy` the standing approval the message
 cites, and lists this window under `## Pool` by the address the peer listing
 gives this session. The standing approval may be the `pool-prompt-binds` key:
-the message cites it, and your own read of `## standing` in `.afk/config.md`
-shows `pool-prompt-binds: on` standing. That replaces only the condition that `## Policy` records
-the approval; every other condition above still holds. A standing
+the message cites it with its grant line, and
+`node "<plugin-root>/skills/afk-master/pool.mjs" standing pool-prompt-binds`,
+run here, prints it as standing at `on` with that same grant line; a key it
+prints as not standing approves nothing. That replaces only the condition that
+`## Policy` records the approval; every other condition above still holds. A standing
 `pool-prompt-binds: off` there, or a withdrawal recorded under the board's
 `## Policy`, given after the approval the message cites, withdraws it: apply
 nothing and tell the master. Record that approval in the ledger as the source of the
@@ -94,6 +96,10 @@ Where you cannot read your own window's name, say so once in the check-in.
   disagreeing with this window waits on the operator's choice, as above.
   Where the master or the owner gives it, this run does not merge on its own under any merge policy.
   Local completion stays local whoever gives the merge word.
+- **A gate ruling reaches this session only inside a `go`** that counts as
+  above and names it. Its decision id, sent earlier so that a tracked file can
+  cite it, permits nothing. A policy that lets this run merge never covers it:
+  report ready and wait for the `go`.
 - **Report to the master the prompt names**, or to the one the operator names
   later in this window. A session that says it has taken the epic over is your
   master only once the operator agrees here, asked as a
@@ -205,7 +211,9 @@ Run each project gate — those the prompt lists, any the master passes on later
 and any the project's instruction file requires — on the revision you will
 report, before an item is ready and before any merge this session performs. A
 failing gate is a finding for the waterfall; a gate that has not passed bars
-the merge as an unresolved check reading does.
+the merge as an unresolved check reading does, unless the master's `go` for
+exactly that head names the [gate ruling](acceptance.md#gate-rulings) that
+settles it.
 
 - **A policy that lets this run merge** → once the change is green with no
   blocker under the driver's

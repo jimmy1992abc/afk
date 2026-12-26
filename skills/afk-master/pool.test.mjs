@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ import { test } from 'node:test';
 
 import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
 import { POOL_DIR, writeClearMarker } from '../../lib/pool.mjs';
+import { STANDING_KEYS } from '../../lib/standing.mjs';
 
 const HELPER = fileURLToPath(new URL('./pool.mjs', import.meta.url));
 
@@ -34,6 +35,15 @@ function runAsync(args) {
   const done = new Promise((resolve) => child.on('exit', (status) => resolve({ status, stdout })));
   return { child, done };
 }
+
+// A directory with its own `.afk/`, outside any repository.
+function project(config) {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'pool-project-')));
+  mkdirSync(join(dir, '.afk'));
+  if (config !== undefined) writeFileSync(join(dir, '.afk', 'config.md'), config);
+  return dir;
+}
+const runIn = (cwd, args) => spawnSync(process.execPath, [HELPER, ...args], { cwd, encoding: 'utf8', env: env({ CLAUDE_PROJECT_DIR: undefined }) });
 
 const cleanup = (epic) => rmSync(join(epic, '..'), { recursive: true, force: true });
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -126,5 +136,43 @@ test('a bad call exits 2 with usage on stderr', () => {
     assert.equal(r.status, 2, JSON.stringify(args));
     assert.equal(r.stdout, '');
     assert.match(r.stderr, /usage: pool\.mjs/);
+  }
+});
+
+test('standing prints a key as standing with its grant and id, or says why it does not stand', () => {
+  const grant = 'the operator, 2026-12-01 09:00 UTC: prompts bind in every pool';
+  const dir = project(`## standing\npool-prompt-binds: on\npool-prompt-binds-grant: ${grant}\nsession-limit: 5\nsesion-limit: 4\n`);
+  try {
+    const one = runIn(dir, ['standing', 'pool-prompt-binds']);
+    assert.equal(one.status, 0);
+    assert.match(one.stdout, new RegExp(`^pool-prompt-binds: on — stands, id pool-prompt-binds@[0-9a-f]{8}\\n  grant: ${grant}\\n$`));
+    assert.equal(runIn(dir, ['standing', 'session-limit']).stdout, 'session-limit: 5 — does not stand: no session-limit-grant line\n');
+    assert.equal(runIn(dir, ['standing', 'gate-waiver']).stdout, 'gate-waiver — does not stand: unset\n');
+    const all = runIn(dir, ['standing']).stdout;
+    for (const key of Object.keys(STANDING_KEYS)) assert.match(all, new RegExp(`^${key}`, 'm'));
+    assert.match(all, /^unknown line under ## standing: sesion-limit$/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('standing refuses a key it does not know, a place without .afk/ and a config it cannot read', () => {
+  const dir = project();
+  const bare = realpathSync(mkdtempSync(join(tmpdir(), 'pool-bare-')));
+  try {
+    assert.equal(runIn(dir, ['standing', 'session-limit']).stdout, 'session-limit — does not stand: unset\n');
+    const unknown = runIn(dir, ['standing', 'sesion-limit']);
+    assert.equal(unknown.status, 2);
+    assert.match(unknown.stderr, /unknown standing key sesion-limit/);
+    const outside = runIn(bare, ['standing']);
+    assert.equal(outside.status, 1);
+    assert.match(outside.stderr, /no \.afk\/ found/);
+    mkdirSync(join(dir, '.afk', 'config.md'));
+    const unreadable = runIn(dir, ['standing']);
+    assert.equal(unreadable.status, 1);
+    assert.match(unreadable.stderr, /configuration is unreadable/);
+    assert.equal(unreadable.stdout, '');
+  } finally {
+    for (const path of [dir, bare]) rmSync(path, { recursive: true, force: true });
   }
 });

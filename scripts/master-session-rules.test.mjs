@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CLOSE_BLOCK, CLOSE_SENTENCE } from '../lib/close-window.mjs';
 import { readConfigSectionValue } from '../lib/config.mjs';
+import { STANDING_KEYS as STANDING } from '../lib/standing.mjs';
 import { readInstruction as read, section, assertRoute, localLinks, checkInstructionLink } from './instruction-test-helpers.mjs';
 
 const root = 'skills/afk-master';
@@ -15,7 +16,7 @@ const BOARD_FIELDS = ['epic-id', 'scope', 'horizon', 'state', 'master', 'paused'
 const count = (text, needle) => text.split(needle).length - 1;
 const BOARD_SECTIONS = ['## Policy', '## Items', '## Sessions', '## Pool', '## Needs operator', '## Decisions', '## Due later'];
 const tableKeys = (text) => [...text.matchAll(/^\| `([^`]+)` \|/gm)].map((match) => match[1]);
-const STANDING_KEYS = ['pool-prompt-binds', 'session-limit'];
+const STANDING_KEYS = Object.keys(STANDING);
 const all = (text, patterns) => { for (const pattern of patterns) assert.match(text, pattern); };
 const skillText = () => [`${root}/SKILL.md`, ...references.map(ref)].map(read).join('\n');
 
@@ -257,8 +258,8 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   for (const key of STANDING_KEYS) assert.ok(rules.includes(`\`${key}\``), `the standing section names ${key}`);
   all(rules, [/`## standing` in `\.afk\/config\.md`/,
     /`<key>-grant` line on one line: who gave it, when \(UTC\), and the words in English paraphrase/,
-    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time/,
-    /treat it as unset, ask as you would without it, and say once which line you could not read/,
+    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time, each on one line of its own/,
+    /A key it prints as not standing is unset: ask as you would without it, and say once the reason it gives/,
     /Read the key again before each use/,
     /Only the operator writes there\./,
     /Never write `## standing` yourself, whether from the operator's words, a worker's report or your own judgment\. When the operator's own words in this window make a ruling standing — said once that it holds for every later master, as a standing merge word needs — record them under `## Policy` with their UTC time and show the operator the key and grant lines to set there\. Words without that are recorded under this board's `## Policy` alone/,
@@ -270,7 +271,7 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.match(part('pool', 'Setting it up'), /A standing `pool-prompt-binds: on` is that approval: record it with its grant as the source and do not ask/);
   assert.ok(section(read(ref('sessions')), 'Starter prompt').includes('Standing: <each standing key of `.afk/config.md` with its value; or none>'), 'the prompt cites the keys');
   assert.match(part('sessions', 'Starter prompt'), /`Standing` names keys and carries no ruling's text or history/);
-  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it, and your own read of `## standing` in `\.afk\/config\.md` shows `pool-prompt-binds: on` standing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, or a withdrawal recorded under the board's `## Policy`, given after the approval the message cites, withdraws it: apply nothing and tell the master/);
+  assert.match(part('worker', 'Check in'), /The standing approval may be the `pool-prompt-binds` key: the message cites it with its grant line, and `node "<plugin-root>\/skills\/afk-master\/pool\.mjs" standing pool-prompt-binds`, run here, prints it as standing at `on` with that same grant line; a key it prints as not standing approves nothing\. That replaces only the condition that `## Policy` records the approval; every other condition above still holds\. A standing `pool-prompt-binds: off` there, or a withdrawal recorded under the board's `## Policy`, given after the approval the message cites, withdraws it: apply nothing and tell the master/);
   assert.match(part('pool', 'Sending a prompt'), /Read `pool-prompt-binds` in `\.afk\/config\.md` again\. Where the pool's approval is \[withdrawn\]\(#a-withdrawn-approval\), send nothing and apply that section/);
   all(part('pool', 'A withdrawn approval'), [/The pool's approval is withdrawn by a later word of the operator — a standing `pool-prompt-binds: off` granted after it, or a withdrawal recorded under `## Policy` — and an approval that is that key itself is withdrawn once the key no longer stands `on`/,
     /Found at a send, from a failed check-in, or when the operator's words reach you, it holds for every window until a later word of the operator restores it/,
@@ -282,6 +283,51 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   assert.match(part('worker', 'Reporting'), /a narrowing or withdrawal of a standing key the operator gave in this window, with the operator's words and the UTC time they were given, so the master records it/);
   assert.match(part('handover', 'The handover prompt'), /Standing keys in `\.afk\/config\.md` are not copied: the next master reads them there/);
   assert.match(part('board', 'File shape'), /each standing key of `\.afk\/config\.md` with its grant/);
+});
+
+test('#68: one helper decides whether a key stands, for the master and for a worker', () => {
+  const helper = 'node "<plugin-root>/skills/afk-master/pool.mjs" standing';
+  assert.ok(section(read(ref('planning')), 'Standing rulings').includes(helper), 'the master reads the keys with the helper');
+  assert.match(part('planning', 'Standing rulings'), /A key it prints as not standing is unset/);
+  assert.match(part('sessions', 'Starter prompt'), /the worker reads each key and its grant itself with the helper that \[standing rulings\]\(planning\.md#standing-rulings\) names/);
+});
+
+const GATE_KEYS = ['gate-ratifies', 'gate-waiver', 'waiver-classes'];
+
+test('#68: a gate ruling is used only inside a go, on one head, and the master never writes the key', () => {
+  const rulings = part('acceptance', 'Gate rulings');
+  for (const key of GATE_KEYS) assert.ok(rulings.includes(`\`${key}\``), key);
+  all(rulings, [/You read these keys and never write them/, /Only where the merge word is delegated to you/,
+    /takes effect only in your `go` for that head/, /Nothing else carries it/]);
+  assert.match(part('acceptance', 'Verifying'), /A gate that did not pass is settled only by a \[gate ruling\]\(#gate-rulings\)/);
+  assert.match(part('worker', 'Finishing'), /a gate that has not passed bars the merge as an unresolved check reading does, unless the master's `go` for exactly that head names the \[gate ruling\]\(acceptance\.md#gate-rulings\) that settles it/);
+  all(part('worker', 'Authority'), [/A gate ruling reaches this session only inside a `go`/,
+    /A policy that lets this run merge never covers it: report ready and wait/]);
+});
+
+test('#68 finding, fallback roles: a fallback reviewer never ratifies', () => {
+  assert.match(part('acceptance', 'Gate rulings'), /A pass ratifies only when it comes from the role to which the run's resolved profile gave that family as its preferred reviewer.*A fallback's pass ratifies nothing, whatever its family/);
+});
+
+test('#68 finding, withdrawal and head binding: a ruling is checked again when it is used', () => {
+  assert.match(part('acceptance', 'Gate rulings'), /Right before the `go`, run the helper again: it still prints the row's ruling id, the row still covers what the gate reports, and the row's head is the head of the `go`\. Otherwise the row is spent.*The read of the other boards before a `go` covers these keys too: a later word of the operator recorded on any board narrows or withdraws them here/);
+});
+
+test('#68 finding, sign-off commit: it is a new head, read by the master before any use', () => {
+  assert.match(part('acceptance', 'Gate rulings'), /A commit that records the sign-off in a tracked file makes a new head like any other.*Read what changed since the head the pass read.*add a row for the new head/);
+});
+
+test('#68 finding, endless loop: a tracked file cites the first id only', () => {
+  assert.match(part('acceptance', 'Gate rulings'), /The tracked file cites the first row's decision id and is never rewritten for a later one: later rows live on the board alone/);
+});
+
+test('#68 finding, grant changes: a row binds the ruling id, which a new value or grant line changes', () => {
+  assert.match(part('acceptance', 'Gate rulings'), /the ruling id the helper printed, which binds the key's value and its grant line/);
+});
+
+test('#68: what no gate ruling covers', () => {
+  all(part('acceptance', 'Gate rulings'), [/A confirmed finding on the change's own new lines is never waived/,
+    /A signed approval envelope stays the operator's own act/, /tell the operator in the next post/i]);
 });
 
 test('#67: the driver and the master add a configured work-in-progress label through the bundled helper, best-effort', () => {

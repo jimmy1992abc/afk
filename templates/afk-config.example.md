@@ -81,5 +81,11 @@ economy: on              # on (default): trim optional work, never a required ga
 # pool-prompt-binds-grant:
 # session-limit:         # positive integer: live worker sessions · off
 # session-limit-grant:
+# gate-ratifies:         # reviewer families, comma-separated: a clean pass of one stands as your sign-off of a rule text · off
+# gate-ratifies-grant:
+# gate-waiver:           # on · off: the master may waive a gate finding it verified as false
+# gate-waiver-grant:
+# waiver-classes:        # class names, comma-separated: gate findings the master may waive; the grant says what each covers · off
+# waiver-classes-grant:
 
 ## invariants
