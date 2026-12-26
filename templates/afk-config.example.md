@@ -78,7 +78,7 @@ economy: on              # on (default): trim optional work, never a required ga
 # words in English paraphrase. That whole line is the grant, also after a `#`:
 # put no comment on it. You set them; a master shows the lines.
 # Absent: each master asks as before.
-# pool-prompt-binds:     # on · off: a starter prompt the master sends into a pool window binds there
+# pool-prompt-binds:     # on · off: a starter prompt the master sends into a pool window binds there, and a worker there accepts a new master without asking
 # pool-prompt-binds-grant:
 # session-limit:         # positive integer: live worker sessions · off
 # session-limit-grant:

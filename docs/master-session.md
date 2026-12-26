@@ -188,7 +188,8 @@ under `## standing` in your `.afk/config.md`, each key with its `-grant` line
 saying who gave it, when, and the words:
 
 - `pool-prompt-binds: on` — a prompt the master sends into a pool window starts
-  there without your ok.
+  there without your ok, and a worker there accepts the epic's new master
+  without asking you.
 - `session-limit: <n>` — how many worker sessions may be live at once.
 - `pool-self-clear: on` — a finished pool window clears itself. After its
   closing message it says so and waits 20 seconds; any message you send in that

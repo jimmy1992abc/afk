@@ -87,7 +87,6 @@ test('every other window, event and place stays silent', () => {
   }
   for (const source of ['startup', 'resume', 'clear', 'fork', undefined]) silent(after(root, { source }));
   silent({ hook_event_name: 'PostCompact', cwd: root });
-  silent('not json');
 });
 
 test('a fault leaves one stderr line and no context', () => {
@@ -97,6 +96,8 @@ test('a fault leaves one stderr line and no context', () => {
   const r = run(after(root));
   assert.equal(r.stdout, '');
   assert.match(r.stderr, /^\[afk-master-compact\] SKIPPED: .*\n$/);
+  const unread = run('not json');
+  assert.deepEqual([unread.stdout, unread.stderr], ['', '[afk-master-compact] SKIPPED: hook input is not JSON\n']);
 });
 
 test('hooks.json runs the hook before each compaction and after it, and nowhere else', () => {

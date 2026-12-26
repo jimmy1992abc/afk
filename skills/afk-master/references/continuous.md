@@ -48,7 +48,8 @@ Where another reference names a part of the board, it is here:
   labelled as yours. A new line replaces the line it changes, and the old one
   goes to the log. A line that opens with `only <epic-id>:` binds that epic
   alone and stands beside the standing line it narrows. It goes to the log when
-  that epic ends.
+  that epic ends. A narrowing of the merge word stands on the
+  [merge-word line](#the-merge-word), never on an `only` line.
 
 ### The state file
 
@@ -61,7 +62,7 @@ sections, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Wakeups` | A table with the columns `When`, `What` and `Job`: the watcher, whose `When` is `standing`, and each wakeup with its UTC date and time, so it can be set again. |
+| `## Wakeups` | A table with the columns `When`, `What` and `Job`: the watcher and a recurring self-wake, whose `When` opens with `standing` and names its interval, and each other wakeup with its UTC date and time, so it can be set again. |
 | `## Pool` | [The pool table](pool.md#the-pool-table). |
 | `## Sessions` | A table with the columns `Session`, `Window`, `Items`, `Run` and `State`: one row a session, from the prompt sent to it until its window is no longer `busy` with it. `Window` names its row under `## Pool`, or `outside` and the address for a session opened outside the pool. `Run` names the run-id, the worktree, the branch and the files shared with another session. `State` opens with its [status](board.md#status) and names the revision, what it waits for with what ends the wait, and the UTC times it was last heard and last sent to. |
 | `## Queue` | Every row not started or held, in order, each with its title, model tier, status and note. |
@@ -91,6 +92,12 @@ compaction with its time. Search it by id or by word; never load it whole.
 - **Only masters write them.** Two at the same time share the guide: read it
   again before each write and change one line. The second keeps its own state
   file, `now-<epic-id>.md`.
+- **A state file that names another session is no longer yours.** Look at its
+  `master` and `window` before each write and each `go`: once another session
+  stands there, write none of these files, give no `go`, and tell the operator.
+  A withdrawal or a narrowing of the [merge word](#the-merge-word) that the
+  operator gives you still goes on its line. Only
+  [`continue`](#starting-with-continue) puts a new session there.
 
 Check the form after a larger change and at each step below that says so. The
 helper reads only, and exits 1 when it names something to repair. Repair it in
@@ -120,9 +127,10 @@ back, and `none — <time>` while nobody gave it.
   `merge word: in force` and the line covers this change. A missing or
   unreadable guide, or a line without its source and time, is no merge word:
   the operator is asked.
-- **Another board that is still `active`** may belong to a master that does not
-  know this line. Before each `go`, read its `## Policy` too: a later withdrawal
-  or narrowing there binds you, so write it on the line.
+- **Another board may belong to a master that does not know this line.** Before
+  each `go`, read `## Policy` on each other board that is `active` or whose
+  `updated` is later than the line's time: a later withdrawal or narrowing there
+  binds you, so write it on the line.
 - **A grant for one master alone** names that master's epic and is no other's.
   It ends with that master: at the `continue` of that epic, also in the same
   window, and when the epic ends, the line becomes `none`.
@@ -163,7 +171,7 @@ operator's word. There is no intake and no prompt to write before.
    and stop.
 2. Where the peer listing shows the `master` recorded there under another address
    than this window's, change nothing, stop and ask the operator: two masters
-   would drive one epic.
+   would drive one epic. Do the same where the listing cannot be read.
 3. Where the epic has no state file, [split its board](#splitting-an-older-board).
    Where its board is `complete`, the operator had wrapped it up: open a new
    epic directory with its own `board.md` and `log.md`, set `epic-id` to it, set
@@ -189,10 +197,13 @@ operator's word. There is no intake and no prompt to write before.
 Once for an epic of yours that keeps a pool and whose `board.md` still holds
 every section:
 
-1. Copy `board.md` whole to `archive/board-<YYYY-MM-DD>.md`.
+1. Copy `board.md` whole to a new file, `archive/board-<YYYY-MM-DD>.md`, adding
+   `-2`, `-3` where the name is taken. Never write over a file in `archive/`:
+   what it holds stands nowhere else.
 2. Move each `## Policy` line to the guide, one for this epic alone as an `only`
-   line, and each reading to the state file's `readings`; each open row to the state file; everything else to the log. Leave in
-   `board.md` its header fields and the paths of the other files.
+   line, and each reading to the state file's `readings`; each open row to the
+   state file; everything else to the log. Leave in `board.md` its header fields
+   and the paths of the other files.
 3. Compare with a script: every `## Policy` line and every open row of the copy
    is in exactly one file. A line made shorter keeps its id, and its words go to
    the log.

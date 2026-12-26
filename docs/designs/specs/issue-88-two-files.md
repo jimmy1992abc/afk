@@ -63,9 +63,10 @@ master that clears itself, and any write to `## standing`.
   active, gets the hook's text too; the text says what to do then.
 - `state` checks the form: a row that is wrong but complete passes.
 - A master that runs an older version of the plugin does not know the guide's
-  line. While its board is `active`, the reference has it read before each `go`.
-- A withdrawal that only such an older master recorded, on a board that is
-  complete before the next `go`, is found at the next `continue`.
+  line. The reference has its board read before each `go` while it is `active` or
+  was updated after the line; a withdrawal it did not write there is not seen.
+- A master that hung while another took its epic over notices it only when it
+  next looks at the state file. That look is level 3.
 - `.afk/` is not in git, so the guide exists on one machine.
 - Tried on Claude Code 2.1.327 and 2.1.358, not in a terminal; an automatic
   compaction only on 2.1.358.

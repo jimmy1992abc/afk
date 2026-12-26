@@ -39,6 +39,7 @@ async function main() {
   try {
     data = JSON.parse(await readStdin()) || {};
   } catch {
+    process.stderr.write('[afk-master-compact] SKIPPED: hook input is not JSON\n');
     return;
   }
   const event = data.hook_event_name;

@@ -41,10 +41,11 @@ pool up once the operator agrees to one at [intake](planning.md#intake):
 4. **Files.** Create the [guide](continuous.md#the-guide) where the project has
    none, this epic's [state file](continuous.md#the-state-file) with this
    window's own key, and its log, and write their paths into `board.md`. Where
-   the guide exists, its rules stand. Where `now.md` exists and holds open rows of
-   another epic, do not write over it: show the operator what it holds and ask whether to go
-   on from it with [`continue`](continuous.md#starting-with-continue); if not,
-   this epic's state file is `now-<epic-id>.md`.
+   the guide exists, its rules stand. Where `now.md` exists and holds open rows
+   of another epic, do not write over it: show the operator what it holds and
+   ask whether to go on from it with
+   [`continue`](continuous.md#starting-with-continue); if not, this epic's state
+   file is `now-<epic-id>.md`.
 5. **Markers.** Create `pool/cleared/` in the epic directory and arm the
    [watcher](#a-cleared-window).
 
