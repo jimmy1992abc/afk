@@ -21,7 +21,8 @@ project supplies its own via a gitignored `.afk/` directory.
 - **A PR into `release/next` changes no plugin `version`** and adds its lines to
   the notes of the next release. The maintainer sets the number once, for the
   release PR into `main`: it is the install cache key, and hosts ignore changes
-  without it. See [Publishing a version](#publishing-a-version).
+  without it. The one PR that sets it is the exception. See
+  [Publishing a version](#publishing-a-version).
 - **An Issue closes when its PR is merged into `release/next`**, not at the
   release: close it by hand with the PR's link, because `Closes` acts only on
   the default branch.
@@ -130,16 +131,20 @@ maintainer/agent workflow step; CI does not create releases automatically.
 - **Notes.** Each PR adds its user-visible changes, compatibility and upgrade
   steps by subject: to `docs/releases/<version>.md` while `release/next` carries
   a higher version than `main`, else to `docs/releases/next.md`.
-- **Number.** When the maintainer names it, one change sets it in
+- **Number.** When the maintainer names it, one PR into `release/next` sets it in
   `.claude-plugin/marketplace.json`, runs `npm run sync`, renames `next.md` to it
   and writes README's "What's new" for it. Until then README keeps the last
-  number on top; from then on a PR adds its headline there too. `node --test`
-  fails while the version, its notes file and README disagree.
+  number on top; from then on a PR adds its headline there too, and no `next.md`
+  goes into `main`. `node --test` fails while the version, its notes file and
+  README disagree.
 - **Check.** CI runs `check-version-bump.mjs` on a PR into `main` alone: shipped
   changes need a higher version there.
 - After owner review, merge of the release PR into `main`, and successful
   required CI on the release commit, create the tag and publish the GitHub
   Release against that full commit SHA.
+- Then start `release/next` again from the release commit, and set the base of
+  each open PR back to it: GitHub deletes the branch at the merge, and the squash
+  commit on `main` is not in its history.
 - Read the version from `.claude-plugin/marketplace.json` → `plugins[0].version`;
   the tag is `v<version>` and all mirrored manifests must agree.
 - Verify any existing tag or release against the intended commit before reuse.

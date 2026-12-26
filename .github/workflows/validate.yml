@@ -1,7 +1,7 @@
 name: validate
 
 # Keeps the repo clean on every PR: structure, manifest sync, syntax, tests,
-# link integrity, provenance, secrets, and the version-bump rule.
+# link integrity, provenance, secrets, and, into main, the version-bump rule.
 
 on:
   # edited: a base changed to main must meet the version rule there.

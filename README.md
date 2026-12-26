@@ -27,7 +27,7 @@ into the plugin.
 - **Standing rulings, one reader:** `pool.mjs standing` shows which keys under `## standing` stand and why another does not; the master and each worker decide by it, so a key without a valid grant line approves nothing.
 - **Quiet sessions and a session table:** a worker silent for 50 minutes is asked where it stands, with economy mode on or off, unless it said which event or time ends its wait. Each time a session finishes, the post shows every session with its topic, model and progress; ask for it at any time.
 - **Work in a window nobody can clear:** with your approval, a finished pool window can run its next small item as a shell around one fresh subagent, so the finished conversation is not carried into the work. `/clear` stays the rule.
-- **Remotes and logs:** a remote that git may read differently from the URL parser names no repository, so no Issue is read or labelled in another one; set `github-repository` under `## forge` where that applies to you. A log read keeps every notice of a skipped or not evaluated check.
+- **Remotes and logs:** a remote that git may read differently from the URL parser names no repository, so no Issue is read or labelled in another one; set `github-repository` under `## forge` where that applies to you. With economy mode on, and in a master's verification, a log read keeps every notice of a skipped or not evaluated check.
 
 See the [release notes](docs/releases/1.6.0.md) for the upgrade from 1.5.0.
 
