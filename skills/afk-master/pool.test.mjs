@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -173,5 +173,90 @@ test('standing refuses a key it does not know, a place without .afk/ and a confi
     assert.equal(unreadable.stdout, '');
   } finally {
     for (const path of [dir, bare]) rmSync(path, { recursive: true, force: true });
+  }
+});
+
+function poolWindow({ config, board = 'state: active\nmaster: M [1]\n\n## Pool\n| w | a | m | pid:77 | busy S12 | — |\n', state = 'complete' } = {}) {
+  const grant = 'the operator, 2026-12-01 09:00 UTC: windows look after themselves';
+  const dir = project(config ?? `## standing\npool-self-clear: on\npool-self-clear-grant: ${grant}\npool-self-compact: on\npool-self-compact-grant: ${grant}\n`);
+  mkdirSync(join(dir, '.afk', 'epics', 'e1', 'prompts'), { recursive: true });
+  writeFileSync(join(dir, '.afk', 'epics', 'e1', 'board.md'), board);
+  writeFileSync(join(dir, '.afk', 'epics', 'e1', 'prompts', 'S12.md'), 'x\n');
+  const ledger = join(dir, 'ledger.md');
+  writeFileSync(ledger, `state: ${state}\nprompt: S12.md\n`);
+  const request = join(dir, 'data', 'window-77.json');
+  const ask = (args, extra = {}) => spawnSync(process.execPath, [HELPER, ...args], { cwd: dir, encoding: 'utf8', env: env({ CLAUDE_PROJECT_DIR: undefined, CLAUDE_PID: '77', AFK_WINDOW_REQUEST: request, ...extra }) });
+  return { dir, ledger, request, ask };
+}
+
+test('self-clear writes the request, or says what stands in the way', () => {
+  const { dir, ledger, request, ask } = poolWindow();
+  try {
+    const good = ['self-clear', 'S12', '--ledger', 'ledger.md', '--worktree', 'none'];
+    const r = ask(good);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'asked: end this turn now with the closing message; the window clears itself 20 seconds later\n');
+    assert.deepEqual(JSON.parse(readFileSync(request, 'utf8')), {
+      command: 'clear', afkDir: join(dir, '.afk'), session: 'S12', ledger, worktrees: [], window: 'pid:77',
+    });
+    const gone = ask(['self-clear', 'S12', '--ledger', ledger, '--worktree', 'gone', '--worktree', join(dir, 'x')]);
+    assert.equal(gone.status, 0);
+    assert.deepEqual(gone.stdout.split('\n').slice(0, 2), ['gone', 'x'].map((name) => `no worktree at ${join(dir, name)}: counted as removed`));
+    assert.match(gone.stdout, /^asked: end this turn now with the closing message/m);
+    assert.deepEqual(JSON.parse(readFileSync(request, 'utf8')).worktrees, [join(dir, 'gone'), join(dir, 'x')]);
+    rmSync(request);
+
+    writeFileSync(ledger, 'state: active\nprompt: S9.md\n');
+    const refused = ask(good);
+    assert.equal(refused.status, 1);
+    assert.equal(refused.stdout, '');
+    assert.match(refused.stderr, /^the window stays as it is:\n- the ledger's state is "active".*\n- the ledger does not name S12\n$/);
+    assert.equal(existsSync(request), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a host without the module is named once, before anything else', () => {
+  const { dir, ask } = poolWindow({ config: '' });
+  try {
+    const r = ask(['self-clear', 'S12', '--ledger', 'ledger.md', '--worktree', 'none'], { AFK_WINDOW_REQUEST: undefined });
+    assert.equal(r.status, 1);
+    assert.equal(r.stderr, 'the window stays as it is: this host does not run the plugin\'s window module\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('self-compact writes the request with what to keep', () => {
+  const { dir, ledger, request, ask } = poolWindow({ state: 'active' });
+  const keep = 'branch: feat/x; head: 1a2b3c4; open: none; awaits: CI';
+  try {
+    const r = ask(['self-compact', '--ledger', ledger, '--keep', keep]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout, 'asked: end this turn now; the conversation is compacted 20 seconds later. Read the ledger again before you act\n');
+    assert.deepEqual(JSON.parse(readFileSync(request, 'utf8')), { command: 'compact', afkDir: join(dir, '.afk'), ledger, keep, window: 'pid:77' });
+    assert.match(ask(['self-compact', '--ledger', ledger, '--keep', 'all of it']).stderr, /--keep does not name branch:/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('self-clear and self-compact exit 2 on a bad call', () => {
+  const { dir, ask } = poolWindow();
+  try {
+    for (const args of [
+      ['self-clear'], ['self-clear', '12', '--ledger', 'l', '--worktree', 'none'], ['self-clear', 'S12', '--worktree', 'none'],
+      ['self-clear', 'S12', '--ledger', 'l'], ['self-clear', 'S12', '--ledger', 'l', '--worktree'],
+      ['self-clear', 'S12', '--ledger', 'l', '--worktree', 'none', '--worktree', 'x'], ['self-clear', 'S12', '--ledger', 'l', '--ledger', 'm', '--worktree', 'none'],
+      ['self-clear', 'S12', '--ledger', 'l', '--worktree', 'none', '--keep', 'x'],
+      ['self-compact', '--ledger', 'l'], ['self-compact', '--keep', 'x'], ['self-compact', 'S12', '--ledger', 'l', '--keep', 'x'],
+    ]) {
+      const r = ask(args);
+      assert.equal(r.status, 2, JSON.stringify(args));
+      assert.match(r.stderr, /usage: pool\.mjs/);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -568,7 +568,7 @@ test('#64: the clear hook drops a marker and the watcher wakes the master', () =
   all(prose(cleared), [/The plugin's clear hook writes a marker in `pool\/cleared\/` when a window in this repository is cleared, naming that window's key where the host shows one/,
     /It exits, waking you, when a marker appears, when the pool directory is gone, or after twelve hours/,
     /A pool window's key → that window is `free`/, /No key → send each `awaiting clear` window that holds a `ready to clear` row its prompt/,
-    /A `busy` window's key → a live session's context is gone while its run stays: tell the operator, and treat it as \[a lost session\]\(sessions\.md#a-lost-session\)/,
+    /A `busy` window's key → where you told its session that it may close, the window is `free` like the one above\. Otherwise a live session's context is gone while its run stays: tell the operator, and treat it as \[a lost session\]\(sessions\.md#a-lost-session\)/,
     /Delete each marker once the board records what it did, an unreadable one included, before arming the watcher again: a marker left in place wakes you again at once/,
     /The operator's word that a window is cleared counts as its marker/]);
   assert.match(prose(read('AGENTS.md')), /A second SessionStart hook, on `clear` only, drops a marker in each active epic that keeps a window pool/);
@@ -833,4 +833,30 @@ test('a decision whose basis moved is reported', () => {
 test('rule checks fail on an absent section or status', () => {
   assert.throws(() => section('# Board\nbody', 'Status'), /missing instruction section/);
   assert.notDeepEqual(tableKeys('| `blocked` | x |\n| `ready` | y |'), STATUSES);
+});
+
+test('#80: a finished pool window asks to clear itself, and a refusal leaves it as it is', () => {
+  const finishing = part('worker', 'Finishing');
+  all(finishing, [/Where `pool-self-clear` is standing and no later word of the operator withdraws it/,
+    /Once the ledger is final and nothing of this session still runs in the background, tell the master in one line that this window will clear itself, and then run this as the last command before that message/,
+    /node "<plugin-root>\/skills\/afk-master\/pool\.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session worked in, or none>/,
+    /When it prints `asked`, end the turn with the closing message/,
+    /When it prints that the window stays as it is, repair what is yours to repair and run it once more, or tell the master that the window stays, set the reason in one line above the closing line and close as without it/,
+    /A message in that time keeps the window: answer it, and never ask for the clear again/]);
+  const cleared = part('pool', 'A window that clears itself');
+  all(cleared, [/`pool-self-clear`/, /On that line set the window `awaiting clear` and a one-shot wakeup for two minutes later/,
+    /Until the marker arrives, and until that wakeup at most, send the window nothing, probe it not and post no `\/clear` for it/,
+    /Without a marker by then, or once the worker tells you that the window stays, it waits for the operator's `\/clear` like any other window/]);
+  assert.match(part('worker', 'Reporting'), /that this window will clear itself, where \[finishing\]\(#finishing\) says so/);
+  assert.match(part('acceptance', 'Outcome'), /A window that \[clears itself\]\(pool\.md#a-window-that-clears-itself\) adds no such act while its marker is due/);
+  assert.match(part('skill', 'Boundaries'), /The operator also clears one, save a finished pool window that \[clears itself\]/);
+  assert.match(part('planning', 'Standing rulings'), /\| `pool-self-clear` \| `on` or `off` \|/);
+});
+
+test('#80: a worker compacts only while it waits, names what to keep, and reads its ledger again', () => {
+  all(part('worker', 'Compacting while you wait'), [/Where `pool-self-compact` is standing and no later word of the operator withdraws it/,
+    /only at a boundary where the session waits anyway/, /Write the ledger first/,
+    /self-compact --ledger <path> --keep "branch: <name>; head: <sha>; open: <open findings, or none>; awaits: <the event>"/,
+    /read the ledger again before you act/, /Any message or notice before it starts stops it/]);
+  assert.match(part('planning', 'Standing rulings'), /\| `pool-self-compact` \| `on` or `off` \|/);
 });

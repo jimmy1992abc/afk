@@ -1,4 +1,7 @@
 {
+  "modules": [
+    "./afk-window.mjs"
+  ],
   "hooks": {
     "SessionStart": [
       {

@@ -141,6 +141,7 @@ led by `[S<n> <subject>]`. Tell the master:
 - a follow-up worth tracking, saying whether it is small and on this
   session's own surface, so the master can triage it;
 - each item ready or done, with the evidence [finishing](#finishing) names;
+- that this window will clear itself, where [finishing](#finishing) says so;
 - a stop's checkpoint.
 
 Send no routine narration. With economy on, keep each report as
@@ -195,6 +196,23 @@ operator's message, or the master's resume line, starts the next turn. Then
 re-read the ledger, send the master one line — where the session stands and
 what it waits on — and continue from the ledger; nothing done is redone.
 
+## Compacting while you wait
+
+Where `pool-self-compact` is standing and no later word of the operator
+withdraws it, a long session can compact its conversation by itself, but only at
+a boundary where the session waits anyway: a design handed in, a test suite or a
+reviewer running. It reads the whole conversation once more, so use it for a
+long conversation and a long wait. Write the ledger first, then end the turn
+with this as its last command:
+
+```text
+node "<plugin-root>/skills/afk-master/pool.mjs" self-compact --ledger <path> --keep "branch: <name>; head: <sha>; open: <open findings, or none>; awaits: <the event>"
+```
+
+What runs in the background goes on. In the next turn, read the ledger again
+before you act: the summary is no source. Any message or notice before it starts
+stops it; ask again only at the next boundary.
+
 ## Finishing
 
 Run the waterfall to the endpoint the resolved policy sets. Report each item on
@@ -247,6 +265,24 @@ output verbatim; never write it from memory:
 ```text
 You can close this window now, or type /clear to reuse it.
 ```
+
+Where `pool-self-clear` is standing and no later word of the operator
+withdraws it, let this window clear itself. Once the ledger is final and nothing
+of this session still runs in the background, tell the master in one line that
+this window will clear itself, and then run this as the last command before that
+message:
+
+```text
+node "<plugin-root>/skills/afk-master/pool.mjs" self-clear S<n> --ledger <path> --worktree <path, once for each worktree this session worked in, or none>
+```
+
+When it prints `asked`, end the turn with the closing message: the window says
+that it clears in 20 seconds, and then does. When it prints that the window
+stays as it is, repair what is yours to repair and run it once more, or tell the
+master that the window stays, set the reason in one line above the closing line
+and close as without it. Check each path it prints as counted as removed. A
+message in that time keeps the window: answer it, and never ask for the clear
+again.
 
 A session closed with an item held at a checkpoint writes
 `is stopped at its checkpoint.` on the closing line in place of

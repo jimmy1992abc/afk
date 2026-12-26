@@ -69,6 +69,18 @@ when it does not end with the close-window block, verbatim. The block lives in
 one constant (`lib/close-window.mjs`), printed by
 `skills/afk-master/pool.mjs close-block`. Every other message passes untouched.
 
+A hooks module (`hooks/afk-window.mjs`, named under `modules` in
+`hooks/hooks.json`) clears a finished pool window or compacts a waiting one,
+only after a worker asked with `pool.mjs self-clear` or `self-compact`, and only
+while `lib/window-request.mjs` finds nothing against it. A build without hooks
+modules ignores it. A build refuses a module that names an event it does not
+know, so add none without trying the oldest supported build. `node --test` runs
+its scenarios on a stand-in host; the engine's own kit runs the same ones:
+
+```bash
+claude plugin validate . && claude plugin test .   # after a change to the module
+```
+
 ## Local checks (mirror CI)
 
 ```bash

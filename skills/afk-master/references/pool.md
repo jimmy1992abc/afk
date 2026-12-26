@@ -7,7 +7,9 @@ changes there.
 
 A pool is a fixed set of worker windows the operator opens once and keeps,
 each on one model. When a session there has been accepted, the operator types
-`/clear` in its window and you start the next item in it. Nothing is pasted:
+`/clear` in its window, or the window
+[clears itself](#a-window-that-clears-itself), and you start the next item in
+it. Nothing is pasted:
 the operator's only acts in a worker's window are host commands, `/clear` and,
 where you ask, `/model`. Without a pool, sessions open and close as the
 [starter prompt](sessions.md#starter-prompt) describes.
@@ -181,8 +183,9 @@ each turn. For each marker, oldest first:
 
 - **A pool window's key** → that window is `free`: send its `ready to clear`
   row's prompt, or [place](#placing-work) the next row there.
-- **A `busy` window's key** → a live session's context is gone while its run
-  stays: tell the operator, and treat it as
+- **A `busy` window's key** → where you told its session that it may close, the
+  window is `free` like the one above. Otherwise a live session's context is
+  gone while its run stays: tell the operator, and treat it as
   [a lost session](sessions.md#a-lost-session), so it resumes only on the
   operator's word.
 - **This window's key, or no pool window's** → nothing to do.
@@ -207,6 +210,18 @@ operator writes in this window, until it starts. The operator's word, or a
 probe the operator asks for, restarts the count. Until the first marker
 arrives, also probe once, when the operator next writes here, each window that
 waits for a clear with a row ready for it.
+
+### A window that clears itself
+
+Where `pool-self-clear` is [standing](planning.md#standing-rulings), a finished
+worker tells you that its window will clear itself, and the marker arrives
+without the operator. On that line set the window `awaiting clear` and a
+one-shot wakeup for two minutes later. Until the marker arrives, and until that
+wakeup at most, send the window nothing, probe it not and post no `/clear` for
+it: a message keeps it as it is, and a `/clear` the operator types late would
+end the next session there. Without a marker by then, or once the worker tells
+you that the window stays, it waits for the operator's `/clear` like any other
+window; its closing message may say why.
 
 ## Waking
 

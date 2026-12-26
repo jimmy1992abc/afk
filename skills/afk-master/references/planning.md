@@ -182,6 +182,8 @@ Only the operator writes there.
 | Key | Value | What it settles |
 | --- | --- | --- |
 | `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
+| `pool-self-clear` | `on` or `off` | That a finished pool window [clears itself](pool.md#a-window-that-clears-itself). |
+| `pool-self-compact` | `on` or `off` | That a worker [compacts its conversation](worker.md#compacting-while-you-wait) while it waits. |
 | `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
 
 Read them with the helper, which applies the rules below:

@@ -5,16 +5,24 @@
 //   watch <epic-dir>    block until a marker arrives, the pool closes or the watch expires
 //   close-block         the close-window block, so a window never writes it from memory
 //   standing [<key>]    which operator rulings under `## standing` stand, and why another does not
+//   self-clear S<n>     ask that this finished window clears itself after the closing message
+//   self-compact        ask that this waiting window compacts its conversation after this turn
 // Every exit prints one distinct line per outcome; a bad call exits 2, a source
 // it cannot read exits 1.
 
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 import { CLOSE_BLOCK } from '../../lib/close-window.mjs';
 import { POOL_DIR, hookAfkDir, listClearMarkers, windowKey } from '../../lib/pool.mjs';
 import { STANDING_KEYS, readStanding } from '../../lib/standing.mjs';
+import { WAIT_SECONDS, blockersOf, requestPath, writeRequest } from '../../lib/window-request.mjs';
 
-const USAGE = 'usage: pool.mjs key | close-block | standing [<key>] | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]';
+const USAGE = [
+  'usage: pool.mjs key | close-block | standing [<key>] | list <epic-dir> | watch <epic-dir> [--interval-ms N] [--max-minutes M]',
+  '       pool.mjs self-clear S<n> --ledger <path> --worktree <path> [--worktree <path>]... | --worktree none',
+  '       pool.mjs self-compact --ledger <path> --keep "branch: <name>; head: <sha>; open: <findings or none>; awaits: <what>"',
+].join('\n');
 const DEFAULT_INTERVAL_MS = 2000;
 const DEFAULT_MAX_MINUTES = 720;
 
@@ -56,6 +64,54 @@ function standing(key) {
   return lines.join('\n');
 }
 
+// Each `--name value` pair, in order; only `many` may come more than once.
+function parsePairs(args, names, many = '') {
+  const found = Object.fromEntries(names.map((name) => [name, []]));
+  for (let i = 0; i < args.length; i += 2) {
+    const name = args[i].replace(/^--/, '');
+    if (!args[i].startsWith('--') || !names.includes(name)) usage(`unknown option ${args[i]}`);
+    if (!args[i + 1]?.trim()) usage(`${args[i]} needs a value`);
+    if (found[name].length && name !== many) usage(`${args[i]} is given twice`);
+    found[name].push(args[i + 1]);
+  }
+  for (const name of names) if (!found[name].length) usage(`--${name} is missing`);
+  return found;
+}
+
+// The operator hears once why a window stays; the worker repairs what it can.
+function ask(request) {
+  const path = requestPath();
+  if (!path) fail('the window stays as it is: this host does not run the plugin\'s window module');
+  const afkDir = hookAfkDir(process.cwd());
+  if (!afkDir) fail('the window stays as it is: no .afk/ found from this directory');
+  const { command, ...rest } = request;
+  const whole = { command, afkDir, ...rest, window: windowKey() };
+  let blockers;
+  try {
+    blockers = blockersOf(whole);
+  } catch (error) {
+    blockers = [error.message];
+  }
+  if (blockers.length) fail(['the window stays as it is:', ...blockers].join('\n- '));
+  writeRequest(path, whole);
+}
+
+function selfClear(session, args) {
+  if (!/^S\d+$/.test(session ?? '')) usage('self-clear needs the session id, S<n>');
+  const { ledger: [ledger], worktree } = parsePairs(args, ['ledger', 'worktree'], 'worktree');
+  if (worktree.length > 1 && worktree.includes('none')) usage('--worktree none stands alone');
+  const worktrees = worktree[0] === 'none' ? [] : worktree.map((path) => resolve(path));
+  ask({ command: 'clear', session, ledger: resolve(ledger), worktrees });
+  return [...worktrees.filter((path) => !existsSync(path)).map((path) => `no worktree at ${path}: counted as removed`),
+    `asked: end this turn now with the closing message; the window clears itself ${WAIT_SECONDS} seconds later`].join('\n');
+}
+
+function selfCompact(args) {
+  const { ledger: [ledger], keep: [keep] } = parsePairs(args, ['ledger', 'keep']);
+  ask({ command: 'compact', ledger: resolve(ledger), keep });
+  return `asked: end this turn now; the conversation is compacted ${WAIT_SECONDS} seconds later. Read the ledger again before you act`;
+}
+
 function parseWatch(args) {
   const options = { interval: DEFAULT_INTERVAL_MS, maxMinutes: DEFAULT_MAX_MINUTES };
   for (let i = 0; i < args.length; i += 2) {
@@ -87,6 +143,10 @@ if (command === 'key') {
 } else if (command === 'standing') {
   if (rest.length) usage('standing takes one key at most');
   process.stdout.write(`${standing(target)}\n`);
+} else if (command === 'self-clear') {
+  process.stdout.write(`${selfClear(target, rest)}\n`);
+} else if (command === 'self-compact') {
+  process.stdout.write(`${selfCompact(process.argv.slice(3))}\n`);
 } else if (command === 'list' || command === 'watch') {
   if (!target) usage(`${command} needs the epic directory`);
   const pool = join(target, POOL_DIR);
