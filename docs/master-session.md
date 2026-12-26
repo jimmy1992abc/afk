@@ -107,9 +107,9 @@ windows, each on one model, for as long as you like:
 
 A worker that has sent the master nothing for 50 minutes, and is not ready to
 close, gets one message: what the master owes it, or a question where it
-stands. A second silence marks it lost. The one exception is a worker that
-said what it waits for, an event or a time: the master asks it once that has
-come and it is still quiet.
+stands. A question left unanswered for another 50 minutes marks it lost. The
+one exception is a worker that said what it waits for, an event or a time: the
+master asks it once that has come and it is still quiet.
 
 A usage limit pauses every session on the account, and nothing resumes a
 window that stayed open; `auto-resume` acts only when a window is opened. When
