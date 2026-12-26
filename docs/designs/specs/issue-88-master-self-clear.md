@@ -87,6 +87,8 @@ Everything is off without `master-self-clear` and its grant line.
 - That `pending: none` is true, that a question's options are whole, and that
   the file holds everything the conversation knew is level 3.
 - A question written without a question mark is not recognised as one.
+- An answer a person gives in a host dialog is no message, so the 30 minutes do
+  not count from it.
 - The master's earlier posts leave the window; the host keeps them in its
   session history.
 - Between the last check and the host's own start of `/clear` nothing can keep
