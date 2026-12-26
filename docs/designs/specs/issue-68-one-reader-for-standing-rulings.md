@@ -21,9 +21,16 @@ Issue stays open for the gate keys.
   was built and taken out again before the merge. The internal review found that
   its id for a grant line left out what followed a `#`, so a decision made under
   a wider grant would have outlived a narrowing. The rule for this area was set
-  beforehand: a finding of that weight takes the form out whole.
+  beforehand: a finding of that weight takes the form out whole. A second form,
+  #87, ended the same way; its findings are on #68.
 - **Writing `## standing` from a master.** Three passes found P1s there; only
   the operator writes it.
+
+## Limits
+
+- A line that sets a key to `off` and fails a check, a missing time for example,
+  withdraws nothing: the key reads as unset, so an approval on a board still
+  holds. The helper prints the reason, and the master says it once.
 
 ## Direction audits
 

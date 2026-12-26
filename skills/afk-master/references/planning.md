@@ -175,7 +175,8 @@ the operator changes it: its windows are the places live sessions take.
 
 `## standing` in `.afk/config.md` holds rulings the operator made once for
 every master, so no master asks them again. Each key has a `<key>-grant` line
-on one line: who gave it, when (UTC), and the words in English paraphrase.
+on one line: who gave it, when, as `YYYY-MM-DD HH:MM UTC`, and the words in
+English paraphrase. Everything on that line is the grant, also after a `#`.
 Only the operator writes there.
 
 | Key | Value | What it settles |
@@ -190,7 +191,7 @@ node "<plugin-root>/skills/afk-master/pool.mjs" standing [<key>]
 ```
 
 A key is standing only when its value is valid and its grant line is not blank
-and gives its UTC time, each on one line of its own. A key it prints as not
+and gives its UTC time in that form, each on one line of its own. A key it prints as not
 standing is unset: ask as you would without it, and say once the reason it
 gives. An absent key is unset. A standing `off` withdraws a
 key. For `session-limit` it leaves the limit to the

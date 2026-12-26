@@ -160,7 +160,8 @@ saying who gave it, when, and the words:
 - `session-limit: <n>` — how many worker sessions may be live at once.
 
 `node "<plugin-root>/skills/afk-master/pool.mjs" standing` shows which keys
-stand and why another does not, for example a grant line without its UTC time.
+stand and why another does not, for example a grant line without its time in the
+form `YYYY-MM-DD HH:MM UTC`.
 
 Tell a master in its window that a ruling holds for every later master and it
 shows you the lines to add; you set them. A narrowing or withdrawal, said in

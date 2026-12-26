@@ -257,8 +257,8 @@ test('#68: standing rulings are config keys with their grants, read at intake, c
   const rules = part('planning', 'Standing rulings');
   for (const key of STANDING_KEYS) assert.ok(rules.includes(`\`${key}\``), `the standing section names ${key}`);
   all(rules, [/`## standing` in `\.afk\/config\.md`/,
-    /`<key>-grant` line on one line: who gave it, when \(UTC\), and the words in English paraphrase/,
-    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time, each on one line of its own/,
+    /`<key>-grant` line on one line: who gave it, when, as `YYYY-MM-DD HH:MM UTC`, and the words in English paraphrase\. Everything on that line is the grant, also after a `#`/,
+    /A key is standing only when its value is valid and its grant line is not blank and gives its UTC time in that form, each on one line of its own/,
     /A key it prints as not standing is unset: ask as you would without it, and say once the reason it gives/,
     /Read the key again before each use/,
     /Only the operator writes there\./,
