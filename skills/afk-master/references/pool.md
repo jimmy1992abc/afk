@@ -77,9 +77,10 @@ note naming the window and its model.
 
 A window not yet cleared still carries its last session, which costs tokens
 and an earlier compaction. Send into a window not yet cleared only when the
-operator asks, and then say in place of the guard that the earlier session is
-finished and accepted and that this is a new session with a new run-id and
-worktree.
+operator asks, and then either say in place of the guard that the earlier
+session is finished and accepted and that this is a new session with a new
+run-id and worktree, or run the item there as
+[a shell](#a-shell-in-a-window-not-cleared).
 
 ## Sending a prompt
 
@@ -108,6 +109,33 @@ worktree.
    before the send and record the reason in its rows' note. Where the pool's
    approval is withdrawn, apply [a withdrawn approval](#a-withdrawn-approval).
    Otherwise repair what failed and send again under these steps.
+
+## A shell in a window not cleared
+
+`/clear` stays the rule. While nobody can clear a finished window, it can still
+run an item without carrying its old conversation into the work: the window
+passes messages, and one fresh subagent does the item. Use this only where the
+operator asks for it, or a standing approval for it stands under `## Policy`.
+
+- **Size.** Give it only a [small](planning.md#session-plan) item that asks for
+  no more than the prompt cache's lifetime: after a longer wait the window's
+  next call writes its whole old context again. The number of items is not
+  limited.
+- **Host rules.** Repeat in the item's prompt every rule of this host the
+  window's old conversation knew, each with its purpose: the subagent knows
+  none of them, and a rule without its purpose is kept to the letter only.
+- **After it.** Its window stays `awaiting clear`, so the operator still clears
+  it later. [Accept](acceptance.md) its result like any other session's.
+
+Save the item's prompt as for any session, and in step 2 of
+[sending a prompt](#sending-a-prompt) put this in place of the guard:
+
+```text
+[S<n> <subject>] Act as a shell for this item. The session this window held is finished and accepted.
+Start one fresh subagent on <model> with this line alone: "Read <absolute path of prompts/S<n>.md> whole and do what it says."
+Send me its result word for word. If it asks something, send me the question word for word, and give the same subagent my answer word for word.
+Use at most four calls for the item, and two more for each question. Read no file of the item, review nothing, add nothing and start no second subagent.
+```
 
 ## A withdrawn approval
 

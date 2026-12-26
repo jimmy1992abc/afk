@@ -25,7 +25,9 @@ the approval; every other condition above still holds. A standing
 nothing and tell the master. Record that approval in the ledger as the source of the
 prompt's lines. Otherwise apply nothing and tell the master what failed. A
 window that holds an earlier session, finished or not, never starts a second
-one: reply `holding <S#>` to the master.
+one: reply `holding <S#>` to the master. A message to act as
+[a shell](pool.md#a-shell-in-a-window-not-cleared) starts no session here:
+check it against the same conditions, then do only what it says.
 
 Once a prompt applies, claim the run under the driver's kickoff, then:
 
