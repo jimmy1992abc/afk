@@ -18,6 +18,11 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.5.3
+
+- **Remotes read as git reads them:** a remote whose path the URL parser would rewrite, and a `<transport>::<address>` remote, name no repository, so no Issue is read or labelled in another one. Set `github-repository` under `## forge` where that applies to you.
+- **Economy notices:** a worker is told the stall interval in its starter prompt, and a log read keeps every notice of a skipped or not evaluated check. See the [release notes](docs/releases/1.5.3.md).
+
 ## What's new in 1.5.2
 
 - **Master session, a stall check with one exception:** a worker silent for 50 minutes is asked where it stands, with economy mode on or off, unless it said what it waits for: an event or a time. When that has come and the worker is still quiet, the master asks at once.

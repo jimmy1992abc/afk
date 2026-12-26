@@ -30,8 +30,9 @@ one: reply `holding <S#>` to the master.
 Once a prompt applies, claim the run under the driver's kickoff, then:
 
 - **Record the prompt in the run ledger** — the epic, the master, the scope,
-  the policy, the merge word, the standing keys and the project gates — so a
-  resume keeps this route.
+  the policy, the merge word, the standing keys, the project gates and the
+  stall interval, 50 minutes where the prompt names none — so a resume keeps
+  this route.
 - **Work in a linked worktree this session creates**, unless its checkout is
   already one no other session uses: sessions of one epic run side by side in
   one repository.
@@ -124,10 +125,10 @@ led by `[S<n> <subject>]`. Tell the master:
 - a question, under [asking](#asking);
 - an item it cannot move on, with what blocks it and what would clear it;
 - with economy on or off, before you go idle with work unfinished or start a
-  step that will keep you silent past the stall interval, your
-  [stated wait](sessions.md#a-stated-wait) in one line: what you wait on, who
-  owes the next step, and the event or the UTC time that ends it, with a time
-  beside any event the master cannot see for itself;
+  step that will keep you silent past the stall interval the ledger records,
+  your [stated wait](sessions.md#a-stated-wait) in one line: what you wait on,
+  who owes the next step, and the event or the UTC time that ends it, with a
+  time beside any event the master cannot see for itself;
 - what the operator decided in this window that the board tracks, including
   the answer to a choice put to the operator here, and a narrowing or
   withdrawal of a standing key the operator gave in this window, with the

@@ -334,7 +334,7 @@ test('#78: a stated wait is the one exception to the stall check, it ends, and o
     /Set it again after each check and each message you receive, never on a fixed beat/,
     /A wait for an event alone sets no wakeup: at the start of each turn, look whether it has happened/]);
   assert.match(part('sessions', 'A lost session'), /A session in a \[stated wait\]\(#a-stated-wait\) is not lost/);
-  assert.match(part('worker', 'Reporting'), /with economy on or off, before you go idle with work unfinished or start a step that will keep you silent past the stall interval, your \[stated wait\]\(sessions\.md#a-stated-wait\) in one line: what you wait on, who owes the next step, and the event or the UTC time that ends it/);
+  assert.match(part('worker', 'Reporting'), /with economy on or off, before you go idle with work unfinished or start a step that will keep you silent past the stall interval the ledger records, your \[stated wait\]\(sessions\.md#a-stated-wait\) in one line: what you wait on, who owes the next step, and the event or the UTC time that ends it/);
   assert.match(part('pool', 'Waking'), /a one-shot wakeup set for the earliest check time across the live sessions, as \[the next check\]\(sessions\.md#the-next-check\) says/);
   assert.match(part('pool', 'Waking'), /it never stands in for that wakeup/);
   assert.match(section(read(ref('board')), 'Status'), /\| `working` \|.*stated wait/);
@@ -359,6 +359,14 @@ test('#39: a routine post shows the live work, the full list waits for a session
   assert.equal(count(ending, CLOSE_BLOCK), 1, 'the master wrap-up carries the same block');
   assert.match(prose(finishing), /`is stopped at its checkpoint\.` on the closing line in place of `is finalised\.`; the block is the same in every window/);
   assert.ok(!skillText().includes('is finalised. You can close this window now'), 'the session id stays out of the block');
+});
+
+test('#74: the stall interval reaches the worker that has to announce a long step', () => {
+  const prompt = section(read(ref('sessions')), 'Starter prompt');
+  assert.match(prompt, /^Stall interval: <minutes: the number under the board's policy, or 50>$/m);
+  assert.match(part('sessions', 'Talking to a session'), /a changed stall interval/);
+  assert.match(part('worker', 'Check in'), /the stall interval, 50 minutes where the prompt names none/);
+  assert.match(part('worker', 'Reporting'), /silent past the stall interval the ledger records/);
 });
 
 test('#76: a finishing session gets a table of every session, and the three files agree', () => {
@@ -613,7 +621,7 @@ test('R6 and R7: sessions and models are planned first, then each gets a starter
   assert.match(prose(section(planning, 'Confirming the plan')), /Wait for the operator's confirmation once/);
   const starter = section(read(ref('sessions')), 'Starter prompt');
   for (const field of ['/afk <items>', 'Session:', 'Label:', 'Epic:', 'Master:', 'Model:', 'Scope:', 'Depends on:', 'Shares files with:',
-    'Policy:', 'Merge word:', 'Approvals:', 'Project gates:', 'Decided:', "Master's suggestions:", 'Protocol:']) {
+    'Policy:', 'Merge word:', 'Approvals:', 'Project gates:', 'Stall interval:', 'Decided:', "Master's suggestions:", 'Protocol:']) {
     assert.ok(starter.includes(field), `starter prompt field ${field}`);
   }
   all(prose(starter), [/only when that session can start: every blocker of every row it holds has landed and been accepted, and the \[session limit\]\(planning\.md#session-limit\) has a place for it/,
@@ -642,7 +650,7 @@ test('R9: the board is a file, re-posted on change and not on every message, and
   all(part('board', 'Posting the board'), [/end of any turn in which a row was added, a status changed or `## Needs operator` changed — once/,
     /Put it last in the message/, /none of those changes, do not post it/]);
   assert.match(part('board', 'Needs operator'), /only the operator can do.*Remove an entry when evidence shows it resolved/);
-  all(part('skill', 'Quiet transcript'), [/Never poll the peer listing/, /one child/, /exit status and failing lines/, /Batch/]);
+  all(part('skill', 'Quiet transcript'), [/Never poll the peer listing/, /one child/, /read only the exit status, the failing lines and every notice of a skipped, not evaluated or incomplete check/, /Batch/]);
   all(part('board', 'Keeping it current'), [/Write the file first, then speak.*never rebuild the board from the conversation/,
     /A status changes only on evidence/, /Unknown stays unknown/, /silence is never agreement or completion/,
     /nothing wakes this session when the wait ends/]);
