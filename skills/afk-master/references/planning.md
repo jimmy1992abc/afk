@@ -48,8 +48,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
    [its line](continuous.md#the-merge-word) alone. Read
    `## standing` in `.afk/config.md` as [standing rulings](#standing-rulings)
    says, and resolve the economy mode as
-   [economy](../../afk/references/economy.md#resolving-the-mode) says; record
-   both under `## Policy`.
+   [economy](../../afk/references/economy.md#resolving-the-mode) says and the
+   [finding classes](../../afk/references/review-convergence.md#finding-classes)
+   as theirs says; record all three under `## Policy`.
 6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each

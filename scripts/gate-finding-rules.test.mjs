@@ -102,8 +102,8 @@ test('all gate skills explicitly read common admission before triage', () => {
 
 test('confirmed structural P2 repairs remain in scope', () => {
   assert.match(afkSkill, /confirmed in-scope structural findings, including P2/i);
-  assert.match(afkSkill, /one\s+final pass after structural/i);
-  assert.match(afkSkill, /Unverified\s+or out-of-scope suggestions authorize no edits/i);
+  assert.match(afkSkill, /one final pass after structural/i);
+  assert.match(afkSkill, /Unverified or out-of-scope suggestions authorize no edits/i);
 });
 
 test('gate routes retain the common minimal batch boundary', () => {

@@ -36,7 +36,8 @@ direction, or more than about a month ago. Hold it against today's code, the
 decisions since and how the project works now. Where it is outdated, keep its
 spirit and direction and design it anew: its old slices, thresholds and numbers
 bind nobody. The plan names in a few lines what still holds and what replaces
-what; a change of scope is still the operator's to approve.
+what; a change of scope, or of an acceptance criterion the operator wrote, is
+still theirs to approve.
 
 ### 2 — Read the code
 

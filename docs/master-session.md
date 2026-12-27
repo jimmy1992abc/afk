@@ -69,9 +69,9 @@ window, and a worker prints the message for you to carry back.
    names that window for you and shows one table of every session with its
    topic, model and progress; you can ask for that table at any time. Its own
    window shows the block only at its end.
-6. Items that arrive mid-cycle, or that are too large, are held. Only a defect
-   that does major harm or goes wrong in normal use becomes a follow-up; a
-   smaller risk is recorded and left open. If you tell
+6. Items that arrive mid-cycle, or that are too large, are held. With the
+   finding classes on, only a defect that does major harm or goes wrong in
+   normal use becomes a follow-up; a smaller risk is recorded and left open. If you tell
    the master once to open every follow-up as an Issue, it opens each one
    itself; otherwise it asks you about each. Once the master holds 6 items, or
    after its first compaction, it starts no new item and recommends a new

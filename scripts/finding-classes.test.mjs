@@ -18,7 +18,7 @@ test('a new config writes the classes on; blank reads as on and a wrong value as
   const template = fileURLToPath(new URL('../templates/afk-config.example.md', import.meta.url));
   assert.equal(readConfigSectionValue(template, 'review', 'finding-classes'), 'on');
   all(prose(classes), [/`## review` → `finding-classes`/, /absent or blank is `on`/, /`off` keeps the rules of 1\.5\.0/,
-    /Any other value is a config error: report it once and read it as `off`, the side that repairs more/]);
+    /Any other value is a config error: report it once and read it as `off`, the side that repairs more\. Record the value and its source; a run under way that recorded none keeps `off`/]);
   assertRoute(read('skills/afk/references/kickoff.md'), 'review-convergence.md#finding-classes');
 });
 
@@ -58,7 +58,7 @@ test('a kept verdict covers C fixes and D records alone, and every narrowed sent
     ['skills/afk/references/external-review.md', [/cover the same final revision, or be \[kept\]/, /invalidates every stamp that is not \[kept\]/]],
     ['skills/afk/references/review-evidence.md', [/A \[kept verdict\]\([^)]+\) reads as a changed target here/]],
     ['skills/afk/references/economy.md', [/or where a \[kept verdict\]\([^)]+\) rests on it/]],
-    ['skills/afk-internal-review/SKILL.md', [/clean on the same `HEAD`, or a \[kept\]/]],
+    ['skills/afk-internal-review/SKILL.md', [/clean on the same `HEAD` or a \[kept verdict's\]/]],
     ['skills/afk-master/references/acceptance.md', [/save a \[kept verdict\]\([^)]+\) once you have read the diff between the two heads/]],
   ]) {
     const text = read(path);
@@ -70,7 +70,7 @@ test('a kept verdict covers C fixes and D records alone, and every narrowed sent
 test('the default allowance is one batch a stage, and the roles run again only after an A or a B', () => {
   all(part(CONVERGENCE, 'Review-cycle allowance'), [
     /one internal review with one repair batch and a narrow re-check of that batch, repeated only while an A or a B is open; then one pass of each configured external role with one repair batch for its findings/,
-    /run again, from the outer one, only after a batch that fixed an A or a B/,
+    /After a repair batch the roles run again, from the outer one, only if it fixed an A or a B; a verdict void for another reason, such as a moved merge-base or a changed profile, is asked for again and spends no batch/,
     /once its batch is spent has exhausted the allowance/,
     /A batch of C fixes alone is no cycle and spends no batch/,
     /a red suite, a failed check or project gate or a `rework`, end at the \[root-cause checkpoint\]/,
@@ -87,7 +87,7 @@ test('only an A or a B becomes a follow-up, and repairs take one session at a ti
 });
 
 test('an old issue is checked first, an issue closes with its PR, and one reading precedes the external roles', () => {
-  assert.match(part('skills/afk-spec-planner/SKILL.md', '1 — Read the issue'), /before the project's last change of direction, or more than about a month ago.*keep its spirit and direction and design it anew.*a change of scope is still the operator's to approve/);
+  assert.match(part('skills/afk-spec-planner/SKILL.md', '1 — Read the issue'), /before the project's last change of direction, or more than about a month ago.*keep its spirit and direction and design it anew.*a change of scope, or of an acceptance criterion the operator wrote, is still theirs to approve/);
   checkInstructionLink('skills/afk-master/references/planning.md', '../../afk-spec-planner/SKILL.md#1--read-the-issue');
   assert.match(prose(read('skills/afk/references/publication.md')), /An Issue closes with the PR that does all of it.*A check still owed after the merge stands in the PR body and keeps no Issue open/);
   assert.match(prose(read('skills/afk/SKILL.md')), /One reading before the external roles: read the whole diff once.*Put every fix in one push/);

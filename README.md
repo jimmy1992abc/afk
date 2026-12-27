@@ -291,8 +291,8 @@ expand the task. `finding-classes: off` under `## review` keeps the rules of
 deferred one leaves auto-merge for the operator to authorize.
 
 By default a PR gets one internal review, repaired and re-checked while an A or
-a B is open, and one pass of each external role with one repair batch. The
-external roles run again only after a batch that fixed an A or a B. With the classes off there is no numeric repair cap. An
+a B is open, and one pass of each external role with one repair batch. After a
+repair batch the external roles run again only if it fixed an A or a B. With the classes off there is no numeric repair cap. An
 explicit kickoff instruction or
 `## review` → `max-fix-cycles` configuration may set one. When set, phases,
 roles and resumes share the recorded allowance. Initial review is comprehensive;

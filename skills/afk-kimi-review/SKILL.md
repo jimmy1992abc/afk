@@ -31,9 +31,9 @@ The helper `kimi-gate.mjs` ships with this skill and travels with the plugin.
 
 ## Metering
 
-Metered like any external gate — keep invocations to a minimum. Batch minimal admitted P1 fixes into one content pass, self-review, then
-re-run once. Record every other disposition together at the end without editing
-a clean revision.
+Metered like any external gate — keep invocations to a minimum. Batch the repairs into one content pass and self-review it;
+[the allowance](../afk/references/review-convergence.md#review-cycle-allowance)
+says what the batch holds and whether the gate runs again.
 
 ## Review context
 

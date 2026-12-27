@@ -128,9 +128,7 @@ repairs `OUTSTANDING` and does not authorize another automatic content pass.
 ### Final report — only when internal review AND all configured roles are clean
 
 Once this review has no open blockers **and** all configured external roles have
-returned clean on the same `HEAD`, or a
-[kept](../afk/references/review-convergence.md#a-kept-verdict) verdict's, and
-merge-base, and the final full suite is
+returned clean on the same `HEAD` or a [kept verdict's](../afk/references/review-convergence.md#a-kept-verdict), and merge-base, and the final full suite is
 green, write the full human report: summary, decision and rationale, everything
 reviewed, residual risk, and the production-readiness checklist.
 

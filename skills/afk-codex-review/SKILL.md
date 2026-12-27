@@ -31,9 +31,9 @@ The helper `codex-gate.mjs` ships with this skill and travels with the plugin.
 
 ## Metering
 
-Codex calls are metered — keep invocations to a minimum. Batch minimal admitted P1 fixes into one content pass, self-review, then re-run
-once. Record every other disposition together at the end without editing a clean
-revision. Never spend a round-trip on a small or doc-only observation.
+Codex calls are metered — keep invocations to a minimum. Batch the repairs into one content pass and self-review it;
+[the allowance](../afk/references/review-convergence.md#review-cycle-allowance)
+says what the batch holds and whether the gate runs again. Never spend a round-trip on a small or doc-only observation.
 
 ## Review context
 

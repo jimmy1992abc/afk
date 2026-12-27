@@ -11,7 +11,8 @@ stage's own output and exit conditions. For role selection read
 Resolve `## review` → `finding-classes` in `.afk/config.md` at kickoff: absent
 or blank is `on`. `off` keeps the rules of 1.5.0, marked here as "with the
 classes off". Any other value is a config error: report it once and read it as
-`off`, the side that repairs more. Record the value and its source.
+`off`, the side that repairs more. Record the value and its source; a run under
+way that recorded none keeps `off`.
 
 Give every defect, review finding and gate finding one class before any work on
 it, in one line: the trigger, the result, the reason. Build no study to
@@ -65,13 +66,16 @@ classes off no verdict is kept.
 With the [classes](#finding-classes) on, the default is one internal review with
 one repair batch and a narrow re-check of that batch, repeated only while an A
 or a B is open; then one pass of each configured external role with one repair
-batch for its findings. The roles run again, from the outer one, only after a
-batch that fixed an A or a B. A role that finds an A or a B once its batch is
-spent has exhausted the allowance: narrow the scope, or stop as below. A batch of C fixes alone is no cycle and
-spends no batch. The design stage and the self-review keep their own rounds. The
-internal review's loop, and the repair of a red suite, a failed check or project
-gate or a `rework`, end at the [root-cause checkpoint](#root-cause-checkpoint) instead
-of a number. With the classes off there is no numeric repair cap by default.
+batch for its findings. After a repair batch the roles run again, from the outer
+one, only if it fixed an A or a B; a verdict void for another reason, such as a
+moved merge-base or a changed profile, is asked for again and spends no batch. A
+role that finds an A or a B once its batch is spent has exhausted the allowance:
+stop as below, and name a narrower scope that would clear it. A batch of C fixes
+alone is no cycle and spends no batch. The design stage and the self-review keep
+their own rounds. The internal review's loop, and the repair of a red suite, a
+failed check or project gate or a `rework`, end at the
+[root-cause checkpoint](#root-cause-checkpoint) instead of a number. With the
+classes off there is no numeric repair cap by default.
 
 A cycle is a batch of review-driven content changes followed by closure and
 regression review. Initial implementation and initial reviews do not consume
@@ -204,12 +208,12 @@ concern prevents safe completion: retain `OUTSTANDING`, without manufacturing
 certainty or accepting the risk.
 
 **Keep the minimal causal fix.** With the classes on, repair A, B and C in one
-batch, documentation and cosmetic items among the C. With them off, fix
-confirmed in-scope structural findings, including P2, in one batch, and defer
-documentation and cosmetic items to one final pass after structural closure; a
-recorded decision may defer a structural P2, and an
-unfixed structural P2 remains operator-owned at the merge boundary. Unverified
-or out-of-scope suggestions authorize no edits.
+batch, documentation and cosmetic items among the C. With them off:
+Fix confirmed in-scope structural findings, including P2, in one batch.
+Defer documentation and cosmetic items to one final pass after structural
+closure. A recorded decision may defer a structural P2 to the operator-owned
+merge boundary. An unfixed structural P2 remains operator-owned at the merge
+boundary. In both: Unverified or out-of-scope suggestions authorize no edits.
 
 After a repair batch, self-review the affected surface before rerunning an
 external role. Record that verification with the batch; this is part of the
