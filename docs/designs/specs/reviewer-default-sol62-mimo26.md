@@ -14,8 +14,8 @@ Issue #75.
 ## Why
 
 A gate pass is mostly cached input, and per token Astra costs four times as much
-as Sol, in dollars and in Codex credits. The operator chose the best-value model
-for every pass and Astra for a signature. The rates and their date are in
+as Sol, in dollars and in Codex credits. The default is the best-value model;
+Astra is for a pass that stands as a signature. The rates and their date are in
 [models and pricing](../../models-and-pricing.md).
 
 MiMo V2.6 Pro has the rates V2.5 Pro had and is in every Token Plan tier. On
