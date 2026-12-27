@@ -73,8 +73,8 @@ test('the default allowance is one batch a stage, and the roles run again only a
     /run again, from the outer one, only after a batch that fixed an A or a B/,
     /once its batch is spent has exhausted the allowance/,
     /A batch of C fixes alone is no cycle and spends no batch/,
-    /a red suite, a failed check or gate or a `rework`, end at the \[root-cause checkpoint\]/,
-    /An explicit allowance is shared across design/,
+    /a red suite, a failed check or project gate or a `rework`, end at the \[root-cause checkpoint\]/,
+    /An explicit allowance is shared across design, self-review and internal\/external roles\. Every allowance, a role's spent batch included, survives provider changes/,
     /`max-fix-cycles` in `\.afk\/config\.md`, else the default above, as for a blank value/]);
   assert.match(part('skills/afk/references/publication.md', 'Merge bar'), /on, a recorded D bars nothing\. With them off, a deferred structural P2/);
   assert.match(part('skills/afk-master/references/acceptance.md', 'Which report ends a session'), /a recorded D or an out-of-scope follow-up is no such finding/);

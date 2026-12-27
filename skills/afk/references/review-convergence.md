@@ -69,8 +69,8 @@ batch for its findings. The roles run again, from the outer one, only after a
 batch that fixed an A or a B. A role that finds an A or a B once its batch is
 spent has exhausted the allowance: narrow the scope, or stop as below. A batch of C fixes alone is no cycle and
 spends no batch. The design stage and the self-review keep their own rounds. The
-internal review's loop, and the repair of a red suite, a failed check or gate or
-a `rework`, end at the [root-cause checkpoint](#root-cause-checkpoint) instead
+internal review's loop, and the repair of a red suite, a failed check or project
+gate or a `rework`, end at the [root-cause checkpoint](#root-cause-checkpoint) instead
 of a number. With the classes off there is no numeric repair cap by default.
 
 A cycle is a batch of review-driven content changes followed by closure and
@@ -108,7 +108,8 @@ cycles, accepted finding IDs and dispositions, repair revision, validation and
 net-progress results. Reserve the next cycle before the first review-driven content edit.
 An unfinished reserved cycle resumes its existing validation; a later batch of
 review-driven edits consumes the next cycle. An explicit allowance is shared across
-design, self-review, internal/external roles, provider changes, sequence restarts, scheduled ticks, and resumes.
+design, self-review and internal/external roles. Every allowance, a role's spent batch included,
+survives provider changes, sequence restarts, scheduled ticks, and resumes.
 Neither provider retries without content edits nor fresh initial reviews consume
 a fix cycle, but all attempts remain recorded. Reconstruct missing consumption
 from saved revisions and findings; if you cannot reconstruct it, mark further
