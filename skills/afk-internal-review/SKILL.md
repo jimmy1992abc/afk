@@ -104,17 +104,21 @@ decision: APPROVE | APPROVE-WITH-COMMENTS | BLOCK
 blockers:
   - id — file:line — contract/invariant — reachable evidence — consequence — minimal causal fix
 risks:
-  - id — P2 — file:line — demonstrated structural risk — operator merge decision pending
+  - id — class D — file:line — trigger and result — its record
 suggestions:
-  - file:line — improvement
+  - file:line — improvement, or a class C repair
 verify: targeted tests run and results, or "none needed"
 ```
 
 Hand this back to be fixed; re-review after fixes. Never emit APPROVE while a
 blocker is open. A reported concern begins `UNTRIAGED`; admit it as a blocker only
-after every blocker field above is demonstrated. Otherwise classify it P2,
-minor, or out-of-scope without changing scope. Put a demonstrated structural P2
-under risks so it cannot disappear into suggestions; minor and out-of-scope
+after every blocker field above is demonstrated; with the
+[finding classes](../afk/references/review-convergence.md#finding-classes) on, a
+blocker is an A or a B and names which. Otherwise classify it P2,
+minor, or out-of-scope without changing scope. With the classes off, put a
+demonstrated structural P2 under risks as
+`id — P2 — file:line — demonstrated structural risk — operator merge decision pending`
+so it cannot disappear into suggestions; minor and out-of-scope
 items go under suggestions. Apply the [common minimal-fix boundary](../afk/references/review-convergence.md)
 before any review-driven edit.
 
@@ -124,7 +128,9 @@ repairs `OUTSTANDING` and does not authorize another automatic content pass.
 ### Final report — only when internal review AND all configured roles are clean
 
 Once this review has no open blockers **and** all configured external roles have
-returned clean on the same `HEAD` and merge-base, and the final full suite is
+returned clean on the same `HEAD`, or a
+[kept](../afk/references/review-convergence.md#a-kept-verdict) verdict's, and
+merge-base, and the final full suite is
 green, write the full human report: summary, decision and rationale, everything
 reviewed, residual risk, and the production-readiness checklist.
 
@@ -148,7 +154,8 @@ reviewed, residual risk, and the production-readiness checklist.
   invariant anchor, reachable trigger, demonstrated wrong consequence,
   pre-merge necessity, and minimal causal fix. Severity from a reviewer is a
   proposal, not an admission.
-- Never present a structural P2 as auto-merge-safe. It may coexist with an
+- With the finding classes off, never present a structural P2 as
+  auto-merge-safe. It may coexist with an
   approval stamp, but the operator owns that risk at the merge boundary.
 - Never merge, push, or deploy — the review ends at the verdict.
 - Always cite `file:line`; always read surrounding context, not only the diff.

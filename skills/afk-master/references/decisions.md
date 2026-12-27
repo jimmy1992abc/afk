@@ -16,7 +16,12 @@ operator is being asked to sign.
    below. If so, answer naming that source, marked as your reading and not the
    operator's decision, record it, and tell the operator in one line
    afterwards.
-3. **Otherwise brief the operator.** Set the row to `decision` and record the
+3. **Settle a small design question yourself**: how to build, inside the item's
+   scope, what is already decided. Label the answer as your own judgment, record
+   it, and tell the operator in one line afterwards. A major change is never
+   yours: one that changes a limit, the direction or a ruling of the operator,
+   or sets behaviour they have not decided; nor is anything on the list below.
+4. **Otherwise brief the operator.** Set the row to `decision` and record the
    decision under `## Decisions` with an id. An item its session cannot move on
    is briefed the same way — what blocks it and what would clear it — when
    clearing it is the operator's to do.

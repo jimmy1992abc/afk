@@ -66,9 +66,9 @@ design-stage external gate (opt-in pilot, default off; one role per evaluation �
 [external design review](references/design-review.md#external-design-review)) → tests
 first (targeted) → implementation → adversarial sweep →
 commit → push early and open a Draft PR (unless `remote-ci: off`) →
-**internal review** (`afk-internal-review`) → triage
-every finding and
-batch-fix confirmed in-scope structural findings, including P2 →
+**internal review** (`afk-internal-review`) →
+[class](references/review-convergence.md#finding-classes) every finding and
+repair in one batch → one reading of the whole diff →
 **external gate(s)** ([loop, closure, and termination](references/review-convergence.md)) →
 **full test suite once** (the project's test command from `.afk/config.md`) on
 the final commit → local completion if `off`, otherwise mark Ready for review
@@ -78,6 +78,9 @@ than the code.
 - Scale design/debate depth to the work: mechanical, well-specified work gets a
   brief design and one debate round; design-heavy work gets the full treatment.
   Never scale down tests or gates.
+- **One reading before the external roles:** read the whole diff once as someone
+  who sees nothing else, each claim in a comment, a document or the PR body
+  against the code. Put every fix in one push.
 - **Local completion** requires all configured independent roles and the final local suite,
   with the same finding dispositions as the review waterfall. It is not CI approval.
 - **Green** = the full test suite green on the final commit, and that commit's
@@ -115,7 +118,8 @@ authorizes a new guard or fallback. Only stop for: out-of-scope work, a destruct
 outward-facing action without authorization, or genuine ambiguity with no safe
 default. Never merge a PR that is not green or has an open finding — open
 meaning `UNTRIAGED`, `Contested`, or an admitted P1 without a closing
-disposition. Deferred minor/out-of-scope notes do not bar merge; a structural P2
+disposition. Deferred notes and a recorded class D do not bar merge; with the
+finding classes off, a structural P2
 uses the operator-owned auto-merge bar in [publication](references/publication.md#merge-bar).
 Never touch
 another session's branch; never deploy (merge ≠ deploy).

@@ -214,23 +214,23 @@ test('#53: a standing merge-word delegation passes to every next master until th
   assert.ok(section(read(ref('sessions')), 'Starter prompt').includes("Merge word: <the master, in the operator's words with their source, naming the standing delegation as that source where there is one; or the owner; or unset>"), 'the starter prompt names the standing source');
 });
 
-test('#54: follow-ups are triaged when opened, drained by a reserved slot, reconciled at intake and counted', () => {
+test('#54: follow-ups are triaged when opened, drained by a reserved slot with the finding classes off, reconciled at intake and counted', () => {
   const triage = prose(section(read(ref('handover')), 'Triage'));
-  all(triage, [/Give each follow-up one class when it is opened, and record the class at the start of its row's note/,
+  all(triage, [/Give each follow-up one mark when it is opened, and record the mark at the start of its row's note/,
     /`fold`: small and on the reporting session's own surface\./,
     /By default a fold joins that session after its current item, unless that session is at risk/,
     /Joining widens that session's scope, so it reaches the session only as an \[approval\]\(sessions\.md#relaying-an-approval\) the operator gave; a standing approval to fold follow-ups, recorded under `## Policy`, covers each one/,
     /Without one, the row is `blocked` on the operator's approval, asked under `## Needs operator` at the next \[phase point\]\(sessions\.md#starter-prompt\) at the latest, and it is `next` if the operator declines\. Once approved, it is `blocked` on that session's current item until the session starts it\. If that session ends first, the row becomes `next`/,
     /`next`: a `handover` row for the next master/,
     /`park`: a `handover` row that waits on a named event or date, written in its note\. It travels in the handover prompt but is not counted as held work/,
-    /Neither the first items nor the drain slot take it until its event has happened or its date has passed, checked at \[intake\]\(planning\.md#intake\); then it is `next`/]);
-  all(part('planning', 'Intake'), [/Reserve at least one PBI for held follow-ups: the drain slot\. It takes held `next` rows oldest first, small related ones bundled into one session that counts as one PBI, planned and confirmed like any other session/,
+    /Neither the first items nor the drain slot or repair session take it until its event has happened or its date has passed, checked at \[intake\]\(planning\.md#intake\); then it is `next`/]);
+  all(part('planning', 'Intake'), [/\(\.\.\/\.\.\/afk\/references\/review-convergence\.md#finding-classes\) off, reserve at least one PBI for held follow-ups: the drain slot\. It takes held `next` rows oldest first, small related ones bundled into one session that counts as one PBI, planned and confirmed like any other session/,
     /Check each `park` row's event or date: a row whose event has happened or whose date has passed becomes `next`, and the rest take no slot/,
     /a \[`fold`\]\(handover\.md#triage\) row counts with the session it joins/,
     /read the tracker's open list once — numbers, titles and labels only — and reconcile it with the prompt's held rows: drop a row whose item closed elsewhere, merge duplicates, and list to the operator, as one question, every open follow-up an earlier board under `\.afk\/epics\/` records as opened that the prompt does not carry/,
     /Never take one of them on your own; only the operator's answer adds it, and step 3 checks each item it adds/]);
   assert.match(part('skill', 'Authority'), /Never browse the tracker and choose work; the one read of its open list at \[intake\]\(references\/planning\.md#intake\) reconciles and chooses nothing/);
-  assert.match(part('handover', 'The holding list'), /started in this epic only when the operator pulls it in or the \[drain slot\]\(planning\.md#intake\) takes it/);
+  assert.match(part('handover', 'The holding list'), /started in this epic only when the operator pulls it in, or the \[drain slot\]\(planning\.md#intake\) or the \[repair session\]\(planning\.md#session-plan\) takes it/);
   assert.ok(section(read(ref('handover')), 'The handover prompt').includes('Backlog: <follow-ups opened, closed and held in this epic, and the total held>'), 'the handover prompt carries the backlog line');
   assert.match(part('handover', 'The handover prompt'), /A `park` row is not counted as held/);
   assert.match(part('worker', 'Reporting'), /a follow-up worth tracking, saying whether it is small and on this session's own surface, so the master can triage it/);
@@ -440,7 +440,7 @@ test('#41: the master\'s window shows the close block only at wrap-up and names 
 test('#42: one master takes 4 to 6 PBIs, ceiling 8, none after its first compaction, on the largest context', () => {
   all(part('planning', 'Intake'), [/One master takes 4 to 6 PBIs, and 8 is the ceiling/,
     /A PBI is one `## Items` row with its own delivery; small items bundled into one change count as one/,
-    /With more items than fit beside the drain slot, propose a split: the first 3 to 5 here, the rest held as `handover` rows for the next master/,
+    /With more items than fit, propose a split: the first 4 to 6 here, or 3 to 5 beside a drain slot, the rest held as `handover` rows for the next master/,
     /Once 6 PBIs are taken, this master is at its size: offer no session for a new item/,
     /A 7th or 8th joins only when the operator asks to add it to this master; at 8, decline any further item/,
     /Stop at the first compaction\. Once this session has been compacted after filling its context, it takes no new PBI, whatever the count/,
@@ -453,7 +453,7 @@ test('#42: one master takes 4 to 6 PBIs, ceiling 8, none after its first compact
   assert.match(part('sessions', 'Starter prompt'), /Once this master is at its \[size\]\(planning\.md#intake\) or has been compacted, offer no session for an item not yet assigned to one: say in one line that the master is at its size, recommend opening a new master when the live sessions finish, and name the rows that would go to it/);
   assert.match(part('acceptance', 'Outcome'), /Once this master is at its \[size\]\(planning\.md#intake\) or has been compacted, the next phase point gives the new-master recommendation instead of an offer/);
   all(part('board', 'Posting the board'), [/`PBIs <N> of 6 \(ceiling 8\)`/, /`; compacted: no new PBI`/]);
-  assert.match(part('board', 'File shape'), /this master's size \(4–6 PBIs, ceiling 8\), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot/);
+  assert.match(part('board', 'File shape'), /this master's size \(4–6 PBIs, ceiling 8\), its context window and compact view as checked at kickoff, whether it has been compacted, and any drain slot/);
   assert.match(part('board', 'Ending the epic'), /A master at its \[size\]\(planning\.md#intake\), or compacted, starts the wrap-up itself once its last live session closes/);
 });
 
@@ -847,7 +847,7 @@ test('R15 and evidence: acceptance reads the right revision, binds reviews to it
   assert.match(part('planning', 'Intake'), /neither the test command nor a forge check runs/);
   all(part('acceptance', 'Verifying'), [/delivered revision is the change's head for ready, the revision that landed on the target branch for a merged done, and the recorded local commit for local completion/,
     /Read the review roles the run resolved from its ledger: every required role has a passing outcome from a reviewer independent as that profile requires/,
-    /A review counts only for the head it read/, /For a merged change the landed tree must be the reviewed head's tree/,
+    /A review counts only for the head it read/, /For a merged change the landed tree must be the verified head's tree/,
     /skipped or deferred check is not a pass/, /For a merged change, read the checks of the head that was merged/,
     /A completed required check that actually runs that command, bound by the forge to exactly that revision, is acceptable in its place/,
     /status on the change alone is not, and neither is the report's own test claim/,

@@ -21,6 +21,9 @@ into the plugin.
 ## What's new in 1.6.0
 
 - **The Codex gate's default changed:** it reviews on `gpt-6.2-sol` instead of `gpt-6.3-astra`, at a quarter of the price per token. To keep Astra, set `CODEX_REVIEW_MODEL=gpt-6.3-astra` in the environment, or pass `--model astra` for one review. A model you already pin stays as it is.
+- **Findings get a class first, on by default:** a finding that does major harm (A) or goes wrong in normal use (B) is repaired, a few lines (C) are folded in, and the rest (D) is recorded and left open, with no Issue. A PR gets one internal review and one pass of each external role, and one more only after an A or a B was repaired. A recorded D no longer holds an automatic merge. `finding-classes: off` under `## review` keeps the rules of 1.5.0.
+- **Fewer questions and follow-ups in a master session:** only an A or a B becomes a follow-up, no slot is kept for draining the rest, and the master answers small design questions itself, labelled as its own; a major change still comes to you.
+- **Old Issues are checked first:** an Issue from before the project's last change of direction, or older than about a month, is held against today's code before it is planned, and designed anew where it is outdated.
 - **Newer review models:** the Claude reviewer defaults to `claude-opus-5-6`, the MiMo reviewer and relay to `mimo-v2.6-pro`; the `opus`, `sonnet` and `sol` shortcuts select `claude-opus-5-6`, `claude-sonnet-5-6` and `gpt-6.2-sol`. Every default model is now named in one place.
 - **A pool master goes on from two files:** it keeps your standing rules in `.afk/master/guide.md` and the current state in `.afk/master/now.md`, and a hook names both after each compaction. In a new window, type `/afk-master continue`: no handover is written or pasted. One line in the guide holds the merge word for every master of the project, and `pool.mjs state` prints how it stands and what in the files is out of form.
 - **Windows that clear or compact themselves, off until you set it:** with `pool-self-clear: on` under `## standing`, a finished pool window clears itself and its master starts the next item there; with `pool-self-compact: on`, a waiting worker compacts its conversation; with `master-self-clear: on`, a master with a window pool clears its own window at a quiet point and goes on from its two files. A window says that it clears in 20 seconds, and any message you send in that time keeps it. They need Claude Code 2.1.327 or later; an older one leaves the window as it is and says so.
@@ -277,12 +280,20 @@ AFK does not ask for operator permission because a review counter was reached.
 The issue contract is frozen before implementation, every reported finding starts
 untriaged, and P1 is admitted only with a scope anchor, reachable trigger,
 demonstrated wrong consequence, stage-blocking impact, and minimal causal fix.
-Confirmed in-scope structural findings, including P2, may be repaired in a
-batch. A deliberately deferred structural P2 leaves auto-merge for the operator
-to authorize. Documentation and cosmetic items are collected for one final
-pass; out-of-scope proposals do not expand the task.
 
-There is no numeric repair cap by default. An explicit kickoff instruction or
+Every finding first gets a [class](skills/afk/references/review-convergence.md#finding-classes).
+A, major or lasting harm, and B, a wrong result that has happened or that normal
+use triggers, are repaired. C, a few lines inside the change, is folded into the
+same batch. D, the rest, is recorded in the project's `docs/known-risks/` or in
+the PR body and gets no Issue and no repair. Out-of-scope proposals do not
+expand the task. `finding-classes: off` under `## review` keeps the rules of
+1.5.0: confirmed structural findings, including P2, are repaired too, and a
+deferred one leaves auto-merge for the operator to authorize.
+
+By default a PR gets one internal review and one pass of each external role,
+each with one repair batch, and the external roles run again only after a batch
+that fixed an A or a B. With the classes off there is no numeric repair cap. An
+explicit kickoff instruction or
 `## review` → `max-fix-cycles` configuration may set one. When set, phases,
 roles and resumes share the recorded allowance. Initial review is comprehensive;
 re-review covers accepted finding closure, the repair diff and affected
@@ -348,8 +359,8 @@ budget resumes, missing/stale review context, obsolete approvals, and unavailabl
 reviewers. Deterministic outcome checks and human semantic adjudication remain
 separate; synthetic reviewer observations are not external-model reviews.
 The pilot explicitly sets a two-cycle limit and record-only P2/minor policy for
-its subjects; its results do not measure this release's uncapped default or
-structural P2 repair policy.
+its subjects; its results do not measure this release's default allowance or
+finding classes.
 
 Run `node "<plugin-root>/scripts/evaluate-agent-behavior.mjs" --help` to inspect
 the interface without a provider call. Resolve `<plugin-root>` to the installed

@@ -24,7 +24,10 @@ held is mistaken for forgotten. Read a new item far enough to size it; the next 
 plans from that. A [continuous](continuous.md#items-and-follow-ups) master queues an
 item the operator adds later instead of holding it.
 
-A worker's follow-up is a proposal, and creating a tracker item is
+With the [finding classes](../../afk/references/review-convergence.md#finding-classes)
+on, only an A or a B is a follow-up here: a C belongs in the change that found
+it, and a D in its record, unless the operator's approval names them too. A
+worker's follow-up is a proposal, and creating a tracker item is
 outward-facing:
 
 - **With a standing approval.** Where `## Policy` records, with its source,
@@ -42,7 +45,7 @@ is a defect of the board.
 
 ### Triage
 
-Give each follow-up one class when it is opened, and record the class at the
+Give each follow-up one mark when it is opened, and record the mark at the
 start of its row's note:
 
 - **`fold`**: small and on the reporting session's own surface. Check its
@@ -65,15 +68,16 @@ start of its row's note:
 - **`next`**: a `handover` row for the next master.
 - **`park`**: a `handover` row that waits on a named event or date, written in
   its note. It travels in the handover prompt but is not counted as held work.
-  Neither the first items nor the drain slot take it until its event has
+  Neither the first items nor the drain slot or repair session take it until its event has
   happened or its date has passed, checked at [intake](planning.md#intake);
   then it is `next`.
 
-A held item is started in this epic only when the operator pulls it in or the
-[drain slot](planning.md#intake) takes it, and then only after
+A held item is started in this epic only when the operator pulls it in, or the
+[drain slot](planning.md#intake) or the
+[repair session](planning.md#session-plan) takes it, and then only after
 [planning](planning.md) it and within this master's
-[size](planning.md#intake). A `next` follow-up opened once the drain slot is
-spent, or past that size, stays a held row for the next master. A row given to
+[size](planning.md#intake). A `next` follow-up that neither takes, or that is
+past that size, stays a held row for the next master. A row given to
 a next master is never pulled back: it has a master.
 
 ## The handover prompt

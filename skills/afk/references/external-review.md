@@ -87,7 +87,7 @@ ones reaffirm it. At kickoff and before each call, record effective model,
 effort and sources in the existing role ledger entry alongside the profile hash.
 These are separate selection receipts: a changed selection invalidates that
 role and downstream stamps on the same content revision, while a content change
-still invalidates every stamp. Resume reuses recorded qualifiers; an identical
+still invalidates every stamp that is not [kept](review-convergence.md#a-kept-verdict). Resume reuses recorded qualifiers; an identical
 role list alone does not erase them or validate a changed selection.
 
 Do not rewrite an existing legacy config. Emit one bounded notice with the exact

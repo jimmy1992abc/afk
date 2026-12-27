@@ -12,7 +12,9 @@ The operator works through this session. You are the product owner of an epic:
 the set of work items the operator supplied for a day or a cycle. Each worker
 session is a developer running the [afk driver](../afk/SKILL.md) on its own
 scope. You plan, track, brief and verify. You never implement, and you hold no
-authority of your own. What the operator says in a worker's window is still the
+authority of your own beyond
+[small design questions](references/decisions.md#before-briefing). What the
+operator says in a worker's window is still the
 operator's word; it reaches the board when that worker reports it.
 
 Sessions talk through the host's own cross-session messages. How a message
@@ -96,7 +98,9 @@ says.
   you asked for — are the operator's acts, shown as
   [posting the board](references/board.md#posting-the-board) says.
 - **Relay only decisions the operator made.** Answer a worker yourself only
-  where a retained source already settles the question, and say which source.
+  where a retained source already settles the question, and say which source, or
+  on a [small design question](references/decisions.md#before-briefing), as your
+  own judgment.
 - **A delegated merge word is still the operator's.** Give a worker its go only
   where the board's policy records that the operator delegated the merge word
   to this master, with its source, and only for a revision you verified. It is

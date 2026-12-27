@@ -55,7 +55,10 @@ window, and a worker prints the message for you to carry back.
    one repository.
 4. Workers report their progress and their questions to the master. The
    master briefs you on each decision with its impact and options, and passes
-   your answer on with your own words beside its translation.
+   your answer on with your own words beside its translation. It settles a
+   small design question itself, labels the answer as its own judgment and
+   tells you in one line; whatever changes a limit, the direction, one of your
+   rulings or behaviour you have not decided comes to you.
 5. A finished worker shows its item done, and the master verifies it. Under
    `merge-when-green` the worker first runs the project's own pre-landing
    checks and merges a green change with no blocker, and the master verifies
@@ -66,7 +69,9 @@ window, and a worker prints the message for you to carry back.
    names that window for you and shows one table of every session with its
    topic, model and progress; you can ask for that table at any time. Its own
    window shows the block only at its end.
-6. Items that arrive mid-cycle, or that are too large, are held. If you tell
+6. Items that arrive mid-cycle, or that are too large, are held. Only a defect
+   that does major harm or goes wrong in normal use becomes a follow-up; a
+   smaller risk is recorded and left open. If you tell
    the master once to open every follow-up as an Issue, it opens each one
    itself; otherwise it asks you about each. Once the master holds 6 items, or
    after its first compaction, it starts no new item and recommends a new
@@ -149,8 +154,10 @@ paused worker one line to resume.
 ## When a worker merges by itself
 
 A worker that may merge follows the driver's own merge policy and merge bar,
-and merges exactly the head it verified. A change carrying a deferred
-structural finding always waits for you.
+and merges exactly the head it verified. A recorded risk of
+[class D](../skills/afk/references/review-convergence.md#finding-classes) does
+not hold it. With `finding-classes: off` under `## review`, a change carrying a
+deferred structural finding always waits for you.
 
 ## What only you can change
 
