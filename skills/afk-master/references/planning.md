@@ -15,7 +15,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
 2. **Read every item** — title, body, discussion, linked work, stated
    dependencies — from the forge [environment](../../afk/references/environment.md)
    resolves. Read only as much code as sizing needs; send a large read to a
-   child.
+   child. For an old item, plan the
+   [check against today](../../afk-spec-planner/SKILL.md#1--read-the-issue) as
+   its session's first step.
 3. **Check the other boards.** An item that another `active` board under
    `.afk/epics/` holds, in a status other than `done` or `handover`, → stop and
    ask the operator: two masters would issue two plans for one item. A board
@@ -46,8 +48,9 @@ Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
    [its line](continuous.md#the-merge-word) alone. Read
    `## standing` in `.afk/config.md` as [standing rulings](#standing-rulings)
    says, and resolve the economy mode as
-   [economy](../../afk/references/economy.md#resolving-the-mode) says; record
-   both under `## Policy`.
+   [economy](../../afk/references/economy.md#resolving-the-mode) says and the
+   [finding classes](../../afk/references/review-convergence.md#finding-classes)
+   as theirs says; record all three under `## Policy`.
 6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each
@@ -65,15 +68,18 @@ Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
 8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
    A PBI is one `## Items` row with its own delivery; small items bundled into
    one change count as one, and a [`fold`](handover.md#triage) row counts with
-   the session it joins. Reserve at least one PBI for held follow-ups: the
+   the session it joins. With the
+   [finding classes](../../afk/references/review-convergence.md#finding-classes)
+   off, reserve at least one PBI for held follow-ups: the
    drain slot. It takes held `next` rows oldest first, small related ones
    bundled into one session that counts as one PBI, planned and confirmed like
-   any other session. With more items than fit beside the drain slot, propose a split:
-   the first 3 to 5 here, the rest held as `handover` rows for the next master.
+   any other session. With more items than fit, propose a split:
+   the first 4 to 6 here, or 3 to 5 beside a drain slot, the rest held as
+   `handover` rows for the next master.
    A PBI is taken once a session starts it or is assigned it. Once 6 PBIs are
    taken, this master is at its size: offer no session for a new item. A 7th
    or 8th joins only when the operator asks to add it to this master; at 8,
-   decline any further item. Record the size and the drain slot under
+   decline any further item. Record the size and any drain slot under
    `## Policy`.
 9. **Stop at the first compaction.** Once this session has been compacted
    after filling its context, it takes no new PBI, whatever the count. Items
@@ -92,6 +98,9 @@ Analyse how many sessions the items need before any work starts.
   specified, a brief design. Either condition alone is not enough. An item that
   needs another's landed change never shares its session: a session's own
   change may stay open while its next item starts.
+- **Features come first.** With the finding classes on, no slot is kept for
+  held follow-ups: they take at most one session at a time, the repair session,
+  an A before a B, planned and confirmed like any other.
 - **Every item belongs to exactly one session.** Worker runs with overlapping
   scopes collide under the [run-claiming rules](../../afk/references/continuity.md).
 - **Order by dependency and by contention.** An item that needs another's

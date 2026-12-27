@@ -9,19 +9,26 @@ When retained direction policy enables endpoint auditing, read
 direction condition alongside the existing checks, authority and chosen endpoint.
 
 After final is clean, run the full native suite once on the same commit. A test
-failure or content fix restarts ordered roles; a green suite with unchanged
+failure or content fix restarts ordered roles, unless their verdicts are
+[kept](review-convergence.md#a-kept-verdict); a green suite with unchanged
 stamps permits the local endpoint when `off`. Otherwise mark the PR Ready for
 review to trigger CI, then read remote checks before declaring AFK merge-ready.
 Forge Ready for review (GitHub) does not mean AFK merge-ready. While CI is pending,
 keep that distinction in the ledger and report; do not toggle Draft/Ready to
 retry checks. A subsequent content fix follows the existing repair allowance
-and invalidates affected review stamps; CI must cover the new revision.
+and invalidates affected review stamps in the same way; CI must cover the new revision.
 
 Open new PRs as Draft. Do not wait for intentionally deferred CI while the PR is Draft.
 Ready for review is a forge state, not a merge-ready verdict.
 Never reuse Draft-stage skipped checks as passing CI evidence. Start the expected-CI
 wait after the latest Ready transition. Return to Draft before pushing review-driven repairs
 or CI-failure fixes, then revalidate before promotion.
+
+An Issue closes with the PR that does all of it: put the forge's closing
+reference in the PR body, or close it by hand with the PR's link at a merge into
+a branch where that reference does nothing. A PR that does part of it only names
+it. A check still owed after the merge stands in the PR body and keeps no Issue
+open.
 
 ## Work-in-progress label
 
@@ -56,7 +63,8 @@ local checks, internal review and the configured external roles against the loca
 branch. To avoid triggering CI, do not automatically push, open a PR, mark it ready, or merge;
 leave any existing PR as found. Explicit publication instructions may authorize
 those remote actions, but first explain that they can trigger repository CI.
-Do not bypass forge requirements. After clean current-revision reviews and the
+Do not bypass forge requirements. After clean current-revision or
+[kept](review-convergence.md#a-kept-verdict) reviews and the
 full local suite, record `LOCAL-COMPLETE`, the branch/commit and `CI: not run by
 AFK (remote-ci: off)`; this is a successful queue endpoint, not `OUTSTANDING` or a
 reason to wait. An all-local-complete queue sets run `state: complete`. This mode
@@ -125,7 +133,8 @@ run and is not read here.
 `off` grants local completion only, never automatic merge authority.
 An open admitted P1, an `UNTRIAGED` or `Contested` finding, an
 unresolved check reading ([Remote checks](#remote-checks)), or an unmet frozen-contract item
-bars merge. A deferred
+bars merge. With the [finding classes](review-convergence.md#finding-classes) on,
+a recorded D bars nothing. With them off, a deferred
 structural P2 does not block the role stamp or ready state, but it bars auto-merge
 until the operator explicitly owns the risk at the merge boundary. Deferred
 minor and out-of-scope findings do not bar auto-merge. A P1 cannot be accepted; only the
@@ -140,5 +149,5 @@ each external-gate outcome (including any `SKIPPED`), every revision whose
 reading named no required check or never answered — which of the two it was, and
 that the ordered roles and the local suite were then the whole of what this run
 applied to it —
-deferred/remaining items,
+each class D with its record, deferred/remaining items,
 and anything blocking. In the operator's preferred language.

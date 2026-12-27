@@ -17,7 +17,7 @@ test('the issue allowance persists across phases and resumes', () => {
 
 test('exhaustion completes current validation but never starts another repair', () => {
   assert.match(afk, /Complete the current cycle's checks/);
-  assert.match(afk, /Do not start another automatic repair after an explicit limit is exhausted/);
+  assert.match(afk, /Do not start another automatic repair after the default or an explicit limit is exhausted/);
   assert.match(afk, /not ready.*OUTSTANDING/s);
   assert.match(afk, /Never auto-merge or downgrade a verified blocker/);
   assert.match(afk, /no automatic approval request loop/);

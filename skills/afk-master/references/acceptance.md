@@ -19,7 +19,10 @@ the merge word to this master, with its source, a standing delegation still
 stands after the [check before a `go`](../SKILL.md#authority), and the
 report names no deferred structural finding. Every other verified ready waits for the owner,
 and a deferred structural finding is listed with the change: only the operator
-can own it.
+can own it. With the
+[finding classes](../../afk/references/review-convergence.md#finding-classes) on,
+a recorded D or an out-of-scope follow-up is no such finding: name it in the
+post, and give the `go`.
 
 Where the worker's policy lets it merge, acceptance follows the landing: the
 worker ran the project gates before its merge, and acceptance verifies the
@@ -49,8 +52,11 @@ local commit for local completion.
    roles the run resolved from its ledger: every required role has a passing
    outcome from a reviewer independent as that profile requires. A review counts
    only for the head it read: a review of an earlier commit is not evidence for
-   a later one, whatever the report says. For a merged change the landed tree
-   must be the reviewed head's tree; where they differ, the base moved under
+   a later one, whatever the report says, save a
+   [kept verdict](../../afk/references/review-convergence.md#a-kept-verdict)
+   once you have read the diff between the two heads and it holds only what
+   that rule allows. For a merged change the landed tree
+   must be the verified head's tree; where they differ, the base moved under
    it and nobody reviewed the result: name that under `## Needs operator` and
    stay `checking` until the operator owns it or a review reads the landed
    revision.

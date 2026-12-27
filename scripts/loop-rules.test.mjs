@@ -39,7 +39,7 @@ test('the driver defines finding closure once, as recorded dispositions', () => 
     /Silence closes nothing/,
     /run-scoped/,
     /the record is the closure, not the\s+future test/,
-    /A structural P2 bars auto-merge until the\s+operator owns it at the merge boundary/,
+    /With them off, a structural P2 bars auto-merge until the\s+operator owns it at the merge boundary/,
   ]) {
     assert.equal(
       countMatches(afkSkill, phrase.source),

@@ -22,7 +22,13 @@ design-gate: off         # opt-in pilot: one gate over the design doc before cod
                          # once and goes stale, so it must not outrank a live signal.
 
 ## review
-# max-fix-cycles:        # optional nonnegative integer; blank means no numeric cap
+finding-classes: on      # on (default): repair classes A and B, fold in C, record D · off: the rules of 1.5.0
+                         # absent or blank reads as on; any other value is reported and read as off
+# known-risks:           # repository folder for the records of class D; blank: docs/known-risks/
+                         # where the project has it, else a list in the PR body
+# max-fix-cycles:        # optional nonnegative integer; blank: with the classes on, the internal
+                         # review repairs until no A or B is open and each role gets one repair
+                         # batch; with them off, no numeric cap
                          # resource-cap increases need explicit budget authorization
                          # original baseline and consumed/reserved amounts survive resumes
                          # exhaustion leaves unresolved repairs outstanding

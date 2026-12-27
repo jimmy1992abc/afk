@@ -67,7 +67,9 @@ Retain the checker result in the run when the driver needs a resume reference;
 the checker itself only reads and prints JSON. Record the explicit candidate
 revision and selected receipt paths in the ledger. Common profile or target
 changes invalidate every role; a changed selection invalidates that role and
-downstream roles. Context is compared per role without pretending that native
+downstream roles. A [kept verdict](review-convergence.md#a-kept-verdict) reads
+as a changed target here: the two heads and the classes recorded with it stand
+in place of a match. Context is compared per role without pretending that native
 Codex received another role's packet.
 
 Exit zero means complete consistent review evidence, including a consistent
