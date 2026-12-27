@@ -8,7 +8,7 @@ export const WRITTEN = new Date('2026-12-26T09:50:00Z');
 export const FACTS = { tokens: 210_000, arrivedAt: Date.parse('2026-12-26T09:49:00Z'), spokeAt: Date.parse('2026-12-26T09:20:00Z') };
 export const JOBS = {
   background_tasks: [{ id: 'b1', type: 'shell', status: 'running', description: 'the watcher', command: 'node pool.mjs watch e1' }],
-  session_crons: [{ id: 'c1', schedule: '6 12 26 12 *', recurring: false, prompt: 'stall check' }],
+  session_crons: [{ id: 'c1', schedule: '30 12 26 12 *', recurring: false, prompt: 'stall check' }],
 };
 export const STATE = `# Now
 
@@ -23,7 +23,7 @@ pending: none
 | When | What | Job |
 | --- | --- | --- |
 | standing | the watcher | \`b1\` |
-| 2026-12-26 12:06Z | stall check | cron c1 |
+| 2026-12-26 12:30Z | stall check | cron c1 |
 
 ## Pool
 
