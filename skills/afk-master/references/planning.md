@@ -5,7 +5,8 @@ epic. Read [board](board.md) before recording the result.
 
 ## Intake
 
-Run the [kickoff](../SKILL.md#kickoff) checks first.
+Run the [kickoff](../SKILL.md#kickoff) checks first. A master started with
+[`continue`](continuous.md#starting-with-continue) has no intake.
 
 1. **Require the item set and its horizon.** The operator names the items and
    whether they are for the day or the whole cycle. Record the item set in the
@@ -14,10 +15,14 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
 2. **Read every item** — title, body, discussion, linked work, stated
    dependencies — from the forge [environment](../../afk/references/environment.md)
    resolves. Read only as much code as sizing needs; send a large read to a
-   child.
+   child. For an old item, plan the
+   [check against today](../../afk-spec-planner/SKILL.md#1--read-the-issue) as
+   its session's first step.
 3. **Check the other boards.** An item that another `active` board under
    `.afk/epics/` holds, in a status other than `done` or `handover`, → stop and
-   ask the operator: two masters would issue two plans for one item.
+   ask the operator: two masters would issue two plans for one item. A board
+   that holds only its header fields has its rows in a
+   [state file](continuous.md#the-state-file).
 4. **Reconcile the open list.** When a handover prompt started this master,
    read the tracker's open list once — numbers, titles and labels only — and
    reconcile it with the prompt's held rows: drop a row whose item closed
@@ -38,11 +43,14 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    prompt's `Merge word` line, with its source and time, without asking again.
    Without a handover prompt, read `## Policy` on every board under
    `.afk/epics/`: the latest standing grant recorded there is yours, as any
-   later withdrawal or narrowing left it; record it the same way. Read
+   later withdrawal or narrowing left it; record it the same way. Where
+   `.afk/master/guide.md` exists, read its rules, and take the merge word from
+   [its line](continuous.md#the-merge-word) alone. Read
    `## standing` in `.afk/config.md` as [standing rulings](#standing-rulings)
    says, and resolve the economy mode as
-   [economy](../../afk/references/economy.md#resolving-the-mode) says; record
-   both under `## Policy`.
+   [economy](../../afk/references/economy.md#resolving-the-mode) says and the
+   [finding classes](../../afk/references/review-convergence.md#finding-classes)
+   as theirs says; record all three under `## Policy`.
 6. **Retain the project's own gates.** From the project's instruction file,
    record every check it requires before a change lands that neither the test
    command nor a forge check runs. Each
@@ -55,20 +63,23 @@ Run the [kickoff](../SKILL.md#kickoff) checks first.
    the operator has given no later word for this board, offer none and ask
    nothing about one, as [pool](pool.md#setting-it-up) says. Once the
    operator agrees, set it up as [pool](pool.md#setting-it-up) says. A pool master is
-   [continuous](pool.md#a-continuous-master): the size and compaction steps
+   [continuous](continuous.md): the size and compaction steps
    below do not bind it.
 8. **Size this master.** One master takes 4 to 6 PBIs, and 8 is the ceiling.
    A PBI is one `## Items` row with its own delivery; small items bundled into
    one change count as one, and a [`fold`](handover.md#triage) row counts with
-   the session it joins. Reserve at least one PBI for held follow-ups: the
+   the session it joins. With the
+   [finding classes](../../afk/references/review-convergence.md#finding-classes)
+   off, reserve at least one PBI for held follow-ups: the
    drain slot. It takes held `next` rows oldest first, small related ones
    bundled into one session that counts as one PBI, planned and confirmed like
-   any other session. With more items than fit beside the drain slot, propose a split:
-   the first 3 to 5 here, the rest held as `handover` rows for the next master.
+   any other session. With more items than fit, propose a split:
+   the first 4 to 6 here, or 3 to 5 beside a drain slot, the rest held as
+   `handover` rows for the next master.
    A PBI is taken once a session starts it or is assigned it. Once 6 PBIs are
    taken, this master is at its size: offer no session for a new item. A 7th
    or 8th joins only when the operator asks to add it to this master; at 8,
-   decline any further item. Record the size and the drain slot under
+   decline any further item. Record the size and any drain slot under
    `## Policy`.
 9. **Stop at the first compaction.** Once this session has been compacted
    after filling its context, it takes no new PBI, whatever the count. Items
@@ -87,6 +98,9 @@ Analyse how many sessions the items need before any work starts.
   specified, a brief design. Either condition alone is not enough. An item that
   needs another's landed change never shares its session: a session's own
   change may stay open while its next item starts.
+- **Features come first.** With the finding classes on, no slot is kept for
+  held follow-ups: they take at most one session at a time, the repair session,
+  an A before a B, planned and confirmed like any other.
 - **Every item belongs to exactly one session.** Worker runs with overlapping
   scopes collide under the [run-claiming rules](../../afk/references/continuity.md).
 - **Order by dependency and by contention.** An item that needs another's
@@ -175,18 +189,28 @@ the operator changes it: its windows are the places live sessions take.
 
 `## standing` in `.afk/config.md` holds rulings the operator made once for
 every master, so no master asks them again. Each key has a `<key>-grant` line
-on one line: who gave it, when (UTC), and the words in English paraphrase.
+on one line: who gave it, when, as `YYYY-MM-DD HH:MM UTC`, and the words in
+English paraphrase. Everything on that line is the grant, also after a `#`.
 Only the operator writes there.
 
 | Key | Value | What it settles |
 | --- | --- | --- |
-| `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval. |
+| `pool-prompt-binds` | `on` or `off` | The [pool](pool.md#setting-it-up)'s standing approval, and that [a worker there accepts the epic's new master without asking](worker.md#authority). |
+| `pool-self-clear` | `on` or `off` | That a finished pool window [clears itself](pool.md#a-window-that-clears-itself). |
+| `pool-self-compact` | `on` or `off` | That a worker [compacts its conversation](worker.md#compacting-while-you-wait) while it waits. |
+| `master-self-clear` | `on` or `off` | That a continuous master's window [clears itself](continuous.md#a-clear-of-its-own) at a quiet point and goes on from its two files. |
 | `session-limit` | a positive integer, or `off` | The operator's number for the [session limit](#session-limit). |
 
+Read them with the helper, which applies the rules below:
+
+```text
+node "<plugin-root>/skills/afk-master/pool.mjs" standing [<key>]
+```
+
 A key is standing only when its value is valid and its grant line is not blank
-and gives its UTC time.
-Otherwise treat it as unset, ask as you would without it, and say once which
-line you could not read. An absent key is unset. A standing `off` withdraws a
+and gives its UTC time in that form, each on one line of its own. A key it prints as not
+standing is unset: ask as you would without it, and say once the reason it
+gives. An absent key is unset. A standing `off` withdraws a
 key. For `session-limit` it leaves the limit to the
 [session limit](#session-limit) as if no number were stated; for every other
 key a standing `off` is the operator's standing no: it settles the question,
@@ -194,7 +218,8 @@ and nothing acts on it. Between a standing key and a word the operator gave
 for one board under its `## Policy`, the later, by its UTC time, holds.
 
 - **Record** each standing key under `## Policy` with its grant and
-  `.afk/config.md` as its source.
+  `.afk/config.md` as its source; a [guide](continuous.md#the-guide) only points
+  there.
 - **Read the key again before each use**: the operator may have narrowed or
   withdrawn it since.
 - **Never write `## standing` yourself**, whether from the operator's words,

@@ -16,9 +16,16 @@ project supplies its own via a gitignored `.afk/` directory.
 - **No personal, project, or non-public information** in any file, ever.
 - **English only** for all repository content.
 - **Every PR is reviewed by the owner/maintainer before merge.** Never commit to
-  `main`; one topic per branch; squash-merge.
-- **Bump the plugin `version`** in any PR that changes `skills/` or a bundled
-  script — it is the install cache key, and hosts ignore changes without it.
+  `main`; branch off `release/next` and open the PR into it; one topic per
+  branch; squash-merge.
+- **A PR into `release/next` changes no plugin `version`** and adds its lines to
+  the notes of the next release. The maintainer sets the number once, for the
+  release PR into `main`: it is the install cache key, and hosts ignore changes
+  without it. The one PR that sets it is the exception. See
+  [Publishing a version](#publishing-a-version).
+- **An Issue closes when its PR is merged into `release/next`**, not at the
+  release: close it by hand with the PR's link, because `Closes` acts only on
+  the default branch.
 - **Secrets live in the environment only** — a shell env var or a gitignored
   `.env`, never a committed file and never `.afk/config.md`.
 
@@ -38,9 +45,11 @@ run holding that run's ledger and its saved final reports. Run state is keyed by
 run, never by repository or worktree, so concurrent runs cannot overwrite one
 another. A master session's board lives in `epics/<epic-id>/`, apart from
 `runs/`, so coordinating an epic never reads as a run to the sessions doing its
-work. `.afk/` itself lives in the main working tree (the first non-bare `worktree` record
-of `git worktree list --porcelain`), shared by every linked worktree. Everything
-is optional; a blank or absent `config.md` resolves to safe defaults. Skills
+work. A master with a window pool keeps its standing rules and its state in
+`master/` instead: `guide.md`, one for the project, and `now.md`. `.afk/` itself
+lives in the main working tree (the first non-bare `worktree` record of
+`git worktree list --porcelain`), shared by every linked worktree. Everything is
+optional; a blank or absent `config.md` resolves to safe defaults. Skills
 never write project specifics back into this plugin.
 
 When a skill finds `.afk/` absent it runs the `afk-init` bootstrap automatically
@@ -60,14 +69,36 @@ day) and is silenced by `AFK_UPDATE_CHECK=off`.
 
 A second SessionStart hook, on `clear` only, drops a marker in each active epic
 that keeps a window pool (`epics/<epic-id>/pool/cleared/`), so its master learns
-that a worker window was cleared. It prints nothing and does nothing in a
-repository without such a pool.
+that a worker window was cleared. A master's own window leaves none in its own
+epic. It prints nothing and does nothing in a repository without such a pool.
+
+A hook on `PreCompact` and on SessionStart after a compaction speaks only in the
+window that an active epic's state file names as its master's
+(`lib/master-files.mjs`): it asks the summary for what that file does not hold
+yet, and then names the two files to read. After a `/clear` there it names them
+too, where `master-self-clear` stands at `on`.
 
 A `Stop` hook checks a message that ends with a worker's or the master's
 closing line, whose id that repository's `.afk/` confirms, and asks once for the end again
 when it does not end with the close-window block, verbatim. The block lives in
 one constant (`lib/close-window.mjs`), printed by
 `skills/afk-master/pool.mjs close-block`. Every other message passes untouched.
+A second one acts only while a master's ask to clear its own window waits: it
+takes the ask back, with the reason, when the jobs the host lists and the state
+file's `## Wakeups` do not name each other.
+
+A hooks module (`hooks/afk-window.mjs`, named under `modules` in
+`hooks/hooks.json`) clears a finished pool window or compacts a waiting one, and
+clears a master's window at a quiet point and starts its next turn, only after
+that session asked with `pool.mjs self-clear` or `self-compact`, and only while
+`lib/window-request.mjs` finds nothing against it. A build without hooks
+modules ignores it. A build refuses a module that names an event it does not
+know, so add none without trying the oldest supported build. `node --test` runs
+its scenarios on a stand-in host; the engine's own kit runs the same ones:
+
+```bash
+claude plugin validate . && claude plugin test .   # after a change to the module
+```
 
 ## Local checks (mirror CI)
 
@@ -92,14 +123,28 @@ but not sufficient; the owner's review is the merge gate.
 
 ## Publishing a version
 
-Every plugin version bump includes a matching GitHub Release so users can
-identify the shipped revision and its upgrade impact. Publication is a
+One release takes everything gathered on `release/next` into `main`, and only
+when the maintainer calls it. Every release includes a matching GitHub Release so
+users can identify the shipped revision and its upgrade impact. Publication is a
 maintainer/agent workflow step; CI does not create releases automatically.
 
-- Prepare release notes with the version change, covering user-visible changes,
-  compatibility, and upgrade steps.
-- After owner review, merge, and successful required CI on the release commit,
-  create the tag and publish the GitHub Release against that full commit SHA.
+- **Notes.** Each PR adds its user-visible changes, compatibility and upgrade
+  steps by subject: to `docs/releases/<version>.md` while `release/next` carries
+  a higher version than `main`, else to `docs/releases/next.md`.
+- **Number.** When the maintainer names it, one PR into `release/next` sets it in
+  `.claude-plugin/marketplace.json`, runs `npm run sync`, renames `next.md` to it
+  and writes README's "What's new" for it. Until then README keeps the last
+  number on top; from then on a PR adds its headline there too, and no `next.md`
+  goes into `main`. `node --test` fails while the version, its notes file and
+  README disagree.
+- **Check.** CI runs `check-version-bump.mjs` on a PR into `main` alone: shipped
+  changes need a higher version there.
+- After owner review, merge of the release PR into `main`, and successful
+  required CI on the release commit, create the tag and publish the GitHub
+  Release against that full commit SHA.
+- Then start `release/next` again from the release commit, and set the base of
+  each open PR back to it: GitHub deletes the branch at the merge, and the squash
+  commit on `main` is not in its history.
 - Read the version from `.claude-plugin/marketplace.json` → `plugins[0].version`;
   the tag is `v<version>` and all mirrored manifests must agree.
 - Verify any existing tag or release against the intended commit before reuse.
@@ -107,7 +152,7 @@ maintainer/agent workflow step; CI does not create releases automatically.
 - Verify the published release and tag target, then report the release URL.
   If publication is unavailable or unauthorized, report it as pending rather
   than declaring the version released.
-- Documentation-only changes that do not bump the plugin version need no new
+- Documentation-only changes that do not change the plugin version need no new
   tag or release.
 
 ## What this plugin can and cannot enforce

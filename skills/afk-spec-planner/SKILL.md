@@ -31,6 +31,14 @@ docs. Identify the exact problem, the explicit or implied acceptance criteria,
 hard constraints (performance, compatibility, security) with the bar that
 makes each checkable, and every ambiguity — a constraint with no bar is one.
 
+Check an old issue first: one opened before the project's last change of
+direction, or more than about a month ago. Hold it against today's code, the
+decisions since and how the project works now. Where it is outdated, keep its
+spirit and direction and design it anew: its old slices, thresholds and numbers
+bind nobody. The plan names in a few lines what still holds and what replaces
+what; a change of scope, or of an acceptance criterion the operator wrote, is
+still theirs to approve.
+
 ### 2 — Read the code
 
 Before forming an opinion, read the code the change will touch: entry points and

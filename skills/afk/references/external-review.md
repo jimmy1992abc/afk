@@ -10,9 +10,10 @@ An external role sequence is **mandatory**. New/profileless configurations run
 a **single Codex review**; ordered multi-role sequences — e.g. Codex as
 **outer**, then Kimi as **final** — run only when explicitly selected by
 handoff role flags or a config `gates` value. Every required clean result must
-cover the same final revision. Each actual reviewer is a current-generation
-mainstream frontier model, differs from the implementer, and differs from
-every other role in the sequence.
+cover the same final revision, or be [kept](review-convergence.md#a-kept-verdict)
+for it. Each actual reviewer is a current-generation
+mainstream model, as each gate's own default is, differs from the implementer,
+and differs from every other role in the sequence.
 
 ## PR gate profile and compatibility
 
@@ -87,7 +88,7 @@ ones reaffirm it. At kickoff and before each call, record effective model,
 effort and sources in the existing role ledger entry alongside the profile hash.
 These are separate selection receipts: a changed selection invalidates that
 role and downstream stamps on the same content revision, while a content change
-still invalidates every stamp. Resume reuses recorded qualifiers; an identical
+still invalidates every stamp that is not [kept](review-convergence.md#a-kept-verdict). Resume reuses recorded qualifiers; an identical
 role list alone does not erase them or validate a changed selection.
 
 Do not rewrite an existing legacy config. Emit one bounded notice with the exact

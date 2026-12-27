@@ -27,7 +27,7 @@
 //
 // Lean context: overrides config per run via `-c` (the operator's interactive
 // Codex config is untouched):
-//   - model=gpt-6.3-astra       (pinned reviewer, never the session model)
+//   - model=gpt-6.2-sol         (pinned reviewer, never the session model)
 //   - model_reasoning_effort=high
 //   - project_doc_max_bytes=0  (skip the project doc chain)
 // Override via CODEX_REVIEW_MODEL / CODEX_REVIEW_REASONING /
@@ -304,8 +304,8 @@ const projectDocMaxBytes = (
 // whatever `~/.codex/config.toml` selects for interactive work, so a session
 // tuned for speed or cost silently downgrades the gate — and a downgraded
 // review is indistinguishable from a thorough one at the point it is read. The
-// external-gate rule requires a current-generation frontier reviewer, and a
-// requirement nothing selects for is not met.
+// external-gate rule requires a current-generation reviewer, and a requirement
+// nothing selects for is not met.
 //   - CODEX_REVIEW_MODEL=<id>  pins a different model for this call.
 //   - CODEX_REVIEW_MODEL=inherit (or default/config, or empty) restores
 //     inheritance — the escape hatch for a CLI too old for the pinned id, which

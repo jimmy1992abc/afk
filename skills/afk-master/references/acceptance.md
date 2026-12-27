@@ -16,10 +16,13 @@ The endpoint follows the policy that worker resolved at its kickoff.
 
 Give a `go` only where the board's policy records that the operator delegated
 the merge word to this master, with its source, a standing delegation still
-stands after the [check of the other boards](../SKILL.md#authority), and the
+stands after the [check before a `go`](../SKILL.md#authority), and the
 report names no deferred structural finding. Every other verified ready waits for the owner,
 and a deferred structural finding is listed with the change: only the operator
-can own it.
+can own it. With the
+[finding classes](../../afk/references/review-convergence.md#finding-classes) on,
+a recorded D or an out-of-scope follow-up is no such finding: name it in the
+post, and give the `go`.
 
 Where the worker's policy lets it merge, acceptance follows the landing: the
 worker ran the project gates before its merge, and acceptance verifies the
@@ -49,8 +52,11 @@ local commit for local completion.
    roles the run resolved from its ledger: every required role has a passing
    outcome from a reviewer independent as that profile requires. A review counts
    only for the head it read: a review of an earlier commit is not evidence for
-   a later one, whatever the report says. For a merged change the landed tree
-   must be the reviewed head's tree; where they differ, the base moved under
+   a later one, whatever the report says, save a
+   [kept verdict](../../afk/references/review-convergence.md#a-kept-verdict)
+   once you have read the diff between the two heads and it holds only what
+   that rule allows. For a merged change the landed tree
+   must be the verified head's tree; where they differ, the base moved under
    it and nobody reviewed the result: name that under `## Needs operator` and
    stay `checking` until the operator owns it or a review reads the landed
    revision.
@@ -119,14 +125,16 @@ shows its close-window block, tell the operator in plain text, naming that
 window by session id and address: `S<n>'s window (<address>) can be closed.`
 In a [pool](pool.md#placing-work), set its window `awaiting clear` and choose
 its next row instead of that line: the `/clear` joins the operator's acts
-once, and the row's `ready to clear` status carries it after.
+once, and the row's `ready to clear` status carries it after. A window that
+[clears itself](pool.md#a-window-that-clears-itself) adds no such act while its
+marker is due.
 Never show the bare block for it: in your window it reads as an instruction to
 close yours, and your window shows the block only at
 [wrap-up](board.md#ending-the-epic), never while a worker session is live, a
 suite holds the host, or a change you must verify or merge is open. The
 session then no longer counts toward the session limit, and that turn's post
-is the full list, or the live-work post with economy on, as
-[posting the board](board.md#posting-the-board) says.
+carries the [session table](board.md#the-session-table), above the full list
+or, with economy on, in its place.
 
 Once a change is confirmed landed, tell every live session that shares files
 with it, targets the same branch and has not landed its own change: the

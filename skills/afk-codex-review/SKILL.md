@@ -31,9 +31,9 @@ The helper `codex-gate.mjs` ships with this skill and travels with the plugin.
 
 ## Metering
 
-Codex calls are metered — keep invocations to a minimum. Batch minimal admitted P1 fixes into one content pass, self-review, then re-run
-once. Record every other disposition together at the end without editing a clean
-revision. Never spend a round-trip on a small or doc-only observation.
+Codex calls are metered — keep invocations to a minimum. Batch the repairs into one content pass and self-review it;
+[the allowance](../afk/references/review-convergence.md#review-cycle-allowance)
+says what the batch holds and whether the gate runs again. Never spend a round-trip on a small or doc-only observation.
 
 ## Review context
 
@@ -72,19 +72,20 @@ read-only on every OS. A missing or unreadable `--design` path fails loudly
 `AFK_REVIEW_TIMEOUT_MS` as the shared fallback. A timeout is a non-zero `ERROR`,
 never a partial verdict; it follows the role's transient retry rule.
 
-**The reviewer's model defaults to `gpt-6.3-astra`**, pinned independently of
+**The reviewer's model defaults to `gpt-6.2-sol`**, pinned independently of
 `~/.codex/config.toml`: an
 interactive session tuned for speed or cost would otherwise decide the gate's
 model, and a downgraded reviewer reads exactly like a thorough one.
-`CODEX_REVIEW_MODEL=<id>` pins an explicitly assigned model for the call,
-including `gpt-6.1-sol` when requested;
+Choose `gpt-6.3-astra` only where the operator has said that a clean pass stands
+as their signature; it costs four times as much per token.
+`CODEX_REVIEW_MODEL=<id>` pins an explicitly assigned model for the call;
 `CODEX_REVIEW_MODEL=inherit` restores inheritance — the escape hatch when the
 installed CLI is too old for the pinned id and rejects it outright. `--print-args`
 reports the resolved model without spending a call.
 
 Per-run `--model <alias-or-id>` and `--effort <level>` override their environment
 values independently. Model aliases `astra` and `sol` resolve through
-`../../lib/gate/model-select.mjs`; the default is Astra 6.3 at high effort.
+`../../lib/gate/model-select.mjs`; the default is Sol 6.2 at high effort.
 Efforts are `low`, `medium`, `high`, `xhigh`, and `max`; legacy `minimal` is
 rejected for GPT-5.6 and GPT-6. Explicit Codex `-c model=...` and
 `-c model_reasoning_effort=...` retain last-wins precedence, with the effective

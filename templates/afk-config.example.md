@@ -22,7 +22,13 @@ design-gate: off         # opt-in pilot: one gate over the design doc before cod
                          # once and goes stale, so it must not outrank a live signal.
 
 ## review
-# max-fix-cycles:        # optional nonnegative integer; blank means no numeric cap
+finding-classes: on      # on (default): repair classes A and B, fold in C, record D · off: the rules of 1.5.0
+                         # absent or blank reads as on; any other value is reported and read as off
+# known-risks:           # repository folder for the records of class D; blank: docs/known-risks/
+                         # where the project has it, else a list in the PR body
+# max-fix-cycles:        # optional nonnegative integer; blank: with the classes on, the internal
+                         # review repairs until no A or B is open and each role gets one repair
+                         # batch; with them off, no numeric cap
                          # resource-cap increases need explicit budget authorization
                          # original baseline and consumed/reserved amounts survive resumes
                          # exhaustion leaves unresolved repairs outstanding
@@ -74,12 +80,19 @@ economy: on              # on (default): trim optional work, never a required ga
 
 ## standing
 # Standing operator rulings every master reads at intake. A key stands only with
-# a valid value and its `-grant` line: who, when (UTC), the words in English
-# paraphrase, on one line with no `#`. You set them; a master shows the lines.
+# a valid value and its `-grant` line: who, when (as YYYY-MM-DD HH:MM UTC), the
+# words in English paraphrase. That whole line is the grant, also after a `#`:
+# put no comment on it. You set them; a master shows the lines.
 # Absent: each master asks as before.
-# pool-prompt-binds:     # on · off: a starter prompt the master sends into a pool window binds there
+# pool-prompt-binds:     # on · off: a starter prompt the master sends into a pool window binds there, and a worker there accepts a new master without asking
 # pool-prompt-binds-grant:
 # session-limit:         # positive integer: live worker sessions · off
 # session-limit-grant:
+# pool-self-clear:       # on · off: a finished pool window clears itself 20 seconds after its closing message
+# pool-self-clear-grant:
+# pool-self-compact:     # on · off: a worker may compact its own conversation while it waits
+# pool-self-compact-grant:
+# master-self-clear:     # on · off: the window of a master with a pool clears itself at a quiet point and goes on from .afk/master/
+# master-self-clear-grant:
 
 ## invariants

@@ -29,7 +29,10 @@ Economy on or off, these run as their references state:
 - the master's acceptance steps: the criteria, the per-head review reads, the
   state and check reading, its own suite run on the delivered revision, the
   project gates and the housekeeping. The master never takes a worker's
-  reported counts in place of its own reading.
+  reported counts in place of its own reading;
+- the master's
+  [stall check](../../afk-master/references/sessions.md#a-silent-session), with
+  the one exception stated there.
 
 A supported P1 is never left open by a trimmed round.
 
@@ -60,10 +63,9 @@ The driver, the stages it runs, and a master-assigned session:
    deviations, and never restates the message it answers. A child stage's
    return keeps every field [delegation](delegation.md#child-return-and-driver-adoption)
    and [stage output](output.md) require, and the evidence an item's finish
-   requires is still given, as locators. A long step's notice is one line
-   besides these: the step and the UTC time it is expected to end, as
-   [worker](../../afk-master/references/worker.md#reporting) lists it, so the
-   master's stall check waits.
+   requires is still given, as locators. A
+   [stated wait](../../afk-master/references/worker.md#reporting) is one line
+   besides these.
 4. **Subagents.** Search and mechanical work run on the economy tier, a
    reviewer or critic on the standard tier, and the frontier tier only for
    design and risky implementation. The tiers are those of the
@@ -71,24 +73,28 @@ The driver, the stages it runs, and a master-assigned session:
    placed on whatever models the host offers. A reviewer of a design-heavy or
    high-blast-radius change keeps its stage's own model line.
 5. **Reading.** No re-read of a file to verify an edit the tool already
-   confirmed; a log is read as its counts and failing lines.
+   confirmed; a log is read as its counts, its failing lines and every notice
+   of a skipped, not evaluated or incomplete check, and in full where a verdict
+   needs more.
 
 ## Master
 
 - **Archive the board once `board.md` passes about 40 KB**, as well as at
-  each release, so every reload stays small.
+  each release, so every reload stays small. A continuous master archives none:
+  [its files](../../afk-master/references/continuous.md#writing-them) have their
+  own limits.
 - **One post a turn, holding only open rows, and board writes batched to one
   a turn**, save the `checking` write a verification makes first. The board
   file still keeps every row. The full-list post waits for plan confirmation,
-  wrap-up or the operator's asking; a session finishing gets a live-work
-  post.
-- **No stall check while a session is in a long step it announced, until the
-  time it stated has passed.** Its check time is the later of that time and
-  its stall time, and the one wakeup goes to the earliest check time across
-  sessions, so every check still comes.
+  wrap-up or the operator's asking; a session finishing gets the
+  [session table](../../afk-master/references/board.md#the-session-table) in
+  the task list's place.
 - **Read a diff by its counts, hashes and hunk headers, and a log by its
-  counts and failing lines; read a full diff only where the project's rules
-  require an elevated review of the surface it touches.**
+  counts, its failing lines and every notice of a skipped, not evaluated or
+  incomplete check; read a log in full where a verdict needs more, and a full
+  diff only where the project's rules require an elevated review of the surface
+  it touches, or where a [kept verdict](review-convergence.md#a-kept-verdict)
+  rests on it.**
 
 These are level 3 workflow instructions: they name what a session may leave
 out, and nothing here checks that it did.

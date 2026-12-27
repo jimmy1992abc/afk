@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -223,4 +223,14 @@ describe('getChangedPaths', () => {
     const changed = getChangedPaths(root, 'main');
     assert.ok(changed.includes('templates/example.md'), `expected templates/example.md in ${changed}`);
   });
+});
+
+// The bump rule meets only a PR into `main` and accepts any higher number, so
+// this holds the number in place on every other PR.
+test('the version, its notes file and README name the same release', () => {
+  const root = new URL('../', import.meta.url);
+  const { version } = JSON.parse(readFileSync(new URL(MANIFEST_REL, root), 'utf8')).plugins[0];
+  assert.ok(existsSync(new URL(`docs/releases/${version}.md`, root)), `no docs/releases/${version}.md`);
+  const newest = readFileSync(new URL('README.md', root), 'utf8').match(/^## What's new in (.+)$/m)?.[1].trim();
+  assert.equal(newest, version, 'the first "What\'s new in" of README.md');
 });

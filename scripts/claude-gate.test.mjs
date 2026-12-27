@@ -115,7 +115,7 @@ function withSleepingStub(fn) {
 
 // The identity the gate demands by default, and the envelope field it reads it
 // from. A real run also bills an auxiliary model, so a usage map is a map.
-const PINNED = 'claude-opus-5-5';
+const PINNED = 'claude-opus-5-6';
 const usage = (...models) => Object.fromEntries(models.map((m) => [m, { outputTokens: 1 }]));
 
 // ── opt-out and the independence guard ──────────────────────────────────────

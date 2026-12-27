@@ -25,7 +25,7 @@ Per-run `--model <alias-or-id>` and `--effort <level>` override
 `../../lib/gate/model-select.mjs` expands explicit `opus`, `fable`, `sonnet`,
 and `haiku` aliases to pinned IDs; environment model values still require full
 IDs. Efforts are `low`, `medium`, `high`, `xhigh`, and `max`. Defaults are
-`claude-opus-5-5` and `high`; `--print-args` reports the effective selection.
+`claude-opus-5-6` and `high`; `--print-args` reports the effective selection.
 Response identity verification still applies after alias expansion.
 
 In driver-managed AFK, Claude is an independent fallback external role
@@ -79,8 +79,9 @@ limited to the snapshot it was sent.
 
 ## Metering
 
-Metered like any external gate. Batch minimal admitted P1 fixes into one content pass, self-review, then re-run once. Record every other
-disposition together at the end without editing a clean revision.
+Metered like any external gate. Batch the repairs into one content pass and self-review it;
+[the allowance](../afk/references/review-convergence.md#review-cycle-allowance)
+says what the batch holds and whether the gate runs again.
 
 ## Review context
 
@@ -159,7 +160,7 @@ no API key. Disable with `CLAUDE_REVIEW_GATE=off`.
 
 Config knobs:
 
-- `CLAUDE_REVIEW_MODEL` (default `claude-opus-5-5`)
+- `CLAUDE_REVIEW_MODEL` (default `claude-opus-5-6`)
 - `CLAUDE_REVIEW_EFFORT` (default `high`)
 - `CLAUDE_REVIEW_MAX_CTX_BYTES` (default `400000`)
 - `CLAUDE_GATE_BIN` — override the resolved `claude` binary

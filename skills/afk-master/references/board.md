@@ -5,6 +5,10 @@ posting or reloading it, and before taking an epic over. Read
 [environment](../../afk/references/environment.md) for the shared `.afk/`
 location.
 
+A [continuous](continuous.md) master keeps only the header fields in `board.md`.
+Its [files](continuous.md#the-files) hold every other part this reference and
+the others name, and those rules apply to a part wherever it stands.
+
 ## Where it lives
 
 ```text
@@ -17,8 +21,9 @@ location.
   archive/board-<date>.md
 ```
 
-`pool/` exists only while this master keeps a [pool](pool.md), and `archive/`
-holds what [archiving](#archiving-the-board) moved.
+`pool/` exists only while this master keeps a [pool](pool.md), whose master has
+a `log.md` here and no `handover.md`; `archive/` holds what
+[archiving](#archiving-the-board) moved.
 
 Epics live apart from `runs/`: a worker's collision check reads every run
 ledger, and the master is not a run. Name the epic `<YYYY-MM-DD>-<slug>` — the
@@ -46,10 +51,9 @@ Then these sections, in order, each `- None` when empty:
 
 | Section | Holds |
 | --- | --- |
-| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and its drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows, this window's own key, whether clear markers arrive, and each compaction with its time; each standing key of `.afk/config.md` with its grant, and the economy mode with its source; and the project's own gates. An unset value is left out. |
+| `## Policy` | What the operator stated, each with its source: merge policy, who gives the merge word and whether that delegation is standing, with the UTC time of each grant, withdrawal or narrowing, CI mode, constraints, hosts and models, how many sessions may run at once, a standing approval to open every follow-up as an Issue or to fold follow-ups, the stall interval; the session limit chosen, with the readings and their time; this master's size (4–6 PBIs, ceiling 8), its context window and compact view as checked at kickoff, whether it has been compacted, and any drain slot; for a [pool](pool.md), the standing approval to send prompts into its windows and whether clear markers arrive; each standing key of `.afk/config.md` with its grant, and the economy mode with its source; and the project's own gates. An unset value is left out. |
 | `## Items` | One row per item. |
-| `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, and `last heard`, the UTC time of its latest message to the master. |
-| `## Pool` | One row per pool window, as [the pool table](pool.md#the-pool-table) lists. |
+| `## Sessions` | One row per session: id, subject, label, address, run-id, worktree and branch, files shared with other sessions, `last heard`, the UTC time of its latest message to the master, and `last sent`, that of the master's latest message to it. |
 | `## Needs operator` | What only the operator can do. |
 | `## Decisions` | Each decision: id, session, question, outcome, source, time. |
 | `## Due later` | What an accepted item still owes: the check, when or on what event it can be read, its source. |
@@ -85,7 +89,7 @@ shows it resolved, not when it was asked.
 | `blocked` | Not started; waits on another item or on the session limit. | The blocking item and its session, or the limit. |
 | `ready` | Not started; its prompt is saved and no session has checked in. | That a session must be opened for it, or the pool window its prompt was sent to. |
 | `ready to clear` | Not started; its prompt is saved for a pool window that still holds a finished session. | The window and its model. |
-| `working` | Its session checked in. | The latest reported stage. |
+| `working` | Its session checked in. | The latest reported stage, and a [stated wait](sessions.md#a-stated-wait) with what ends it. |
 | `decision` | Waits on the operator, or on an answer not yet delivered. | The decision id. |
 | `review` | Verified ready; waits on the owner's review or merge. | The change to review. |
 | `checking` | Reported ready or done; acceptance in progress. | What is being verified. |
@@ -101,9 +105,9 @@ has opened.
 ## Keeping it current
 
 Write the file first, then speak. A chat copy is a view; after a resume or
-compaction reload the file and never rebuild the board from the conversation.
-Refresh `updated` on every write, and write the board in English: workers and
-the next master read it.
+[compaction](continuous.md#after-a-compaction) reload the file and never
+rebuild the board from the conversation. Refresh `updated` on every write, and
+write the board in English: workers and the next master read it.
 
 A status changes only on evidence: a worker's report, a verification result,
 an operator decision or a forge reading. Unknown stays unknown rather than
@@ -119,7 +123,8 @@ ends.
 
 A post is the operator's view of the board. It holds the size line, the task
 list, the operator's section and, when they changed, the operator's acts, and
-nothing else: no status count and no other section. The size line reads
+nothing else: no status count and no other section. The one addition is the
+[session table](#the-session-table) when a session finishes. The size line reads
 `PBIs <N> of 6 (ceiling 8)`, adding `; compacted: no new PBI` once this master
 has been compacted. A pool master's size line is
 `Pool <busy> of <N> busy · <k> queued`.
@@ -134,7 +139,7 @@ A post takes one of two forms:
   a `done` row whose session has closed is left out. Post it when a session
   finishes — you told it every item it holds is accepted and it showed its
   close-window block — when the plan is confirmed, at wrap-up, and when the
-  operator asks. With economy on, a session finishing gets a live-work post
+  operator asks. With economy on, a session finishing gets the session table
   instead, as [economy mode](../../afk/references/economy.md#master) says.
 
 The board file keeps every row; only the post is shorter. The task list has
@@ -182,20 +187,46 @@ not shown again.
 Post it:
 
 - the full list at the four points above, save a session finishing with
-  economy on, which gets the live-work post;
+  economy on before wrap-up, which gets the session table in the task list's
+  place;
 - otherwise the live-work post at the end of any turn in which a row was
   added, a status changed or `## Needs operator` changed — once, however many
   reports that turn handled.
 
-Post it in the operator's language: translate the briefs and entries, and keep
-ids, titles, models and the shown statuses as written, because the operator
-matches them against the tracker and the workers' windows. Put it last in the
-message so nothing follows it but the operator's acts or, in the final post,
-the close-window block.
+A turn that ends with [a clear of its own](continuous.md#a-clear-of-its-own)
+posts nothing: the first turn after the clear posts for it.
+
+Post it in the operator's language: translate the briefs and entries, the
+session table's topics and progress included, and keep ids, titles, models and
+the shown statuses as written, because the operator matches them against the
+tracker and the workers' windows. Put it last in the message so nothing follows
+it but the operator's acts or, in the final post, the close-window block.
 In a turn that only explains something, with none of those changes, do not
 post it: a board repeated without news trains the operator to skip it.
 
+### The session table
+
+When a session finishes, the post shows every session, so the operator sees in
+one look who is running, on what and how far. One row per session that is live
+or has finished since the last table; in a pool, also one row for every other
+window, whatever its state. Take it from the board's `## Sessions`, `## Pool`
+and `## Items`, with no peer listing and no question to a worker.
+
+| Column | Shows |
+| --- | --- |
+| Session | The window and the session id; for a window without a session of this table, its name alone. |
+| Topic | The subject in a few plain words, not the label and not issue numbers alone. |
+| Model | The model the window reported. |
+| Progress | Where it stands, in one short clause: the work in hand, what a waiting session waits for, done, `ready to clear` or free. |
+
+It stands above the task list; with economy on it takes the task list's place
+in that turn, save at wrap-up, where the full list stays. The operator's section and the acts block stay as they are. Post
+it also when the operator asks for it. No other post carries it.
+
 ## Taking over
+
+An epic with a state file is taken over with
+[`continue`](continuous.md#starting-with-continue), not with these steps.
 
 A master whose context is spent leaves the board `active`. Take an `active`
 epic over only when the operator names it to this session and its master has
@@ -213,26 +244,22 @@ the owner. Once it is yours, standing or restated, relay it as an
 report to you. Regenerate the saved starter prompt of every `ready` row, and
 tell the operator to discard any copy posted earlier.
 
-A master [handed over in place](handover.md#handing-over-in-place) keeps the
-earlier master's address, which every worker's prompt names, so its workers
-keep reporting without that choice. Tell each live session in one line that
-the master was handed over in place and how the merge word now stands.
-
 ## Archiving the board
 
-A board that keeps every row grows with each session, and every reload after
-a compaction pays for it. Archive it right after the operator cuts a release
-of the host project, or sooner once `board.md` passes about 100 KB, or about
-40 KB with economy on, as [economy mode](../../afk/references/economy.md#master)
-says:
+A board that keeps every row grows with each session, and every reload after a
+compaction pays for it. A [continuous](continuous.md#writing-them) master has
+no rows here: its files have their own limits. Archive any other board right
+after the operator cuts a release of the host project, or sooner once
+`board.md` passes about 100 KB, or about 40 KB with economy on, as [economy
+mode](../../afk/references/economy.md#master) says:
 
 - **Move** to `archive/board-<YYYY-MM-DD>.md` in the epic directory, adding
   `-2`, `-3` for a second archive that day: every `done` row, every closed
   session, and every decision no live row or standing rule cites. Never delete
   any of it.
-- **Keep** the header, `## Policy`, `## Pool`, `## Due later`, the live, held
-  and `handover` rows, the sessions still live or waiting for a clear, and the
-  decisions a live row or a standing rule still cites.
+- **Keep** the header, `## Policy`, `## Due later`, the live, held and
+  `handover` rows, the live sessions, and the decisions a live row or a standing
+  rule still cites.
 - **Numbering continues.** D and S numbers never restart, so an old reference
   stays unambiguous; a reference to an archived decision names the archive
   file.
@@ -254,8 +281,8 @@ hand them on.
 
 A master at its [size](planning.md#intake), or compacted, starts the wrap-up
 itself once its last live session closes, and hands the rest to a new master.
-A [continuous](pool.md#a-continuous-master) master ends only at the operator's
-wrap-up.
+A [continuous](continuous.md#at-the-wrap-up) master ends only at the operator's
+wrap-up, and leaves its open rows in its state file.
 
 When the operator wraps up with rows short of that:
 
@@ -296,7 +323,7 @@ nothing after it.
 
 Once per master, after the last of its sessions has closed and before its
 final post, whether the epic is complete or hands rows on. A continuous master
-also runs it at each [archive](#archiving-the-board), for what no live session
+also runs it at each release of the host project, for what no live session
 uses. Clean up directly what is clean and pushed or merged; stop and ask where
 anything is dirty or unpushed.
 

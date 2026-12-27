@@ -18,6 +18,22 @@ invariants, reports, and run ledgers live in the consuming repository's
 gitignored `.afk/` directory — nothing about your project is ever written back
 into the plugin.
 
+## What's new in 1.6.0
+
+- **The Codex gate's default changed:** it reviews on `gpt-6.2-sol` instead of `gpt-6.3-astra`, at a quarter of the price per token. To keep Astra, set `CODEX_REVIEW_MODEL=gpt-6.3-astra` in the environment, or pass `--model astra` for one review. A model you already pin stays as it is.
+- **Findings get a class first, on by default:** a finding that does major harm (A) or goes wrong in normal use (B) is repaired, a few lines (C) are folded in, and the rest (D) is recorded and left open, with no Issue. A PR gets one internal review and one pass of each external role, and one more only after an A or a B was repaired. A recorded D no longer holds an automatic merge. `finding-classes: off` under `## review` keeps the rules of 1.5.0.
+- **Fewer questions and follow-ups in a master session:** only an A or a B becomes a follow-up, no slot is kept for draining the rest, and the master answers small design questions itself, labelled as its own; a major change still comes to you.
+- **Old Issues are checked first:** an Issue from before the project's last change of direction, or older than about a month, is held against today's code before it is planned, and designed anew where it is outdated.
+- **Newer review models:** the Claude reviewer defaults to `claude-opus-5-6`, the MiMo reviewer and relay to `mimo-v2.6-pro`; the `opus`, `sonnet` and `sol` shortcuts select `claude-opus-5-6`, `claude-sonnet-5-6` and `gpt-6.2-sol`. Every default model is now named in one place.
+- **A pool master goes on from two files:** it keeps your standing rules in `.afk/master/guide.md` and the current state in `.afk/master/now.md`, and a hook names both after each compaction. In a new window, type `/afk-master continue`: no handover is written or pasted. One line in the guide holds the merge word for every master of the project, and `pool.mjs state` prints how it stands and what in the files is out of form.
+- **Windows that clear or compact themselves, off until you set it:** with `pool-self-clear: on` under `## standing`, a finished pool window clears itself and its master starts the next item there; with `pool-self-compact: on`, a waiting worker compacts its conversation; with `master-self-clear: on`, a master with a window pool clears its own window at a quiet point and goes on from its two files. A window says that it clears in 20 seconds, and any message you send in that time keeps it. They need Claude Code 2.1.327 or later; an older one leaves the window as it is and says so.
+- **Standing rulings, one reader:** `pool.mjs standing` shows which keys under `## standing` stand and why another does not; the master and each worker decide by it, so a key without a valid grant line approves nothing.
+- **Quiet sessions and a session table:** a worker silent for 50 minutes is asked where it stands, with economy mode on or off, unless it said which event or time ends its wait. Each time a session finishes, the post shows every session with its topic, model and progress; ask for it at any time.
+- **Work in a window nobody can clear:** with your approval, a finished pool window can run its next small item as a shell around one fresh subagent, so the finished conversation is not carried into the work. `/clear` stays the rule.
+- **Remotes and logs:** a remote that git may read differently from the URL parser names no repository, so no Issue is read or labelled in another one; set `github-repository` under `## forge` where that applies to you. With economy mode on, and in a master's verification, a log read keeps every notice of a skipped or not evaluated check.
+
+See the [release notes](docs/releases/1.6.0.md) for the upgrade from 1.5.0.
+
 ## What's new in 1.5.0
 
 - **Economy mode, on by default:** sessions leave out optional work — critic rounds past one round and a narrow re-check, unrequested re-runs, long reports, stronger subagent models than the work needs — and never a required review, suite or gate; set `economy: off` to keep the full set. See [the 1.5.0 release notes](docs/releases/1.5.0.md).
@@ -70,7 +86,7 @@ names no master is unchanged.
 
 ## What's new in 1.2.0
 
-- **Review defaults:** Codex uses `gpt-6.3-astra` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
+- **Review defaults:** Codex uses `gpt-6.1-sol` and Claude uses `claude-opus-5-5`, both at `high` effort. DeepSeek defaults to `deepseek-flash`; explicit model and effort overrides remain supported.
 - **Safer review boundaries:** quoted credential redaction, redirect refusal, trusted Windows executable lookup, repository-wide untracked inputs, and exact Claude minor-version verification.
 - **Reliable continuation:** deliberate yield markers support session takeover; direction results retain dispatch observations and can be finalized after a runtime upgrade without another request.
 - **Current review decisions:** contributor authorization evaluates each reviewer's latest decisive state across all pages. Owner review still controls merge.
@@ -155,7 +171,7 @@ in the pipeline is plain git.
 | `afk-kimi-review` | Runs Kimi as the final role when selected. |
 | `afk-glm-review` | Runs a GLM fallback role with bounded diff context. |
 | `afk-deepseek-review` | Runs an optional DeepSeek Flash (default) or V4 Pro snapshot-backed role. |
-| `afk-mimo-review` | Runs an optional MiMo V2.5 Pro Token Plan snapshot-backed role. |
+| `afk-mimo-review` | Runs an optional MiMo V2.6 Pro Token Plan snapshot-backed role. |
 | `afk-gemini-review` | Runs an optional Gemini 4 Argon role through the signed-in Antigravity CLI (`agy`). |
 | `afk-agent-relay` | Offloads large reads or scoping work to an external model. |
 
@@ -206,12 +222,12 @@ agent, but its read-only behaviour is likewise not enforced by construction.
 
 | Role | Default model | Runs via | Credential | Timeout |
 |------|---------------|----------|------------|---------|
-| `codex` | `gpt-6.3-astra` | Codex CLI | the CLI's own auth | 15 min |
-| `claude` | `claude-opus-5-5` | Claude Code CLI (`Read,Grep,Glob` only) | the CLI's own auth | 15 min |
+| `codex` | `gpt-6.2-sol` | Codex CLI | the CLI's own auth | 15 min |
+| `claude` | `claude-opus-5-6` | Claude Code CLI (`Read,Grep,Glob` only) | the CLI's own auth | 15 min |
 | `kimi` | CLI-selected | Kimi Code CLI or Kimi CLI | the CLI's own auth | 45 min |
 | `glm` | `glm-5.3` | Z.ai REST API (OpenAI protocol by default) | `ZAI_API_KEY` or `GLM_API_KEY` | 15 min |
 | `deepseek` | `deepseek-flash` (or `deepseek-v4-pro`) | DeepSeek REST API | `DEEPSEEK_REVIEW_API_KEY`, else `DEV_DEEPSEEK_API_KEY` | 15 min |
-| `mimo` | `mimo-v2.5-pro` | Xiaomi MiMo REST API | `MIMO_REVIEW_API_KEY`, else `DEV_MIMO_API_KEY` | 15 min |
+| `mimo` | `mimo-v2.6-pro` | Xiaomi MiMo REST API | `MIMO_REVIEW_API_KEY`, else `DEV_MIMO_API_KEY` | 15 min |
 | `gemini` | `gemini-4-argon-high` | Antigravity CLI (`agy`), plan mode + sandbox | the CLI's own sign-in | 15 min |
 
 A REST reviewer model must be a pinned ID that contains a version digit,
@@ -229,10 +245,13 @@ headless argument group from `--help` and constrains legacy Windows console
 encoding only when the probe says it is needed, so the same gate works across
 the current npm and Python CLI families.
 
-The Codex reviewer defaults to `gpt-6.3-astra` at `high` effort independently of
-the interactive session model. The Claude reviewer defaults to `claude-opus-5-5`
-at `high` effort. The `astra` and `opus` aliases select these respective model IDs.
-`CODEX_REVIEW_MODEL=gpt-6.1-sol` selects Sol for an explicitly assigned review; `--print-args` shows the resolved choice before a paid call.
+The Codex reviewer defaults to `gpt-6.2-sol` at `high` effort independently of
+the interactive session model. The Claude reviewer defaults to `claude-opus-5-6`
+at `high` effort. The `sol` and `opus` aliases select these respective model IDs.
+`CODEX_REVIEW_MODEL=gpt-6.3-astra` or `--model astra` selects Astra, for a pass
+whose clean result stands as your signature or as a standing choice; a model you
+pin always wins over the default. `--print-args` shows the resolved choice before
+a paid call.
 
 Kimi gets longer because it drives git itself rather than receiving a
 pre-injected diff. CLI availability and authentication probes are capped at 30
@@ -261,12 +280,20 @@ AFK does not ask for operator permission because a review counter was reached.
 The issue contract is frozen before implementation, every reported finding starts
 untriaged, and P1 is admitted only with a scope anchor, reachable trigger,
 demonstrated wrong consequence, stage-blocking impact, and minimal causal fix.
-Confirmed in-scope structural findings, including P2, may be repaired in a
-batch. A deliberately deferred structural P2 leaves auto-merge for the operator
-to authorize. Documentation and cosmetic items are collected for one final
-pass; out-of-scope proposals do not expand the task.
 
-There is no numeric repair cap by default. An explicit kickoff instruction or
+Every finding first gets a [class](skills/afk/references/review-convergence.md#finding-classes).
+A, major or lasting harm, and B, a wrong result that has happened or that normal
+use triggers, are repaired. C, a few lines inside the change, is folded into the
+same batch. D, the rest, is recorded in the project's `docs/known-risks/` or in
+the PR body and gets no Issue and no repair. Out-of-scope proposals do not
+expand the task. `finding-classes: off` under `## review` keeps the rules of
+1.5.0: confirmed structural findings, including P2, are repaired too, and a
+deferred one leaves auto-merge for the operator to authorize.
+
+By default a PR gets one internal review, repaired and re-checked while an A or
+a B is open, and one pass of each external role with one repair batch. After a
+repair batch the external roles run again only if it fixed an A or a B. With the classes off there is no numeric repair cap. An
+explicit kickoff instruction or
 `## review` → `max-fix-cycles` configuration may set one. When set, phases,
 roles and resumes share the recorded allowance. Initial review is comprehensive;
 re-review covers accepted finding closure, the repair diff and affected
@@ -332,8 +359,8 @@ budget resumes, missing/stale review context, obsolete approvals, and unavailabl
 reviewers. Deterministic outcome checks and human semantic adjudication remain
 separate; synthetic reviewer observations are not external-model reviews.
 The pilot explicitly sets a two-cycle limit and record-only P2/minor policy for
-its subjects; its results do not measure this release's uncapped default or
-structural P2 repair policy.
+its subjects; its results do not measure this release's default allowance or
+finding classes.
 
 Run `node "<plugin-root>/scripts/evaluate-agent-behavior.mjs" --help` to inspect
 the interface without a provider call. Resolve `<plugin-root>` to the installed
@@ -426,9 +453,13 @@ The consuming repository may contain a local, gitignored `.afk/` directory:
     <run-id>/
       ledger.md
       PR#<n>-<title>.md
+  master/
+    guide.md
+    now.md
   epics/
     <epic-id>/
       board.md
+      log.md
       prompts/
       pool/cleared/
       archive/
@@ -479,6 +510,9 @@ economy: on           # on (default) · off
 ## standing
 # pool-prompt-binds:     # on · off   — each key needs its <key>-grant line
 # session-limit:         # positive integer · off
+# pool-self-clear:       # on · off   — a finished pool window clears itself
+# pool-self-compact:     # on · off   — a waiting worker compacts its conversation
+# master-self-clear:     # on · off   — a master with a pool clears its own window at a quiet point
 
 ## invariants
 ```
@@ -701,7 +735,7 @@ remain OUTSTANDING pending qualified trials under Epic #106.
 skills/       Source skills shipped by the plugin.
 scripts/      Validation, manifest sync, receipt checking, and manual behavior evaluation.
 lib/          Shared runtime imported by bundled scripts and hooks.
-hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, Stop close-window check).
+hooks/        Plugin-level hooks (SessionStart auto-resume and update notice, pool clear marker, a master's two files, Stop close-window and job checks, window module).
 templates/    Starter `.afk/` files for consuming repositories.
 docs/         Design and operating notes.
 ```
@@ -724,9 +758,10 @@ Refresh generated manifests after changing the skill set:
 npm run sync
 ```
 
-Bump the plugin version in any PR that changes `skills/`, `scripts/`, `lib/`,
-`hooks/`, `templates/`, or the manifests. Host install caches use the version as
-the update key.
+A PR goes into `release/next`, changes no plugin version and adds its lines to
+the notes of the next release. The maintainer sets the number once, for the
+release PR into `main`: host install caches use it as the update key. See
+[Publishing a version](AGENTS.md#publishing-a-version).
 
 ## Contributing
 

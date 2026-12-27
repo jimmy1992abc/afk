@@ -16,12 +16,12 @@ test('release identity remains canonical across managed manifests and governance
   assert.doesNotMatch(read('.github/workflows/require-owner-approval.yml'), /AlvinShenSSW/);
 });
 
-test('active skills retain structural P2 repairs without an implicit numeric cap', () => {
+test('with the finding classes off, active skills retain structural P2 repairs without an implicit numeric cap', () => {
   for (const [path, text] of skills) {
     assert.doesNotMatch(text, /P2\/minor observations without implementation|only inseparable|Default to \*\*two review-driven|Do not start a third automatic cycle/i, path);
   }
   const driver = (read('skills/afk/SKILL.md') + read('skills/afk/references/review-convergence.md') + read('skills/afk/references/publication.md')).replace(/\s+/g, ' ');
-  assert.match(driver, /no numeric repair cap by default/i);
+  assert.match(driver, /With the classes off there is no numeric repair cap by default/i);
   assert.match(driver, /including P2/i);
   assert.match(driver, /two consecutive unfinished rounds without material progress/i);
   assert.match(driver, /Initial review covers the full acceptance criteria/i);

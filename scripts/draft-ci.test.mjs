@@ -15,6 +15,13 @@ test('Draft filtering keeps every required trigger', () => {
   assert.match(workflow, /workflow_dispatch:/);
 });
 
+test('the version rule meets every PR into main, a retargeted one included', () => {
+  const step = workflow.split(/^ {6}- name: /m).find((part) => part.startsWith('Version bump\n'));
+  assert.match(step, /^ {8}if: github\.event_name == 'pull_request' && github\.base_ref == 'main'$/m);
+  assert.match(step, /check-version-bump\.mjs --base "origin\/\$GH_BASE_REF"/);
+  assert.ok(events?.includes('edited'), 'a green PR into another branch would keep its result when its base becomes main');
+});
+
 test('the validation job runs only for non-Draft PRs and non-PR events', () => {
   assert.ok(expression, 'validation needs an explicit job condition');
   // This expression uses the shared boolean subset of Actions and JavaScript.

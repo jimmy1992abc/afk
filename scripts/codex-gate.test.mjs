@@ -337,21 +337,26 @@ test('codex gate pins the reviewer model instead of inheriting the session one',
   const result = runGate({ args: ['--commit', TEST_COMMIT, '--print-args'] });
 
   const { args, model } = JSON.parse(result.stdout);
-  assert.equal(model, 'gpt-6.3-astra');
+  assert.equal(model, 'gpt-6.2-sol');
   assert.ok(args.includes('model_reasoning_effort=high'));
-  assert.ok(args.includes('model=gpt-6.3-astra'), `no pinned model in ${JSON.stringify(args)}`);
+  assert.ok(args.includes('model=gpt-6.2-sol'), `no pinned model in ${JSON.stringify(args)}`);
 });
 
-test('codex gate honours an explicit CODEX_REVIEW_MODEL', () => {
-  const result = runGate({
-    args: ['--commit', TEST_COMMIT, '--print-args'],
-    env: { CODEX_REVIEW_MODEL: 'gpt-6.1-sol' },
+test('codex gate honours a pinned CODEX_REVIEW_MODEL and --model over its default, in both modes', () => {
+  withDesignDoc('# Spec\n', (path) => {
+    for (const mode of [['--commit', TEST_COMMIT], ['--design', path]]) {
+      for (const [flags, env] of [
+        [[], { CODEX_REVIEW_MODEL: 'gpt-6.3-astra' }],
+        [['--model', 'gpt-6.3-astra'], {}],
+        [['--model=astra'], {}],
+      ]) {
+        const result = runGate({ args: [...mode, ...flags, '--print-args'], env });
+        const { args, model } = JSON.parse(result.stdout);
+        assert.equal(model, 'gpt-6.3-astra', JSON.stringify({ mode, flags, env }));
+        assert.deepEqual(args.filter((a) => String(a).startsWith('model=')), ['model=gpt-6.3-astra'], JSON.stringify({ mode, flags, env }));
+      }
+    }
   });
-
-  const { args, model } = JSON.parse(result.stdout);
-  assert.equal(model, 'gpt-6.1-sol');
-  assert.ok(args.includes('model=gpt-6.1-sol'));
-  assert.equal(args.includes('model=gpt-6.3-astra'), false);
 });
 
 test('codex model and effort flags resolve aliases and are consumed before CLI dispatch', () => {
@@ -402,7 +407,7 @@ test('codex gate keeps the pinned model ahead of an operator -c override', () =>
 
   const { args } = JSON.parse(result.stdout);
   const models = args.filter((a) => String(a).startsWith('model='));
-  assert.deepEqual(models, ['model=gpt-6.3-astra', 'model=gpt-6-astra']);
+  assert.deepEqual(models, ['model=gpt-6.2-sol', 'model=gpt-6-astra']);
 });
 
 test('codex design raw overrides match reported selection without forwarding unsafe options', () => {
@@ -427,7 +432,7 @@ test('codex design mode pins the same reviewer model as diff mode', () => {
   withDesignDoc('# Spec\n', (path) => {
     const result = runGate({ args: ['--design', path, '--print-args'] });
     const { args } = JSON.parse(result.stdout);
-    assert.ok(args.includes('model=gpt-6.3-astra'), JSON.stringify(args));
+    assert.ok(args.includes('model=gpt-6.2-sol'), JSON.stringify(args));
     assert.ok(args.includes('model_reasoning_effort=high'), JSON.stringify(args));
   });
 });
