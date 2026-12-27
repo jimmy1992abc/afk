@@ -25,7 +25,7 @@ let a recorded risk stay open.
 | Must hold | Where it is written |
 | --- | --- |
 | A finding against the change's own contract or a hard rule of the project is never D | Finding classes |
-| An A or a B is never deferred, and one found after the allowance leaves the PR not ready | Finding admission; Review-cycle allowance |
+| An A or a B of the change is never deferred, and one a role finds after its batch leaves the PR not ready | Finding admission; Review-cycle allowance |
 | A verdict is kept only over C fixes and D records on the same merge-base, and the full suite still runs | A kept verdict |
 | A C fix that changes behaviour the project's rules guard keeps no verdict | A kept verdict |
 | No folder is created in a project unasked | Finding classes |
@@ -36,11 +36,13 @@ let a recorded risk stay open.
 
 | File | Sentence |
 | --- | --- |
-| `review-convergence.md` | A content fix invalidates that verdict; all role verdicts name the same `HEAD`; a later-role change invalidates every earlier stamp |
-| `publication.md` | A content fix restarts ordered roles; a content fix after Ready invalidates affected stamps |
-| `external-review.md` | A content change invalidates every stamp |
+| `review-convergence.md` | A stamp needs a verdict that asks for no content change; a content fix invalidates that verdict; all role verdicts name the same `HEAD`; a later-role change invalidates every earlier stamp; readiness needs current-revision reviews |
+| `publication.md` | A content fix restarts ordered roles; a content fix after Ready invalidates affected stamps; local completion needs current-revision reviews |
+| `external-review.md` | Every clean result covers the same final revision; a content change invalidates every stamp |
+| `review-evidence.md` | A changed target invalidates every role's receipt |
 | `afk-internal-review` | The final report needs all roles clean on the same `HEAD` |
 | `afk-master` `acceptance.md` | A review counts only for the head it read |
+| `economy.md` | The master reads a diff by its counts and hunk headers |
 
 ## Not built
 

@@ -63,7 +63,8 @@ local checks, internal review and the configured external roles against the loca
 branch. To avoid triggering CI, do not automatically push, open a PR, mark it ready, or merge;
 leave any existing PR as found. Explicit publication instructions may authorize
 those remote actions, but first explain that they can trigger repository CI.
-Do not bypass forge requirements. After clean current-revision reviews and the
+Do not bypass forge requirements. After clean current-revision or
+[kept](review-convergence.md#a-kept-verdict) reviews and the
 full local suite, record `LOCAL-COMPLETE`, the branch/commit and `CI: not run by
 AFK (remote-ci: off)`; this is a successful queue endpoint, not `OUTSTANDING` or a
 reason to wait. An all-local-complete queue sets run `state: complete`. This mode

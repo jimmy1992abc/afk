@@ -29,10 +29,11 @@ Refuted, Suppressed and Contested mean the same for every class.
 - The classes sort defects; they license no change to ship one it creates
   against its own contract. A finding that the change breaks an item of its
   frozen contract, or loosens a hard rule of the project's instruction file or
-  `## invariants`, is never D: correct it in the change, or narrow the change.
-- An A or a B that the change neither causes nor worsens is a follow-up, not
-  part of the change: report it to the master, or to the operator where there
-  is none.
+  `## invariants`, is never D: it is a C where one fits, else a B. Correct it in
+  the change, or narrow the change.
+- An A or a B that the change neither causes nor worsens is a follow-up: close
+  it here as Deferred, out of scope, which bars no merge, and report it to the
+  master, or to the operator where there is none.
 - A finding whose trigger nobody can name is D or Refuted, save a load-bearing
   claim nobody can verify, which stays open as below.
 - Another protection lowers a class only when it does not depend on what fails.
@@ -50,25 +51,27 @@ Refuted, Suppressed and Contested mean the same for every class.
 
 ### A kept verdict
 
-A head that adds only C fixes and D records to a reviewed head, on the same
-merge-base, keeps that head's verdicts and still runs the full suite. This
-narrows each sentence, here and in the other references, that asks for verdicts
-on the same `HEAD` or lets a content change void one. Record both heads and the
-class of every change between them. A C fix that changes behaviour the
-project's rules guard keeps no verdict: record it as D instead, or treat it as a
-B for the allowance. With the classes off no verdict is kept.
+A head that adds only C fixes and D records, a D's log line or alert included,
+to a reviewed head on the same merge-base keeps that head's verdicts and still
+runs the full suite. This narrows each sentence, here and in the other
+references, that asks for verdicts on the same `HEAD` or lets a content change
+void one. Record both heads and the class of every change between them. A C fix
+that changes behaviour the project's rules guard keeps no verdict: record it as
+D instead where it may be one, or treat it as a B for the allowance. With the
+classes off no verdict is kept.
 
 ## Review-cycle allowance
 
 With the [classes](#finding-classes) on, the default is one internal review with
 one repair batch and a narrow re-check of that batch, repeated only while an A
 or a B is open; then one pass of each configured external role with one repair
-batch for its findings. The roles run
-again, from the outer one, only after a batch that fixed an A or a B. A role
-that finds an A or a B once its batch is spent has exhausted the allowance:
-narrow the scope, or stop as below. The design debate and the self-review keep
-their own rounds, and a batch of C fixes alone is no cycle. With the classes off
-there is no numeric repair cap by default.
+batch for its findings. The roles run again, from the outer one, only after a
+batch that fixed an A or a B. A role that finds an A or a B once its batch is
+spent has exhausted the allowance: narrow the scope, or stop as below. A batch of C fixes alone is no cycle and
+spends no batch. The design stage and the self-review keep their own rounds. The
+internal review's loop, and the repair of a red suite, a failed check or gate or
+a `rework`, end at the [root-cause checkpoint](#root-cause-checkpoint) instead
+of a number. With the classes off there is no numeric repair cap by default.
 
 A cycle is a batch of review-driven content changes followed by closure and
 regression review. Initial implementation and initial reviews do not consume
@@ -104,7 +107,7 @@ Use the existing run ledger, keyed by issue, for allowance/source, consumed
 cycles, accepted finding IDs and dispositions, repair revision, validation and
 net-progress results. Reserve the next cycle before the first review-driven content edit.
 An unfinished reserved cycle resumes its existing validation; a later batch of
-review-driven edits consumes the next cycle. The allowance is shared across
+review-driven edits consumes the next cycle. An explicit allowance is shared across
 design, self-review, internal/external roles, provider changes, sequence restarts, scheduled ticks, and resumes.
 Neither provider retries without content edits nor fresh initial reviews consume
 a fix cycle, but all attempts remain recorded. Reconstruct missing consumption
@@ -128,7 +131,7 @@ it may finish clean without an extra empty review. Do not start another automati
 `OUTSTANDING`, unresolved findings, attempts and a suggested next action; continue
 independent queued work. Never auto-merge or downgrade a verified blocker to fit
 the allowance. There is no automatic approval request loop. Readiness still
-requires valid current-revision reviews, the final full suite and, unless `off`,
+requires valid current-revision or [kept](#a-kept-verdict) reviews, the final full suite and, unless `off`,
 remote checks. Changing CI mode does not consume or reset the review-cycle allowance.
 Any checkpoint repair uses the same allowance; exhaustion cannot grant an extra
 cycle. These are level 3 workflow rules, not runtime enforcement.
@@ -155,8 +158,9 @@ absence of evidence is not enough.
 next round reads that diff again, so consumers outside it are invisible to every
 reviewer in the loop. Before changing a symbol used outside the diff, enumerate
 those consumers and state the effect on each. A consumer you cannot account for
-is not licence to proceed: narrow the fix to the caller inside the diff, or
-record the finding Deferred as P2 or out-of-scope. That record does not create a
+is not licence to proceed: narrow the fix to the caller inside the diff, or,
+unless it is an A or a B of this change, record the finding Deferred as P2 or
+out-of-scope. That record does not create a
 follow-up issue automatically.
 
 **The loop, and what closes a finding.** Every reported finding is named at
@@ -175,7 +179,7 @@ history:
   visible. None blocks the role stamp. With the classes on, a recorded D does
   not bar auto-merge. With them off, a structural P2 bars auto-merge until the
   operator owns it at the merge boundary; deferred minor and out-of-scope
-  findings do not bar auto-merge. A P1 cannot be deferred.
+  findings do not bar auto-merge. A P1 of the change cannot be deferred.
 - **Suppressed** — an evidence-free repeat of a pinned-Refuted finding may be
   recorded `Suppressed` without reopening it. A different role/provider or new
   wording alone causes no edit, reopening, or extra paid review. Preserve the
@@ -201,7 +205,8 @@ certainty or accepting the risk.
 **Keep the minimal causal fix.** With the classes on, repair A, B and C in one
 batch, documentation and cosmetic items among the C. With them off, fix
 confirmed in-scope structural findings, including P2, in one batch, and defer
-documentation and cosmetic items to one final pass after structural closure; an
+documentation and cosmetic items to one final pass after structural closure; a
+recorded decision may defer a structural P2, and an
 unfixed structural P2 remains operator-owned at the merge boundary. Unverified
 or out-of-scope suggestions authorize no edits.
 
@@ -213,7 +218,7 @@ current repair cycle and grants no additional cycle or empty paid review.
 admitted P1 finding, and every lower-severity item has a recorded disposition
 that does not block the role stamp (a structural P2 may still bar auto-merge).
 That same verdict earns the role's clean stamp only if that verdict requires no
-content change. A content fix invalidates that verdict; the role must re-review
+content change beyond C fixes that [keep](#a-kept-verdict) it. A content fix invalidates that verdict; the role must re-review
 the fixed revision, unless the verdict is [kept](#a-kept-verdict). No extra empty review is needed after a verdict whose only
 findings receive non-content dispositions. A final reviewer has no special power
 to expand the issue or upgrade a finding without the same evidence.

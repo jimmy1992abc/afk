@@ -39,7 +39,7 @@ test('the master trims exactly the three optional kinds that leave the stall che
   all(part('Master'), [
     /Archive the board once `board\.md` passes about 40 KB/,
     /One post a turn, holding only open rows, and board writes batched to one a turn, save the `checking` write a verification makes first\. The board file still keeps every row/,
-    /Read a diff by its counts, hashes and hunk headers, and a log by its counts, its failing lines and every notice of a skipped, not evaluated or incomplete check; read a log in full where a verdict needs more, and a full diff only where the project's rules require an elevated review of the surface it touches\./,
+    /Read a diff by its counts, hashes and hunk headers, and a log by its counts, its failing lines and every notice of a skipped, not evaluated or incomplete check; read a log in full where a verdict needs more, and a full diff only where the project's rules require an elevated review of the surface it touches, or where a \[kept verdict\]\(review-convergence\.md#a-kept-verdict\) rests on it\./,
   ]);
 });
 

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { readConfigSectionValue } from '../lib/config.mjs';
-import { readInstruction as read, section, assertRoute, checkInstructionLink } from './instruction-test-helpers.mjs';
+import { readInstruction as read, section, assertRoute, checkInstructionLink, localLinks } from './instruction-test-helpers.mjs';
 
 const CONVERGENCE = 'skills/afk/references/review-convergence.md';
 const prose = (text) => text.replace(/\*\*/g, '').replace(/\s+/g, ' ');
@@ -33,10 +33,11 @@ test('the four classes stand in order, each with its action and its disposition'
 });
 
 test('a defect the change creates against its own contract is never D', () => {
-  all(prose(classes), [/breaks an item of its frozen contract, or loosens a hard rule of the project's instruction file or `## invariants`, is never D/,
-    /An A or a B that the change neither causes nor worsens is a follow-up/,
+  all(prose(classes), [/breaks an item of its frozen contract, or loosens a hard rule of the project's instruction file or `## invariants`, is never D: it is a C where one fits, else a B/,
+    /An A or a B that the change neither causes nor worsens is a follow-up: close it here as Deferred, out of scope, which bars no merge/,
     /Another protection lowers a class only when it does not depend on what fails/]);
-  assert.match(part(CONVERGENCE, 'Finding admission'), /A P1 cannot be deferred/);
+  all(part(CONVERGENCE, 'Finding admission'), [/A P1 of the change cannot be deferred/,
+    /unless it is an A or a B of this change, record the finding Deferred/]);
 });
 
 test('a D has one place, no folder is created, and a record closes a repeat until its event happens', () => {
@@ -46,16 +47,24 @@ test('a D has one place, no folder is created, and a record closes a repeat unti
 });
 
 test('a kept verdict covers C fixes and D records alone, and every narrowed sentence points to it', () => {
-  all(part(CONVERGENCE, 'A kept verdict'), [/adds only C fixes and D records to a reviewed head, on the same merge-base/,
+  all(part(CONVERGENCE, 'A kept verdict'), [/adds only C fixes and D records, a D's log line or alert included, to a reviewed head on the same merge-base/,
     /still runs the full suite/, /behaviour the project's rules guard keeps no verdict/, /With the classes off no verdict is kept/]);
-  for (const [path, target] of [
-    [CONVERGENCE, '#a-kept-verdict'],
-    ['skills/afk/references/publication.md', 'review-convergence.md#a-kept-verdict'],
-    ['skills/afk/references/external-review.md', 'review-convergence.md#a-kept-verdict'],
-    ['skills/afk-internal-review/SKILL.md', '../afk/references/review-convergence.md#a-kept-verdict'],
-    ['skills/afk-master/references/acceptance.md', '../../afk/references/review-convergence.md#a-kept-verdict'],
-  ]) { assertRoute(read(path), target); checkInstructionLink(path, target); }
-  assert.match(part('skills/afk-master/references/acceptance.md', 'Verifying'), /once you have read the diff between the two heads and it holds only C fixes and D records/);
+  for (const [path, narrowed] of [
+    [CONVERGENCE, [/no content change beyond C fixes that \[keep\]/, /re-review the fixed revision, unless the verdict is \[kept\]/,
+      /the same `HEAD`, or one whose verdict is \[kept\]/, /A later-role content change that keeps no verdict invalidates/,
+      /valid current-revision or \[kept\]\([^)]+\) reviews/]],
+    ['skills/afk/references/publication.md', [/content fix restarts ordered roles, unless their verdicts are \[kept\]/,
+      /invalidates affected review stamps in the same way/, /clean current-revision or \[kept\]\([^)]+\) reviews/]],
+    ['skills/afk/references/external-review.md', [/cover the same final revision, or be \[kept\]/, /invalidates every stamp that is not \[kept\]/]],
+    ['skills/afk/references/review-evidence.md', [/A \[kept verdict\]\([^)]+\) reads as a changed target here/]],
+    ['skills/afk/references/economy.md', [/or where a \[kept verdict\]\([^)]+\) rests on it/]],
+    ['skills/afk-internal-review/SKILL.md', [/clean on the same `HEAD`, or a \[kept\]/]],
+    ['skills/afk-master/references/acceptance.md', [/save a \[kept verdict\]\([^)]+\) once you have read the diff between the two heads/]],
+  ]) {
+    const text = read(path);
+    all(prose(text), narrowed);
+    for (const target of localLinks(text).filter((link) => link.endsWith('#a-kept-verdict'))) checkInstructionLink(path, target);
+  }
 });
 
 test('the default allowance is one batch a stage, and the roles run again only after an A or a B', () => {
@@ -63,9 +72,12 @@ test('the default allowance is one batch a stage, and the roles run again only a
     /one internal review with one repair batch and a narrow re-check of that batch, repeated only while an A or a B is open; then one pass of each configured external role with one repair batch for its findings/,
     /run again, from the outer one, only after a batch that fixed an A or a B/,
     /once its batch is spent has exhausted the allowance/,
+    /A batch of C fixes alone is no cycle and spends no batch/,
+    /a red suite, a failed check or gate or a `rework`, end at the \[root-cause checkpoint\]/,
+    /An explicit allowance is shared across design/,
     /`max-fix-cycles` in `\.afk\/config\.md`, else the default above, as for a blank value/]);
   assert.match(part('skills/afk/references/publication.md', 'Merge bar'), /on, a recorded D bars nothing\. With them off, a deferred structural P2/);
-  assert.match(part('skills/afk-master/references/acceptance.md', 'Which report ends a session'), /a recorded D is no such finding/);
+  assert.match(part('skills/afk-master/references/acceptance.md', 'Which report ends a session'), /a recorded D or an out-of-scope follow-up is no such finding/);
 });
 
 test('only an A or a B becomes a follow-up, and repairs take one session at a time', () => {
@@ -86,5 +98,6 @@ test('the master settles small design questions as its own judgment, and no majo
   assert.match(part('skills/afk-master/references/decisions.md', 'Before briefing'), major);
   assert.match(part('skills/afk-master/references/worker.md', 'Authority'), major);
   assert.match(part('skills/afk-master/references/decisions.md', 'Before briefing'), /Label the answer as your own judgment, record it, and tell the operator in one line afterwards/);
+  assert.match(part('skills/afk-master/references/decisions.md', 'Before briefing'), /stop conditions route to the operator, a small design question aside/);
   assertRoute(read('skills/afk-master/SKILL.md'), 'references/decisions.md#before-briefing');
 });

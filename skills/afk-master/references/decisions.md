@@ -28,8 +28,9 @@ operator is being asked to sign.
 
 Always the operator's: a change of scope, a destructive or outward-facing
 action, publication or merge authority, accepting a risk a review left open,
-spending more than the plan stated, and anything the worker's own stop
-conditions route to the operator.
+a recorded class D aside, spending more than the plan stated, and anything else
+the worker's own stop conditions route to the operator, a small design question
+aside.
 
 ## The brief
 

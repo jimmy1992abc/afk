@@ -93,7 +93,8 @@ The driver, the stages it runs, and a master-assigned session:
   counts, its failing lines and every notice of a skipped, not evaluated or
   incomplete check; read a log in full where a verdict needs more, and a full
   diff only where the project's rules require an elevated review of the surface
-  it touches.**
+  it touches, or where a [kept verdict](review-convergence.md#a-kept-verdict)
+  rests on it.**
 
 These are level 3 workflow instructions: they name what a session may leave
 out, and nothing here checks that it did.
