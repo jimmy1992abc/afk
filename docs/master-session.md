@@ -10,7 +10,9 @@ established about one host and how.
   every worker on its board. What you type in a worker's window still binds
   that worker, and it shows up on the board from that worker's report.
 - **The master** is the product owner. It plans sessions, keeps the board,
-  briefs you on decisions and verifies finished work. It writes no code.
+  briefs you on decisions and verifies finished work. It writes no code and
+  carries out no task: a release or a clean-up you ask for there goes to a
+  session.
 - **Each worker** is a developer session running `/afk` on its own items. You
   open it by pasting a prompt the master gives you, and close it when it says
   it is finalised.

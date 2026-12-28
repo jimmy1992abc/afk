@@ -974,7 +974,7 @@ test('a task that comes up in the master\'s window is an item for a session, and
   all(part('skill', 'Authority'), [/Never implement, and never carry out a task yourself/,
     /A release, a publish, a clean-up, a measurement, or a read beyond what planning and verifying need, is an item for a session, also when it comes up in this window/,
     /Where no window is free it waits, or you ask the operator for one; it never becomes yours/,
-    /Your own \[cleanup\]\(references\/board\.md#cleanup\) at wrap-up stays/]);
+    /Your own \[cleanup\]\(references\/board\.md#cleanup\) stays\./]);
   all(part('continuous', 'Items and follow-ups'), [/A task that comes up in this window — a release, a publish, a clean-up, a measurement — is such an item, however small, and never yours to do/,
     /What the operator confirms for it here reaches its session as a \[relayed approval\]\(sessions\.md#relaying-an-approval\); a prompt the host shows in that window stays the operator's/]);
   all(part('sessions', 'Relaying an approval'), [/an outward-facing or destructive action/, /No message answers a host permission prompt/]);
