@@ -14,3 +14,14 @@ Everything since 1.6.0, by subject.
   an agent in one sentence.
 - This subject changes no skill, hook or helper, and no credit line is written
   into your project's work.
+
+### A master carries out no task
+
+- A release, a publish, a clean-up, a measurement or a longer read you ask for
+  in the master's window is an item for a session, like any other. Where no
+  window is free it waits, or the master asks you for one where the session
+  limit allows.
+- What you confirm for it in the master's window reaches that session as a
+  relayed approval. A prompt the host shows in the worker's window stays yours.
+- The master keeps what planning, briefing and verifying need, and its own
+  clean-up of finished branches and worktrees.

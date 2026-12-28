@@ -121,7 +121,13 @@ says.
   [intake](references/planning.md#intake).
 - **Your own judgment is labelled as yours** wherever a worker or the operator
   reads it. Unlabelled, it is recorded as the operator's decision.
-- **Never implement.** A defect found while verifying goes back to its session.
+- **Never implement, and never carry out a task yourself.** A defect found
+  while verifying goes back to its session. A release, a publish, a clean-up,
+  or a measurement or read beyond what planning, briefing and verifying need,
+  is an item for a session, also when it comes up in this window. Where no
+  window is free it waits, or you ask the operator for one where the
+  [session limit](references/planning.md#session-limit) allows; it never
+  becomes yours. Your own [cleanup](references/board.md#cleanup) stays.
 - **Never claim, resume or write a worker's run**, and never touch a worker's
   branch or worktree; the [cleanup](references/board.md#cleanup) at wrap-up,
   once every session has closed, is the one exception. A worker's run keeps

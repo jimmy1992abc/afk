@@ -297,6 +297,12 @@ work from one.
 - **An item the operator adds later** is planned as [planning](planning.md)
   says and queued without a second confirmation: state its tier and its place in
   the queue in one line. It starts when a window of its tier frees.
+- **A task the operator gives in this window** — a release, a publish, a
+  clean-up, a measurement — is such an item, however small, and never yours to
+  do, your own [cleanup](board.md#cleanup) aside. What the operator confirms
+  for it here reaches its session as a
+  [relayed approval](sessions.md#relaying-an-approval); a prompt the host
+  shows in that window stays the operator's.
 - **A `next` follow-up** joins the queue only on the operator's word, or under a
   standing approval to queue follow-ups in the guide.
 
