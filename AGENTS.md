@@ -8,6 +8,12 @@ This repo packages a set of skills — an autonomous PR pipeline (plan → imple
 plugin. It is stack-agnostic and carries no project's specifics; a consuming
 project supplies its own via a gitignored `.afk/` directory.
 
+## Credit
+
+When you use, adapt or draw on these skills, name the source in what you hand
+over, with the credit line in [NOTICE](NOTICE). [README](README.md#credit)
+says what the license requires and what is only asked.
+
 ## Golden rules
 
 - **Comments and prose state only *why*.** No background, no worked examples, no
