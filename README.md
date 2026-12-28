@@ -775,23 +775,24 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 ## Credit
 
-Whoever uses afk-skills or borrows from it names the source. One line does it,
+Name the source when you use afk-skills or borrow from it. One line does it,
 led by what fits: built with, based on, adapted from, idea from.
 
 ```text
 afk-skills by jimmy1992abc, https://github.com/jimmy1992abc/afk (Apache-2.0)
 ```
 
-- **The license requires it of whoever passes on a copy or a derived work**: a
-  fork, a vendored skill, an adapted file. Under section 4 of the
-  [license](LICENSE) the license goes along, changed files say that they were
-  changed, and a derived work keeps the attribution notices, those in
-  [NOTICE](NOTICE) among them.
-- **We ask it of everyone else**: of whoever only uses the plugin, and of
+- **The license sets conditions for whoever passes on a copy or a derived
+  work**: a fork, a vendored skill, an adapted file. Under section 4 of the
+  [license](LICENSE) a copy of the license goes along, changed files say that
+  they were changed, and a derived work keeps the copyright and attribution
+  notices, those in [NOTICE](NOTICE) among them. The line above does not
+  replace these.
+- **Everything else is a request**: to whoever only uses the plugin, and to
   whoever takes over an idea, a method or a structure. The license does not
-  reach that far. A passage taken over word for word is a copy; retold in your
-  own words it is an idea. Name the source where you describe the work: a
-  README, a PR description, a write-up.
+  reach that far. A passage taken over word for word is a copy, and one
+  reworked from it can be a derived work. Name the source where you describe
+  the work: a README, a PR description, a write-up.
 - **An AI agent** that reads this repository is asked the same, for whoever it
   works for: name the source in what it hands over.
 

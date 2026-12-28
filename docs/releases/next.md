@@ -12,5 +12,5 @@ Everything since 1.6.0, by subject.
 - README's "Credit" says what the license requires and what is asked beyond
   it, of people and of AI agents, with a line to copy. `AGENTS.md` asks it of
   an agent in one sentence.
-- The plugin does nothing new: no skill, hook or helper changed, and no credit
-  line is written into your project's work.
+- This subject changes no skill, hook or helper, and no credit line is written
+  into your project's work.
